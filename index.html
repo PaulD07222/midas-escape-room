@@ -572,6 +572,25 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(184,145,63,.4),0 0 0 8px rgba(184,145,63,.12)}50%{box-shadow:0 10px 40px rgba(184,145,63,.55),0 0 0 16px rgba(184,145,63,.06)}}
 .tcard.pop{animation:popin .5s both}
 @keyframes popin{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ===== v8: gemeinsamer Countdown ===== */
+.clkwrap{position:relative;display:inline-block}
+#penpop{position:absolute;left:100%;top:8%;margin-left:18px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:5;white-space:nowrap}
+#penpop .pp{display:flex;align-items:center;gap:10px;font-family:var(--mono);animation:ppin 3.2s forwards}
+#penpop .pp b{font-size:2.2em;font-weight:800}
+#penpop .pp.minus b{color:var(--red)}
+#penpop .pp.plus b{color:var(--green)}
+#penpop .pp span{font-family:var(--sans);font-weight:600;font-size:1.1em;color:#fff;background:var(--tc);border-radius:999px;padding:.15em .7em}
+@keyframes ppin{0%{opacity:0;transform:translateX(-14px)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.clock.hit{animation:clkhit .7s}
+.clock.gain{animation:clkgain .7s}
+@keyframes clkhit{0%{color:var(--red);transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes clkgain{0%{color:var(--green)}100%{}}
+.rk-t.neg{color:var(--red)}
+.rk-s.ok{color:var(--green)}
+.clkwrap{display:block}
+#penpop{position:static;margin:0 0 6px;min-height:2.9em;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px}
+#penpop .pp b{font-size:1.8em}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3181,7 +3200,7 @@ function fmtDur(s) { s = Math.round(s); const neg = s < 0; s = Math.abs(s); retu
 function ranking(live, active) {
   return active.map(i => {
     const t = live[i] || null, prog = t ? (t.phase === 'done' ? 1 : t.prog || 0) : 0, pen = penaltyOf(t);
-    const score = t && t.phase === 'done' && t.doneLeft != null ? t.doneLeft - pen : null; // Restzeit am Ziel
+    const score = t && t.phase === 'done' && t.doneLeft != null ? t.doneLeft : null; // gemeinsamer Countdown beim Splitter
     return { i, t, prog, pen, score };
   }).sort((a, b) => {
     if (a.score != null && b.score != null) return b.score - a.score;
@@ -4044,7 +4063,7 @@ function groupPage(tok) {
   const st = store.get(key, {}); st.sub = st.sub || {}; st.phase = st.phase || 'intro'; st.pen = st.pen || 0; st.atkDone = st.atkDone || [];
   store.set('myTeam', { tok: tok.toLowerCase(), i: d.i, sid, m: mode });
   document.title = `MIDAS · Team ${G.name}`;
-  let ctrl = null, ctrlAt = 0, pubT = null, attacking = null;
+  let ctrl = null, ctrlAt = 0, penAtCtrl = 0, pubT = null, attacking = null;
   const publish = () => { if (!sid) return; clearTimeout(pubT); pubT = setTimeout(() => { st.seq = (st.seq || 0) + 1; store.set(key, st); Sync.pub('team/' + d.i, statusOf(d.i, st, mode)); }, 250); };
   const save = () => { store.set(key, st); publish(); };
   const api = { st, save, G, solve: null };
@@ -4054,16 +4073,16 @@ function groupPage(tok) {
     secs = secs != null ? secs : PEN[kind] || 0; if (!secs) return;
     st.pen = (st.pen || 0) + secs; save();
     const q = PEN_QUIPS[kind] || PEN_QUIPS.fail;
-    toast(`−${secs} s`, 'MIDAS: ' + q[Math.floor(Math.random() * q.length)]); drawClock(true);
+    toast(`−${secs} s vom Countdown`, 'MIDAS: ' + q[Math.floor(Math.random() * q.length)]); drawClock(true);
   };
-  api.bonus = secs => { st.pen = (st.pen || 0) - secs; save(); toast(`+${secs} s`, 'Prof. Kessler: Stark! Zeit zurückerobert.', 'good'); drawClock(true); };
+  api.bonus = secs => { st.pen = (st.pen || 0) - secs; save(); toast(`+${secs} s für den Countdown`, 'Prof. Kessler: Stark! Zeit zurückerobert.', 'good'); drawClock(true); };
 
-  function teamLeft() { if (!ctrl) return null; const l = ctrl.left - (ctrl.running ? (Date.now() - ctrlAt) / 1000 : 0); return l - (st.pen || 0); }
+  function teamLeft() { if (!ctrl) return null; const l = ctrl.left - (ctrl.running ? (Date.now() - ctrlAt) / 1000 : 0); return Math.max(0, l - ((st.pen || 0) - penAtCtrl)); }
   function drawClock(bump) {
     const el = $('#hc'); if (!el) return;
     const l = teamLeft();
-    if (l == null) { el.innerHTML = st.pen ? `<span class="mut">Zeitkonto</span><b>−${fmtDur(st.pen)}</b>` : `<span class="mut">Zeitkonto</span><b>±0:00</b>`; }
-    else { el.innerHTML = `<span class="mut">Eure Zeit</span><b>${fmtDur(Math.ceil(l))}</b>`; el.classList.toggle('warn', l < 300); }
+    if (l == null) { el.innerHTML = `<span class="mut">Countdown</span><b>${st.pen > 0 ? '−' + fmtDur(st.pen) : '–:––'}</b>`; }
+    else { el.innerHTML = `<span class="mut">Countdown</span><b>${fmtDur(Math.ceil(l))}</b>`; el.classList.toggle('warn', l < 300); }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
   const probe = sid === 'probe';
@@ -4121,7 +4140,7 @@ function groupPage(tok) {
     Sync.onMsg((sub, o) => {
       if (sub !== 'ctrl' || typeof o.seq !== 'number' || (ctrl && o.seq <= ctrl.seq)) return;
       ctrl = { seq: o.seq, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null };
-      ctrlAt = Date.now(); drawClock();
+      ctrlAt = Date.now(); penAtCtrl = st.pen || 0; drawClock();
       if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; save(); phoneHeist(Math.round(+o.heist.steal || 420)); }
       if (!ctrl.dis && attacking && runAttack.cancel) runAttack.cancel();
       maybeAttack();
@@ -4249,10 +4268,12 @@ function beamer(sidOverride) {
   let ctrlSeq = store.get('ctrlSeq@' + sid, 0);
   let dis = store.get('dis@' + sid, null);
   const nowLeft = () => T.running ? Math.max(0, T.left - (Date.now() - T.at) / 1000) : T.left;
+  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]), 0);
+  const gameLeft = () => Math.max(0, nowLeft() - penSum());
   app().innerHTML = `<div class="bm bm2">
     <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
       <button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
-    <div class="bm-left"><div class="mut mono">Goldene Transaktion in</div><div class="clock" id="clk">--:--</div>
+    <div class="bm-left"><div class="mut mono">Goldene Transaktion in</div><div class="clkwrap"><div class="clock" id="clk">--:--</div><div id="penpop"></div></div>
       <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div>
       <div class="atkbar hidden" id="atk"></div><div class="feed" id="feed"></div></div>
     <div class="right"><div class="rkt"><b>Live-Rangliste</b><span class="mut">Klick auf ein Team = Splitter von Hand abhaken</span></div><div class="rank" id="rank"></div></div>
@@ -4289,7 +4310,7 @@ function beamer(sidOverride) {
   const isOnline = i => live[i] && Date.now() - (live[i].seen || 0) < 60000;
 
   /* ---- Steuersignal an alle Handys (Uhr + Angriff) ---- */
-  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, left: Math.round(nowLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, heist: store.get('heist@' + sid, null) }); };
+  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, left: Math.round(gameLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, heist: store.get('heist@' + sid, null) }); };
   function startAttack(kind) {
     if (dis) return;
     kind = kind || ATTACK_KINDS[Math.floor(Math.random() * ATTACK_KINDS.length)];
@@ -4305,9 +4326,9 @@ function beamer(sidOverride) {
   }
   async function timeHeist() {
     if (store.get('heist@' + sid, null)) return;
-    const before = nowLeft(), steal = Math.max(0, Math.min(420, before - 120)); if (steal < 60) return;
+    const before = gameLeft(), steal = Math.max(0, Math.min(420, before - 120)); if (steal < 60) return;
     const id = rid(6); store.set('heist@' + sid, { id, steal: Math.round(steal) });
-    T.left = before - steal; T.at = Date.now(); saveT();
+    T.left = nowLeft() - steal; T.at = Date.now(); saveT();
     SFX.doom(); SFX.alarm();
     const c = document.createElement('div'); c.className = 'cine red heist'; document.body.appendChild(c);
     c.innerHTML = `<div style="max-width:1100px;width:100%"><div id="hz1"></div><div class="heistclock mono" id="hzc">${fmt(Math.ceil(before))}</div><div id="hz2" style="margin-top:1em"></div></div>`;
@@ -4341,13 +4362,22 @@ function beamer(sidOverride) {
     };
     const g = GROUPS[i];
     if (t.phase === 'done' && old.phase !== 'done' && t.doneLeft == null) {
-      t.doneLeft = nowLeft(); if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
-      SFX.ok(); say(`Team ${g.name} hat einen Splitter. Restzeit ${fmtDur(t.doneLeft - t.pen)}. ${pick(Math.random, ['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.'])}`);
+      t.doneLeft = gameLeft(); if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
+      SFX.ok(); say(`Team ${g.name} hat einen Splitter. Restzeit ${fmtDur(t.doneLeft)}. ${pick(Math.random, ['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.'])}`);
     } else if (t.phase === 'omega' && !old.omegaShown) { t.omegaShown = 1; SFX.alarm(); say(`Team ${g.name} steht vor Sicherheitsstufe Ω. Herr Lengle, Ihr Auftritt. Die Klasse schaut zu.`); }
     if (t.traps > (old.traps || 0)) { SFX.bad(); say(`Team ${g.name} ist in meinen Honeypot getappt. −${PEN.trap} Sekunden. Köstlich.`); }
     else if (old.seq != null && t.pen - (old.pen || 0) >= 30 && t.hints > (old.hints || 0)) say(`Team ${g.name} kauft sich einen Tipp. Danke für die ${PEN.hint} Sekunden.`);
     if (dis && t.lastAtk && t.lastAtk.id === dis.id && !(old.lastAtk && old.lastAtk.id === dis.id)) say(`Team ${g.name} hat meinen Angriff in ${t.lastAtk.secs} s abgewehrt. Hm.`);
+    const dPen = t.pen - (old.pen || 0);
     live[i] = t; saveLive(); draw();
+    if (old.seq != null && dPen && getSettings().active.includes(i)) { penPop(dPen, g); pubCtrl(); }
+  }
+  function penPop(d, g) {
+    const box = $('#penpop'); if (!box) return;
+    const e = document.createElement('div'); e.className = 'pp ' + (d > 0 ? 'minus' : 'plus');
+    e.innerHTML = `<b>${d > 0 ? '−' : '+'}${Math.abs(d)} s</b><span style="--tc:${TCOL[g ? GROUPS.indexOf(g) : 0]}">${g ? g.sym + ' ' + g.name : ''}</span>`;
+    box.appendChild(e); setTimeout(() => e.remove(), 3200);
+    const c = $('#clk'); if (c) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add(d > 0 ? 'hit' : 'gain'); }
   }
 
   function draw() { drawTiles(); drawRank(); drawAtk(); }
@@ -4364,18 +4394,18 @@ function beamer(sidOverride) {
     slots.innerHTML = Array.from({ length: 8 }, (_, k) => { const a = auto.find(x => x.p === k + 1); return `<div class="slot ${a ? 'fill' : ''}">${a ? esc(a.L) : ''}<small>${k + 1}</small></div>`; }).join('');
   }
   function drawRank() {
-    const s = getSettings(), L = nowLeft();
+    const s = getSettings();
     const rows = ranking(live, s.active);
     const isDone = r => r.score != null || got.includes(r.i);
     rows.sort((x, y) => (isDone(y) ? 1 : 0) - (isDone(x) ? 1 : 0));
     $('#rank').innerHTML = rows.map((r, k) => {
       const g = GROUPS[r.i], t = r.t, done = isDone(r);
-      const time = r.score != null ? r.score : L - r.pen;
+      const doneAt = r.score;
       const om = !done && t && t.phase === 'omega';
       const status = done ? '✔ Splitter geborgen' : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
       return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}" style="--tc:${TCOL[r.i]}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
         <span class="rk-mid"><span class="rk-n">${g.name}</span><span class="rk-st">${esc(status)}</span><span class="rk-b"><span style="width:${Math.round((done ? 1 : r.prog) * 100)}%"></span></span></span>
-        <span class="rk-right"><span class="rk-t mono ${time < 300 ? 'low' : ''}">${fmtDur(time)}</span><span class="rk-s mono">${r.pen > 0 ? 'Strafe −' + fmtDur(r.pen) : r.pen < 0 ? 'Bonus +' + fmtDur(-r.pen) : ''}${t && t.traps ? ' · 🍯' + t.traps : ''}</span></span></div>`;
+        <span class="rk-right">${done && doneAt != null ? `<span class="rk-t mono">✔ ${fmtDur(doneAt)}</span><span class="rk-s mono ok">fertig bei</span>` : `<span class="rk-t mono ${r.pen > 0 ? 'neg' : ''}">${r.pen > 0 ? '−' + fmtDur(r.pen) : r.pen < 0 ? '+' + fmtDur(-r.pen) : '±0:00'}</span><span class="rk-s mono">vom Countdown${t && t.traps ? ' · 🍯' + t.traps : ''}</span>`}</span></div>`;
     }).join('');
     $$('.rk2', $('#rank')).forEach(el => el.onclick = () => toggleGot(+el.dataset.i));
   }
@@ -4400,7 +4430,7 @@ function beamer(sidOverride) {
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   let warned = store.get('warned@' + sid, {}), lastTaunt = Date.now(), ended = false, lastCtrl = 0, lastDraw = 0;
   const tick = () => {
-    const l = nowLeft(); const c = $('#clk'); if (!c) return clearInterval(iv);
+    const l = gameLeft(); const c = $('#clk'); if (!c) return clearInterval(iv);
     c.textContent = fmt(Math.ceil(l));
     const tot = getSettings().minutes * 60, fr = Math.min(1, Math.max(0, 1 - l / tot));
     $('#vm').textContent = Math.round(1e9 * Math.exp(fr * Math.log(4800))).toLocaleString('de-DE') + ' €';
@@ -4414,7 +4444,7 @@ function beamer(sidOverride) {
       if (l <= tot / 2 && !warned.h) { w('h'); say('Halbzeit. Ich kaufe mir schon mal eine Insel. Oder zwei.'); }
       if (l <= 300 && !warned.f) { w('f'); SFX.alarm(); say('Fünf Minuten. Ich wärme schon die Goldbarren-Presse vor.'); }
       if (l <= 60 && !warned.o) { w('o'); SFX.alarm(); say('60 Sekunden. Tick. Tack.'); }
-      if (l <= 0 && !ended) { ended = true; T.running = false; T.left = 0; saveT(); timeUp(); }
+      if (l <= 0 && !ended) { ended = true; T.left = nowLeft(); T.running = false; saveT(); timeUp(); }
       if (Date.now() - lastTaunt > 95000) { lastTaunt = Date.now(); say(BEAMER_TAUNTS[Math.floor(Math.random() * BEAMER_TAUNTS.length)]); }
     }
   };
@@ -4464,7 +4494,7 @@ function beamer(sidOverride) {
   const fin = $('#fin');
   const tryFinal = () => {
     if (H(norm(fin.value)) === FINAL_HASH) {
-      const l = nowLeft(); T.left = l; T.running = false; saveT();
+      const l = gameLeft(); T.left = nowLeft(); T.running = false; saveT();
       const best = ranking(live, getSettings().active)[0];
       playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`);
     } else { SFX.bad(); fin.classList.remove('shake'); void fin.offsetWidth; fin.classList.add('shake'); say('Falscher Code. Ich lache in Binär: 01001000 01000001 01001000 01000001.'); }
