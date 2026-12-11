@@ -616,6 +616,11 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 .finalin.ready .fin-r input{border-color:var(--gold);animation:finpulse 1.4s ease-in-out infinite}
 @keyframes finpulse{0%,100%{box-shadow:0 0 0 0 rgba(184,145,63,.5)}50%{box-shadow:0 0 0 10px rgba(184,145,63,0)}}
 .lg-swap{max-width:680px;margin:14px auto 0;background:#FFF8E6;border:1px solid #E3CC95;border-left:5px solid var(--gold);border-radius:10px;padding:12px 16px;text-align:left;color:var(--navy);font-size:1.02em;line-height:1.55}.lg-swap i{color:#7A2530}
+.slot.inp{background:#fff;border:2px dashed var(--gold);cursor:text}
+.slot.inp input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;font-weight:900;color:var(--navy);text-transform:uppercase;padding:0;box-shadow:none}
+.slot.inp:focus-within{border-style:solid;box-shadow:0 0 0 4px rgba(184,145,63,.25)}
+.slot.bad{animation:shake .4s;border-color:var(--red)!important;background:#FBECEE!important}
+.introbtn{display:inline-block;margin:6px auto 4px;font:inherit;font-family:var(--serif);font-size:1.25em;font-weight:600;padding:.55em 1.4em;border-radius:999px;border:1px solid #B08A3A;background:linear-gradient(180deg,#E2C78E,#BF9A4C);color:#0E1A2B;cursor:pointer;box-shadow:0 6px 20px rgba(184,145,63,.3)}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3978,12 +3983,12 @@ function landing(err) {
       <button class="startbtn" id="esc">▶ Escape Room starten</button>
     </div>
     <div id="qrs" class="${seen ? '' : 'hidden'}">
+      <button class="introbtn" id="rei">▶ Intro-Video abspielen</button>
       <h2 class="sec-h">QR-Codes</h2>
       <p class="mut" style="margin:-6px auto 22px;font-size:.92em">Scannt den Code eures Teams oder tippt auf eure Karte.</p>
       <div class="tgrid">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
       <div class="row" style="justify-content:center;margin-top:26px;gap:12px">
         <button class="btn gold" id="clk0">⏱ Uhr starten · ${s.minutes} Minuten</button>
-        <button class="btn ghost small" id="rei">↺ Intro nochmal</button>
       </div>
       <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
     </div>
@@ -4334,7 +4339,8 @@ function beamer(sidOverride) {
   let ctrlSeq = store.get('ctrlSeq@' + sid, 0);
   let dis = store.get('dis@' + sid, null);
   const nowLeft = () => T.running ? Math.max(0, T.left - (Date.now() - T.at) / 1000) : T.left;
-  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]), 0) + lenglePen(sid);
+  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]), 0) + lenglePen(sid) + store.get('bmPen@' + sid, 0);
+  const bmPenalty = (secs, label) => { store.set('bmPen@' + sid, store.get('bmPen@' + sid, 0) + secs); penPop(secs, label); pubCtrl(); };
   const gameLeft = () => Math.max(0, nowLeft() - penSum());
   app().innerHTML = `<div class="bm bm2">
     <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
@@ -4458,7 +4464,30 @@ function beamer(sidOverride) {
     $('#pg').style.width = ((all - act) / all * 100) + '%';
     const fi = $('.finalin'); if (fi) { const r = act === 0 && s.active.length > 0; if (r && !fi.classList.contains('ready')) { say('Alle Splitter sind geborgen. Spielleitung, tragen Sie den Code ein. Wenn Sie sich trauen.'); setTimeout(() => $('#fin') && $('#fin').focus(), 300); } fi.classList.toggle('ready', r); }
     const auto = GROUPS.map((g, i) => !s.active.includes(i) ? { L: dec(g.letter), p: posNum(i) } : null).filter(Boolean);
-    slots.innerHTML = Array.from({ length: 8 }, (_, k) => { const a = auto.find(x => x.p === k + 1); return `<div class="slot ${a ? 'fill' : ''}">${a ? esc(a.L) : ''}<small>${k + 1}</small></div>`; }).join('');
+    const SL = store.get('slots@' + sid, {}), foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
+    slots.innerHTML = Array.from({ length: 8 }, (_, k) => {
+      const p = k + 1, a = auto.find(x => x.p === p), v = a ? a.L : SL[p];
+      return v ? `<div class="slot fill">${esc(v)}<small>${p}</small></div>` : `<div class="slot inp"><input data-p="${p}" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstabe für Position ${p}"><small>${p}</small></div>`;
+    }).join('');
+    $$('input', slots).forEach(inp => {
+      if (foc && inp.dataset.p === foc) inp.focus();
+      inp.oninput = () => {
+        const p = +inp.dataset.p, c = norm(inp.value).slice(-1); if (!c) { inp.value = ''; return; }
+        const i = GROUPS.findIndex((g, j) => posNum(j) === p), L = dec(GROUPS[i].letter);
+        if (c === L) {
+          const S2 = store.get('slots@' + sid, {}); S2[p] = L; store.set('slots@' + sid, S2); SFX.ok();
+          if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
+          const n = Object.keys(S2).length + auto.length;
+          say(n >= 8 ? 'Alle acht Buchstaben … Nein. Nein, nein, nein.' : `Position ${p}: ${L}. ${['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.', 'Hm. Nicht eingeplant.'][n % 4]}`);
+          draw();
+          if (n >= 8) { const w = Array.from({ length: 8 }, (_, k) => { const a2 = auto.find(x => x.p === k + 1); return a2 ? a2.L : S2[k + 1]; }).join(''); const f = $('#fin'); if (f) { f.value = w; f.focus(); } }
+          else { const nx = $('#slots input'); if (nx) nx.focus(); }
+        } else {
+          inp.value = ''; const sl = inp.parentElement; sl.classList.remove('bad'); void sl.offsetWidth; sl.classList.add('bad'); SFX.bad();
+          bmPenalty(PEN.fail, 'Falscher Buchstabe'); say(`Falscher Buchstabe auf Position ${p}. Danke für die ${PEN.fail} Sekunden.`);
+        }
+      };
+    });
   }
   function drawRank() {
     const s = getSettings();
