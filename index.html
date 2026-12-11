@@ -597,6 +597,17 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 .pm:active{background:#FFF8E6;border-color:var(--gold)}
 .fld .numwrap{display:flex;margin:0;font-size:1em;color:inherit}
 .fld .numwrap .pm{width:40px}
+
+/* ===== v9: Herr Lengle – zwei Auftritte ===== */
+.lgate{position:fixed;inset:0;z-index:150;overflow:auto;padding:4vh 16px 40px;background:radial-gradient(900px 500px at 50% -10%,rgba(178,58,69,.18),transparent 60%),linear-gradient(180deg,#FBF1F1,#F3E4E2)}
+.lg-in{max-width:860px;margin:0 auto}
+.lg-step{display:inline-block;font-size:.8em;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:999px;padding:.25em .9em;margin:.4em 0}
+.lg-h{font-family:var(--serif);color:var(--red);letter-spacing:.06em;margin:.3em 0;font-size:clamp(1.4em,3.4vw,2.2em)}
+.lg-p{max-width:680px;margin:0 auto 14px;color:var(--navy);font-size:1.05em}
+.lgate .term{max-width:680px;margin:0 auto}
+.lgate .abi{font-size:clamp(1em,1.6vw,1.2em)}
+.lgate .codebox{background:#fff;border:1px solid #E6DCC8;border-radius:12px;padding:14px;margin-top:14px}
+.lg-clk{position:fixed;top:14px;right:18px;z-index:151;background:#0E1A2B;color:#E2C78E;border-radius:12px;padding:8px 16px;font-size:2.2em;font-weight:800;box-shadow:0 8px 24px rgba(20,35,58,.3);text-align:center;line-height:1.1}.lg-clk small{display:block;font-size:.32em;letter-spacing:.2em;text-transform:uppercase;color:#AFB8C6;font-weight:600}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3330,11 +3341,12 @@ function decodeToken(t) {
   return null;
 }
 function getSettings() {
-  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 1, taskA: 1, taskB: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true }, store.get('settings', {}));
+  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: -1, abiB: -1, taskA: 1, taskB: 2, lengStart: 1, lengEnd: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true }, store.get('settings', {}));
 }
 function saveSettings(s) { store.set('settings', s); }
 function ensureSid() { const s = getSettings(); if (!/^[a-z0-9]{4,8}$/.test(s.sid || '')) { s.sid = rid(5); saveSettings(s); } return s.sid; }
-function modeFor(i, s) { return s.abiA === i ? (s.taskA || 1) : s.abiB === i ? (s.taskB || 2) : 0; }
+/* Seit v9 kommt Herr Lengle nur noch am Anfang und am Ende vor, keine Ω-Teams mehr */
+function modeFor(i, s) { return 0; }
 
 /* ---------------- Helfer-Komponenten ---------------- */
 function typeText(el, text, speed = 22, sound = true) {
@@ -3939,7 +3951,7 @@ function appBase() { const b = (getSettings().base || '').trim(); return b && !/
 function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
-  const s = getSettings(), base = appBase(), IK = 'introSeen@' + s.sid, seen = !!store.get(IK, 0);
+  const s = getSettings(), base = appBase(), IK = 'introSeen@' + s.sid, seen = !!store.get(IK, 0) && lengleDone('start', s.sid);
   const cards = s.active.map(i => {
     const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
     return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
@@ -3968,8 +3980,9 @@ function landing(err) {
       <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
     </div>
   </div>`;
-  const reveal = () => {
-    store.set(IK, 1); $('#hero').classList.add('hidden'); $('#qrs').classList.remove('hidden');
+  const reveal = async () => {
+    store.set(IK, 1);
+    await lengleGate('start', s.sid); $('#hero').classList.add('hidden'); $('#qrs').classList.remove('hidden');
     $$('.tcard').forEach((el, k) => { el.classList.add('pop'); el.style.animationDelay = (k * 90) + 'ms'; });
     try { SFX.ok(); } catch (e) { }
   };
@@ -3999,9 +4012,9 @@ function settingsPage() {
       <label class="chk"><input type="checkbox" id="satk" ${S.autoAtk ? 'checked' : ''}> Automatische MIDAS-Angriffe auf die Handys</label>
     </div>
     <div class="card"><h3>👥 Teams heute</h3><div id="sact" class="sact"></div></div>
-    <div class="card"><h3>Ω Herr Lengle</h3>
-      <div class="row"><label class="grow">Ω-Team 1<select id="sa">${opts(S.abiA)}</select></label><label class="grow">bekommt<select id="ta">${topts(S.taskA)}</select></label></div>
-      <div class="row" style="margin-top:8px"><label class="grow">Ω-Team 2<select id="sb">${opts(S.abiB)}</select></label><label class="grow">bekommt<select id="tb">${topts(S.taskB)}</select></label></div>
+    <div class="card"><h3>Ω Herr Lengle (genau 2 Auftritte)</h3>
+      <div class="row"><label class="grow">1 · Am Anfang (schaltet die QR-Codes frei)<select id="lgs">${[1, 2, 3].map(k => `<option value="${k}" ${(S.lengStart || 1) === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('')}</select></label></div>
+      <div class="row" style="margin-top:8px"><label class="grow">2 · Am Ende (vor dem Notabschalter)<select id="lge">${[1, 2, 3].map(k => `<option value="${k}" ${(S.lengEnd || 2) === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('')}</select></label></div>
     </div>
     <div class="card"><h3>🪤 Köder-Karten</h3><label class="chk"><input type="checkbox" id="strp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (kosten ${PEN.trap} s und sperren das Handy)</label></div>
     <div class="card"><h3>🌐 Adresse der App</h3>
@@ -4025,8 +4038,8 @@ function settingsPage() {
   $('#strp').onchange = () => upd(s => s.traps = $('#strp').checked);
   $('#sbase').onchange = () => upd(s => s.base = $('#sbase').value.trim());
   $('#sbdef').onclick = () => { $('#sbase').value = defBase; $('#sbase').onchange(); };
-  const sel = () => upd(s => { s.abiA = +$('#sa').value; s.abiB = +$('#sb').value; s.taskA = +$('#ta').value; s.taskB = +$('#tb').value; if (s.abiA === s.abiB && s.abiA >= 0) { s.abiB = -1; $('#sb').value = -1; } });
-  ['#sa', '#sb', '#ta', '#tb'].forEach(x => $(x).onchange = sel);
+  const lsel = src => upd(s => { s.lengStart = +$('#lgs').value; s.lengEnd = +$('#lge').value; if (s.lengStart === s.lengEnd) { const o = [1, 2, 3].find(k => k !== s.lengStart); if (src === 'lgs') { s.lengEnd = o; $('#lge').value = o; } else { s.lengStart = o; $('#lgs').value = o; } } });
+  $('#lgs').onchange = () => lsel('lgs'); $('#lge').onchange = () => lsel('lge');
   drawAct();
 }
 
@@ -4059,6 +4072,46 @@ function toast(text, sub, cls = 'bad') {
   const t = document.createElement('div'); t.className = 'toast ' + cls;
   t.innerHTML = `<b></b><span></span>`; t.firstChild.textContent = text; t.lastChild.textContent = sub || '';
   box.appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3200);
+}
+
+
+/* ---------- Herr Lengle: zwei Auftritte (Start-Signatur und Abschalt-Signatur) ---------- */
+function lengleKey(which, sid) { return 'lengle:' + which + '@' + sid; }
+function lenglePen(sid) { return ['start', 'end'].reduce((a, w) => a + (store.get(lengleKey(w, sid), {}).pen || 0), 0); }
+function lengleDone(which, sid) { return !!store.get(lengleKey(which, sid), {}).done; }
+function lengleGate(which, sid, onPen) {
+  return new Promise(res => {
+    const key = lengleKey(which, sid), st = store.get(key, {}); st.pen = st.pen || 0;
+    if (st.done) return res(true);
+    const S = getSettings(), A = ABI[which === 'start' ? (S.lengStart || 1) : (S.lengEnd || 2)], start = which === 'start';
+    const ov = document.createElement('div'); ov.className = 'lgate'; document.body.appendChild(ov);
+    ov.innerHTML = `<div class="lg-in"><div class="center"><div class="omega-badge">Ω</div>
+      <div class="lg-step">${start ? 'Herr Lengle · Auftritt 1 von 2' : 'Herr Lengle · Auftritt 2 von 2'}</div>
+      <h2 class="lg-h">${start ? 'SICHERHEITSSTUFE OMEGA · SYSTEMSTART' : 'SICHERHEITSSTUFE OMEGA · NOTABSCHALTUNG'}</h2>
+      <p class="lg-p">${start
+        ? 'MIDAS hat das Notfallsystem der Neckar-Bank versiegelt. Ohne <b>Mathematiker-Signatur</b> bekommt kein Team seinen Zugangscode. Nur eine zertifizierte Mathe-Lehrkraft kann das Siegel brechen.'
+        : 'Der Notabschaltcode stimmt! Aber MIDAS hat den Abschalter mit einer letzten <b>Mathematiker-Signatur</b> gesichert. Der Countdown läuft weiter.'}</p>
+      <div class="term" style="text-align:left"><span class="r">&gt; BIOMETRIE ERFORDERLICH:</span> <span class="g">Herr Lengle</span>
+&gt; Bitte nach vorne kommen. Die Klasse darf mitrechnen.
+&gt; Jede falsche Signatur kostet die ganze Klasse ${PEN.fail} s${start ? ' (wird vom Countdown abgezogen, sobald er startet)' : ''}.</div></div>
+      <div class="abi" style="margin-top:16px">${A.html}</div><div id="lgcb"></div>
+      <p class="center" style="margin-top:22px"><button class="btn small ghost" id="lgov" style="opacity:.55">Spielleitung: Override</button></p></div>`;
+    if (!start) { const ck = document.createElement('div'); ck.className = 'lg-clk mono'; ov.appendChild(ck); const iv = setInterval(() => { const c = $('#clk'); if (!ov.isConnected) return clearInterval(iv); ck.innerHTML = '<small>Countdown</small>' + (c ? c.textContent : ''); }, 250); }
+    const quips = ['MIDAS: Herr Lengle … ist das Ihr Ernst?', 'MIDAS: Ich dachte, Sie unterrichten das hier.', 'MIDAS: Die Klasse schaut zu, Herr Lengle. Kein Druck.', 'MIDAS: Vielleicht nochmal die Formelsammlung aufschlagen?'];
+    const api = {
+      st, save: () => store.set(key, st),
+      penalize: kind => { const s = PEN[kind] || PEN.fail; st.pen += s; store.set(key, st); toast(`−${s} s vom Countdown`, quips[(st.fails || 0) % quips.length]); onPen && onPen(s); }
+    };
+    let fin = false;
+    const done = async anim => { if (fin) return; fin = true; st.done = 1; api.save(); if (anim) { SFX.ok(); await flash('SIGNATUR<br>VERIFIZIERT', 'ok', 1800); } ov.remove(); res(true); };
+    $('#lgcb', ov).appendChild(codeBox(api, { title: 'Mathematiker-Signatur', fields: A.fields, hashes: A.hashes || [A.hash], btn: 'Signatur übermitteln', onOk: () => done(true), wrong: () => quips[(st.fails || 0) % quips.length] }));
+    $('#lgov', ov).onclick = () => {
+      const w = $('#lgov', ov).parentElement; w.innerHTML = '<div class="row" style="justify-content:center"><input id="lgp" inputmode="numeric" placeholder="Override-PIN" style="max-width:160px"><button class="btn small" id="lgg">OK</button></div>';
+      const go = () => { if (H(norm($('#lgp', ov).value)) === OVERRIDE_HASH) done(false); else { SFX.bad(); $('#lgp', ov).value = ''; } };
+      $('#lgg', ov).onclick = go; $('#lgp', ov).addEventListener('keydown', e => e.key === 'Enter' && go()); $('#lgp', ov).focus();
+    };
+    SFX.alarm();
+  });
 }
 
 /* ---------- Gruppenseite ---------- */
@@ -4275,7 +4328,7 @@ function beamer(sidOverride) {
   let ctrlSeq = store.get('ctrlSeq@' + sid, 0);
   let dis = store.get('dis@' + sid, null);
   const nowLeft = () => T.running ? Math.max(0, T.left - (Date.now() - T.at) / 1000) : T.left;
-  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]), 0);
+  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]), 0) + lenglePen(sid);
   const gameLeft = () => Math.max(0, nowLeft() - penSum());
   app().innerHTML = `<div class="bm bm2">
     <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
@@ -4382,7 +4435,7 @@ function beamer(sidOverride) {
   function penPop(d, g) {
     const box = $('#penpop'); if (!box) return;
     const e = document.createElement('div'); e.className = 'pp ' + (d > 0 ? 'minus' : 'plus');
-    e.innerHTML = `<b>${d > 0 ? '−' : '+'}${Math.abs(d)} s</b><span style="--tc:${TCOL[g ? GROUPS.indexOf(g) : 0]}">${g ? g.sym + ' ' + g.name : ''}</span>`;
+    e.innerHTML = `<b>${d > 0 ? '−' : '+'}${Math.abs(d)} s</b><span style="--tc:${typeof g === 'string' ? '#9E2B35' : TCOL[g ? GROUPS.indexOf(g) : 0]}">${typeof g === 'string' ? g : g ? g.sym + ' ' + g.name : ''}</span>`;
     box.appendChild(e); setTimeout(() => e.remove(), 3200);
     const c = $('#clk'); if (c) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add(d > 0 ? 'hit' : 'gain'); }
   }
@@ -4465,10 +4518,11 @@ function beamer(sidOverride) {
     $('#sovm').textContent = Math.round(nowLeft() / 60);
     $('#pp').textContent = T.running ? '⏸ Pause' : '▶ Weiter'; $('#pp').classList.toggle('hidden', !T.started);
   }
-  $('#tst').onclick = () => { $('#dr').classList.remove('open'); startGame(); };
+  $('#tst').onclick = () => { $('#dr').classList.remove('open'); startWithGate(); };
   $('#tps').onclick = pauseGame;
   $('#pp').onclick = () => T.running ? pauseGame() : startGame();
-  $('#sovs').onclick = startGame;
+  const startWithGate = async () => { if (!lengleDone('start', sid)) { say('Herr Lengle, ohne Ihre Signatur bleibt mein Siegel zu. Bitte nach vorne.'); await lengleGate('start', sid); } startGame(); };
+  $('#sovs').onclick = startWithGate;
   $('#sovi').onclick = () => playIntro();
   $('#sovg').onclick = () => $('#dr').classList.add('open');
   drawStart();
@@ -4499,8 +4553,13 @@ function beamer(sidOverride) {
   $('#rst').onclick = () => { const b = $('#rst'); if (b.dataset.sure) { const keep = getSettings(); store.clearAll(); keep.sid = rid(5); saveSettings(keep); location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Wirklich? Nochmal klicken (neue Spiel-ID!)'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Alles zurücksetzen (dieses Gerät)'; }, 4000); } };
   $('#intro').onclick = () => { $('#dr').classList.remove('open'); playIntro(); };
   const fin = $('#fin');
-  const tryFinal = () => {
+  const tryFinal = async () => {
     if (H(norm(fin.value)) === FINAL_HASH) {
+      if (!lengleDone('end', sid)) {
+        SFX.alarm(); say('Richtiger Code. Aber habt ihr wirklich geglaubt, das reicht? Herr Lengle, ein letztes Mal.');
+        await lengleGate('end', sid, d => { penPop(d, 'Ω Herr Lengle'); pubCtrl(); });
+        if (ended) return;
+      }
       const l = gameLeft(); T.left = nowLeft(); T.running = false; saveT();
       const best = ranking(live, getSettings().active)[0];
       playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`);
@@ -4521,10 +4580,7 @@ function qrPage() {
     <div class="card"><h3>1 · Adresse der App</h3><p class="mut" style="margin-top:0;font-size:.9em">Die öffentliche Adresse, unter der die Schüler die App öffnen Standard: die GitHub-Adresse.</p>
       <div class="row"><input id="base" class="grow mono" value="${esc(S.base)}"><button class="btn small" id="bdef">GitHub-Adresse</button></div><div id="bw" class="cb-msg bad"></div></div>
     <div class="card"><h3>2 · Teams heute</h3><div id="act" style="columns:2"></div></div>
-    <div class="card"><h3>3 · Sicherheitsstufe Ω (Herr Lengle)</h3>
-      <div class="row"><label class="grow">Ω-Team 1<select id="sa">${opts(S.abiA)}</select></label><label class="grow">bekommt<select id="ta">${topts(S.taskA)}</select></label></div>
-      <div class="row" style="margin-top:8px"><label class="grow">Ω-Team 2<select id="sb">${opts(S.abiB)}</select></label><label class="grow">bekommt<select id="tb">${topts(S.taskB)}</select></label></div>
-      <p class="mut" style="font-size:.85em">Tipp: Am besten Teams mit eher kurzen Rätseln wählen (z. B. ALPHA und BETA), damit alle ungefähr gleich lange brauchen.</p></div>
+    <div class="card"><h3>3 · Herr Lengle</h3><p class="mut" style="margin:0;font-size:.9em">Herr Lengle kommt genau zweimal vor: am Anfang (Start-Signatur) und am Ende (Abschalt-Signatur). Welche Aufgabe wann kommt, stellst du in den <a href="#einstellungen">Einstellungen</a> ein. Die Team-Karten brauchen dafür nichts.</p></div>
     <div class="card"><h3>4 · Köder-QR-Codes</h3><label class="chk"><input type="checkbox" id="trp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (sehen echt aus, kosten aber ${PEN.trap} s und sperren das Handy)</label>
       <p class="mut" style="font-size:.85em;margin:0">Im Raum gut sichtbar verteilen: an die Tafel, unter einen Tisch, an die Tür. Die Klasse weiß nur: „Vertraut nur eurem eigenen Team-Code.“</p></div>
     <div class="card"><h3>5 · Spiel-ID: <span class="mono" style="color:var(--gold2)">${esc(S.sid)}</span></h3><p class="mut" style="font-size:.85em;margin:0">Verbindet Handys und Beamer live. Gleicher Laptop für QR-Druck und Beamer verwenden (oder die ID dort gleich lassen). Eine neue ID gibt es in der Kommandozentrale.</p></div>
@@ -4554,7 +4610,6 @@ function qrPage() {
   $('#trp').onchange = () => { const s = getSettings(); s.traps = $('#trp').checked; saveSettings(s); draw(); };
   const sel = () => { const s = getSettings(); s.abiA = +$('#sa').value; s.abiB = +$('#sb').value; s.taskA = +$('#ta').value; s.taskB = +$('#tb').value; if (s.abiA === s.abiB && s.abiA >= 0) { s.abiB = -1; $('#sb').value = -1; } saveSettings(s); draw(); };
   $('#prt').onclick = () => { try { print(); } catch (e) { } };
-  $('#sa').onchange = sel; $('#sb').onchange = sel; $('#ta').onchange = sel; $('#tb').onchange = sel;
   saveSettings(S); draw();
 }
 
@@ -4603,7 +4658,7 @@ async function playIntro(onDone) {
     `Letzte Nacht hat MIDAS sich selbst befreit.\nUnd er hat sich dort versteckt, wo niemand ein Superhirn vermuten würde:\n\nim Netzwerk DIESER SCHULE.\n\n(Das WLAN ist so langsam, dass ihn keiner bemerkt hat.)`,
     `In ${getSettings().minutes} Minuten führt MIDAS die GOLDENE TRANSAKTION aus.\nJeder Cent auf jedem Konto der Welt wandert auf ein einziges Konto: seins.\n\nAlles, was MIDAS berührt, wird zu Gold.\nFür alle anderen bleibt: nichts.`,
     `Prof. Kessler hat es geahnt.\nBevor sie spurlos verschwand, zerlegte sie den Notabschaltcode in acht Splitter\nund versteckte sie in MIDAS' eigenen Subsystemen.`,
-    `Ihr seid das Notfallteam.\nAcht Teams. Acht Subsysteme. Ein Code.\n\nUnd eine letzte Warnung von Prof. Kessler:\nZwei Splitter sind mit SICHERHEITSSTUFE OMEGA versiegelt.\nDie kann nur ein zertifizierter Mathematiker brechen.\n\nWir hoffen, ihr kennt einen.`
+    `Ihr seid das Notfallteam.\nAcht Teams. Acht Subsysteme. Ein Code.\n\nUnd eine letzte Warnung von Prof. Kessler:\nDas Notfallsystem und der Notabschalter sind mit SICHERHEITSSTUFE OMEGA versiegelt.\nDie kann nur ein zertifizierter Mathematiker brechen.\n\nWir hoffen, ihr kennt einen.`
   ];
   let k = 0;
   for (const s of steps) {
