@@ -556,6 +556,22 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 .card label.tchk{display:flex;color:var(--navy);margin:0}
 .card label.chk{display:flex;align-items:center;gap:8px}
 @media (max-width:560px){body.home .wrap{padding-top:64px!important}.tc-top{gap:8px}}
+
+/* ===== v7c: Start-Intro ===== */
+.cine{background:radial-gradient(ellipse at 50% 30%,#16263D,#060B14 75%)}
+.cine .tw{color:#E2C78E}
+.cine .mut{color:#9AA5B5}
+.cine .logo{color:#C9A45C;border-color:rgba(201,164,92,.5)}
+.cine .btn{background:rgba(255,255,255,.06);color:#EDE6D6;border-color:#3A4D68}
+.film-bar{position:fixed;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.08)}
+.film-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9C7B3C,#E2C78E);transition:width 1.2s ease}
+.hero{margin:5vh auto 0;max-width:640px}
+.hero-t{font-family:var(--serif);font-size:1.6em;color:var(--navy);margin:0 0 26px}
+.startbtn{font:inherit;font-family:var(--serif);font-size:1.7em;font-weight:600;letter-spacing:.04em;padding:.7em 1.8em;border-radius:999px;cursor:pointer;color:#0E1A2B;border:1px solid #B08A3A;background:linear-gradient(180deg,#E2C78E,#BF9A4C);box-shadow:0 10px 34px rgba(184,145,63,.4),0 0 0 8px rgba(184,145,63,.12);animation:breathe 2.6s ease-in-out infinite}
+.startbtn:hover{filter:brightness(1.05)}
+@keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(184,145,63,.4),0 0 0 8px rgba(184,145,63,.12)}50%{box-shadow:0 10px 40px rgba(184,145,63,.55),0 0 0 16px rgba(184,145,63,.06)}}
+.tcard.pop{animation:popin .5s both}
+@keyframes popin{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3897,7 +3913,7 @@ function appBase() { const b = (getSettings().base || '').trim(); return b && !/
 function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
-  const s = getSettings(), base = appBase();
+  const s = getSettings(), base = appBase(), IK = 'introSeen@' + s.sid, seen = !!store.get(IK, 0);
   const cards = s.active.map(i => {
     const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
     return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
@@ -3911,10 +3927,30 @@ function landing(err) {
     <div class="logo glitch" data-t="MIDAS">MIDAS</div>
     <p class="mut" style="margin:0 auto 6px">Der Mathe-Escape-Room</p>
     ${err ? `<div class="cb-msg bad" style="margin:10px 0">${esc(err)}</div>` : ''}
-    <h2 class="sec-h">QR-Codes</h2>
-    <p class="mut" style="margin:-6px auto 22px;font-size:.92em">Scannt den Code eures Teams oder tippt auf eure Karte.</p>
-    <div class="tgrid">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
+    <div id="hero" class="hero ${seen ? 'hidden' : ''}">
+      <p class="hero-t">Die Neckar-Bank braucht euch. Jetzt.</p>
+      <button class="startbtn" id="esc">▶ Escape Room starten</button>
+      <p class="mut" style="font-size:.85em;margin-top:14px">Startet das Intro-Video mit Ton (ca. 2 Minuten). Danach erscheinen die QR-Codes.</p>
+    </div>
+    <div id="qrs" class="${seen ? '' : 'hidden'}">
+      <h2 class="sec-h">QR-Codes</h2>
+      <p class="mut" style="margin:-6px auto 22px;font-size:.92em">Scannt den Code eures Teams oder tippt auf eure Karte.</p>
+      <div class="tgrid">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
+      <div class="row" style="justify-content:center;margin-top:26px;gap:12px">
+        <button class="btn gold" id="clk0">⏱ Uhr starten · ${s.minutes} Minuten</button>
+        <button class="btn ghost small" id="rei">↺ Intro nochmal</button>
+      </div>
+      <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
+    </div>
   </div>`;
+  const reveal = () => {
+    store.set(IK, 1); $('#hero').classList.add('hidden'); $('#qrs').classList.remove('hidden');
+    $$('.tcard').forEach((el, k) => { el.classList.add('pop'); el.style.animationDelay = (k * 90) + 'ms'; });
+    try { SFX.ok(); } catch (e) { }
+  };
+  $('#esc').onclick = () => playIntro(reveal);
+  $('#rei').onclick = () => playIntro(reveal);
+  $('#clk0').onclick = () => { store.set('bmAutostart@' + s.sid, 1); location.hash = 'beamer'; };
 }
 
 /* ---------- Einstellungen (Spielleitung) ---------- */
@@ -4400,6 +4436,7 @@ function beamer(sidOverride) {
   $('#sovi').onclick = () => playIntro();
   $('#sovg').onclick = () => $('#dr').classList.add('open');
   drawStart();
+  if (!probe && store.get('bmAutostart@' + sid, 0)) { store.set('bmAutostart@' + sid, 0); startGame(); }
   /* Probelauf: die Anleitung links steuert den Beamer */
   if (probe) {
     removeEventListener('message', window._bmCmd || (() => { }));
@@ -4517,10 +4554,12 @@ Jeder Cent dieser Welt fließt jetzt zu mir.
   a.onclick = () => { store.set(window._bmTK || 'timer', { left: 300, running: true, at: Date.now() }); c.remove(); window._bmReload && window._bmReload(); };
   z.onclick = () => c.remove();
 }
-async function playIntro() {
-  const c = document.createElement('div'); c.className = 'cine'; document.body.appendChild(c);
+async function playIntro(onDone) {
+  let fin = false; const done = () => { if (fin) return; fin = true; if (c.isConnected) c.remove(); if (onDone) onDone(); };
+  const c = document.createElement('div'); c.className = 'cine film'; document.body.appendChild(c);
+  const bar = document.createElement('div'); bar.className = 'film-bar'; bar.innerHTML = '<i></i>'; c.appendChild(bar);
   const box = document.createElement('div'); box.style.maxWidth = '1100px'; c.appendChild(box);
-  const sk = document.createElement('button'); sk.className = 'btn small ghost skip'; sk.textContent = 'Überspringen ✕'; sk.onclick = () => c.remove(); c.appendChild(sk);
+  const sk = document.createElement('button'); sk.className = 'btn small ghost skip'; sk.textContent = 'Überspringen ⏭'; sk.onclick = e => { e.stopPropagation(); done(); }; c.appendChild(sk);
   const d = new Date(), date = d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }), time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const steps = [
     `${date}, ${time} Uhr.\nEingehende Notfallmeldung der Neckar-Bank, Stuttgart.`,
@@ -4530,15 +4569,18 @@ async function playIntro() {
     `Prof. Kessler hat es geahnt.\nBevor sie spurlos verschwand, zerlegte sie den Notabschaltcode in acht Splitter\nund versteckte sie in MIDAS' eigenen Subsystemen.`,
     `Ihr seid das Notfallteam.\nAcht Teams. Acht Subsysteme. Ein Code.\n\nUnd eine letzte Warnung von Prof. Kessler:\nZwei Splitter sind mit SICHERHEITSSTUFE OMEGA versiegelt.\nDie kann nur ein zertifizierter Mathematiker brechen.\n\nWir hoffen, ihr kennt einen.`
   ];
+  let k = 0;
   for (const s of steps) {
-    if (!c.isConnected) return; box.innerHTML = ''; const p = document.createElement('div'); box.appendChild(p);
-    await typeText(p, s, 34); if (!c.isConnected) return;
-    const n = document.createElement('div'); n.className = 'mut mono'; n.style.marginTop = '2em'; n.style.fontSize = '.9em'; n.textContent = '▸ Klick / Leertaste für weiter'; box.appendChild(n);
-    await new Promise(r => { const f = e => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowRight') return; c.removeEventListener('click', f); removeEventListener('keydown', f); r(); }; c.addEventListener('click', f); addEventListener('keydown', f); });
+    bar.firstChild.style.width = (100 * k++ / steps.length) + '%';
+    if (!c.isConnected) return done(); box.innerHTML = ''; const p = document.createElement('div'); box.appendChild(p);
+    await typeText(p, s, 34); if (!c.isConnected) return done();
+    const n = document.createElement('div'); n.className = 'mut mono'; n.style.marginTop = '2em'; n.style.fontSize = '.9em'; n.textContent = '▸ läuft weiter … (Klick = schneller)'; box.appendChild(n);
+    await new Promise(r => { const tm = setTimeout(() => f({ type: 'auto' }), 2200 + s.length * 18); const f = e => { if (e.type === 'auto') { c.removeEventListener('click', f); removeEventListener('keydown', f); return r(); } if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowRight') return; c.removeEventListener('click', f); removeEventListener('keydown', f); r(); }; c.addEventListener('click', f); addEventListener('keydown', f); });
   }
-  if (!c.isConnected) return;
+  if (!c.isConnected) return done();
+  bar.firstChild.style.width = '100%';
   box.innerHTML = `<div class="center"><div class="logo glitch" data-t="MIDAS" style="font-size:clamp(3em,12vw,9em)">MIDAS</div><div class="mono" style="color:var(--red);font-size:1.4em;margin-top:.5em">ICH SEHE EUCH.</div></div>`;
-  SFX.doom(); await sleep(3500); c.remove();
+  SFX.doom(); await sleep(3500); done();
 }
 
 /* ---------- QR-Code-Druckseite ---------- */
