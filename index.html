@@ -3051,13 +3051,13 @@ const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
 const fmtN = n => Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
 function swapLast2(n) { const s = String(n); if (s.length < 2 || s[s.length - 1] === s[s.length - 2]) return null; if (s.length === 2 && s[1] === '0') return null; return Number(s.slice(0, -2) + s[s.length - 1] + s[s.length - 2]); }
 
-/* ---------- Das Zeitkonto: der rote Faden ----------
-   Jedes Team startet mit der gemeinsamen MIDAS-Uhr. Fehler kosten Sekunden,
-   schnelle Abwehr bringt Sekunden zurück. Handy, Beamer-Rangliste und
-   MIDAS' Kommentare greifen alle auf dieses eine Konto zu. */
+/* ---------- Der gemeinsame Countdown ----------
+   Es gibt nur eine Uhr (Beamer). Jedes Team sammelt Strafsekunden (pen),
+   der Beamer zieht die Summe aller Teams vom Countdown ab und schickt
+   den Stand an alle Handys. Schnelle Abwehr bringt Sekunden zurück. */
 const PEN = { fail: 10, chat: 5, hint: 30, trap: 60, atk: 20, atkBonus: 15 };
 const PEN_QUIPS = {
-  fail: ['Falsch geraten. Die Zeit gehört jetzt mir.', 'Danke für die Sekunden.', 'Jeder Fehler füllt meinen Tresor.', 'Tick. Das war teuer.'],
+  fail: ['Falsch geraten. Die Zeit der ganzen Klasse gehört jetzt mir.', 'Danke für die Sekunden. Eure Mitschüler danken auch.', 'Jeder Fehler füllt meinen Tresor.', 'Tick. Das war teuer.'],
   chat: ['Falsche Antwort. Ich nehme mir 5 Sekunden als Trinkgeld.', 'Hmm. Das kostet.'],
   hint: ['Ihr braucht Hilfe? Kostet extra.', 'Prof. Kessler hilft euch. Ich kassiere.', 'Tipps sind nicht gratis. Nichts ist gratis.'],
   trap: ['Honeypot! Ihr scannt wirklich alles, was blinkt.', 'In die Falle getappt. Köstlich.'],
@@ -3413,7 +3413,7 @@ function hintBox(api, key, hints) {
     const n = api.st.h[key] || 0;
     el.innerHTML = `<div class="row"><h3 class="grow" style="margin:0">💡 Notfall-Tipps von Prof. Kessler</h3><span class="tag">${n}/${hints.length}</span></div>
       ${hints.slice(0, n).map(h => `<div class="hint">${h}</div>`).join('')}
-      ${n < hints.length ? `<button class="btn small ghost" style="margin-top:8px">Tipp ${n + 1} entschlüsseln · kostet ${PEN.hint} s</button>` : ''}`;
+      ${n < hints.length ? `<button class="btn small ghost" style="margin-top:8px">Tipp ${n + 1} entschlüsseln · kostet alle ${PEN.hint} s</button>` : ''}`;
     const b = $('button', el); if (b) b.onclick = () => { api.st.h[key] = n + 1; api.st.hintsUsed = (api.st.hintsUsed || 0) + 1; api.penalize ? api.penalize('hint') : api.save(); SFX.click(); render(); };
   };
   render(); return el;
@@ -4164,14 +4164,14 @@ function groupPage(tok) {
   function renderIntro() {
     const m = shell(`<div class="center" style="padding-top:4vh"><div class="tag">Verbindung hergestellt</div><h1 style="margin:.4em 0 .1em;font-size:1.9em">${G.title}</h1><div class="mut">${G.sub}</div></div>
       <div class="card"><div id="br" class="mono" style="font-size:.95em"></div></div>
-      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li></ol><p class="mut" style="margin:0">⏱ Jeder Fehler kostet Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr eure Restzeit.</p></div>
+      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li></ol><p class="mut" style="margin:0">⏱ Es gibt nur <b>einen Countdown für die ganze Klasse</b>. Jeder Fehler eines Teams kostet alle Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr den gemeinsamen Countdown.</p></div>
       <button class="btn gold hidden" id="st" style="width:100%">▶ Mission starten</button>`);
     typeText($('#br', m), P.brief, 20).then(() => $('#st', m).classList.remove('hidden'));
     $('#st', m).onclick = () => { SFX.click(); st.phase = 'puzzle'; st.startedAt = Date.now(); save(); render(); };
   }
   function renderPuzzle() {
     const m = shell(`<h2 style="margin:.3em 0 .2em">${G.title}</h2>${P.abi ? `<div class="abitag">📜 Abi-Akte · ${P.abi}</div>` : ''}
-      <div class="mission"><b>🎯 Eure Aufgabe</b><p>${P.goal || ''}</p><small>Lösung unten ins Code-Feld eingeben. Steckt ihr fest? Ganz unten gibt es Tipps (kosten Zeit).</small>
+      <div class="mission"><b>🎯 Eure Aufgabe</b><p>${P.goal || ''}</p><small>Lösung unten ins Code-Feld eingeben. Steckt ihr fest? Ganz unten gibt es Tipps. Achtung: Tipps und Fehler kosten die ganze Klasse Zeit.</small>
       <details><summary>Geschichte nochmal lesen</summary><div class="mono" style="white-space:pre-line;font-size:.85em">${esc(P.brief)}</div></details></div><div id="pz"></div>`);
     P.render($('#pz', m), api); maybeAttack();
   }
@@ -4181,7 +4181,7 @@ function groupPage(tok) {
       <p>Ihr habt das Subsystem geknackt – aber MIDAS hat diesen Splitter zusätzlich mit einer <b>Mathematiker-Signatur</b> versiegelt. Nur eine zertifizierte Mathe-Lehrkraft kann sie brechen.</p>
       <div class="term" style="text-align:left"><span class="r">&gt; BIOMETRIE ERFORDERLICH:</span> <span class="g">Herr Lengle</span>
 &gt; Bitte an diesen Tisch kommen.
-&gt; Jede falsche Signatur kostet euer Team ${PEN.fail} s. Kein Druck, Herr Lengle.</div></div>
+&gt; Jede falsche Signatur kostet die ganze Klasse ${PEN.fail} s. Kein Druck, Herr Lengle.</div></div>
       <div class="abi" style="margin-top:16px">${A.html}</div><div id="cb"></div>
       <p class="center" style="margin-top:30px"><button class="btn small ghost" id="ov" style="opacity:.5">Spielleitung: Override</button></p>`, 'omega');
     SFX.alarm();
@@ -4204,7 +4204,7 @@ function groupPage(tok) {
         <div class="sp-face sp-back"><div style="font-size:4em">${G.sym}</div><div>KESSLER<br>SPLITTER</div><div style="margin-top:20px;font-size:.8em;opacity:.7">▸ antippen ◂</div></div>
         <div class="sp-face sp-front"><div class="mut mono" style="letter-spacing:.2em">${G.sym} ${G.name}</div><div class="sp-letter">${esc(L)}</div><div class="sp-pos">${esc(Pz)}</div></div>
       </div></div>
-      <div class="card"><h3>📊 Eure Bilanz</h3><div class="mono" style="line-height:1.8">Strafzeit: <b style="color:var(--red)">${fmtDur(st.pen || 0)}</b> · Tipps: ${st.hintsUsed || 0} · Fehlversuche: ${st.fails || 0} · Köder: ${st.traps || 0} · Angriffe abgewehrt: ${st.atkOk || 0}</div></div>
+      <div class="card"><h3>📊 Eure Bilanz</h3><div class="mono" style="line-height:1.8">Vom gemeinsamen Countdown abgezogen: <b style="color:var(--red)">${fmtDur(st.pen || 0)}</b> · Tipps: ${st.hintsUsed || 0} · Fehlversuche: ${st.fails || 0} · Köder: ${st.traps || 0} · Angriffe abgewehrt: ${st.atkOk || 0}</div></div>
       <div class="card"><h3>📡 Nachricht an Team ${G.name}</h3>
       <p style="margin:0">Bringt diesen Splitter zur <b>Kommandozentrale</b> (Beamer). Der Notabschaltcode besteht aus <b>allen acht</b> Splittern. Die Position verrät euch, an welche Stelle euer Buchstabe gehört. Stellt euch mit den anderen Teams in die richtige Reihenfolge!</p></div>
       <div class="card"><h3>☢ Notabschaltcode</h3><p class="mut" style="margin-top:0;font-size:.9em">Erst eingeben, wenn ihr alle Splitter zusammengesetzt habt.</p><div id="fc"></div></div>`);
@@ -4246,7 +4246,7 @@ function trapPage(tok) {
   app().innerHTML = `<div class="wrap center" style="padding-top:6vh">
     <div style="font-size:5em">🍯</div><div class="logo glitch" data-t="HONEYPOT" style="color:var(--red);font-size:clamp(2em,10vw,3.6em);letter-spacing:.15em">HONEYPOT</div>
     <div class="card" style="text-align:left"><div id="tt" class="mono"></div></div>
-    ${team ? `<div class="card"><b style="color:var(--red)">−${PEN.trap} s</b> für Team ${GROUPS[team.i].sym} ${GROUPS[team.i].name}. Das sieht gleich die ganze Klasse auf der Rangliste.</div>` : ''}
+    ${team ? `<div class="card"><b style="color:var(--red)">−${PEN.trap} s</b> vom gemeinsamen Countdown, verursacht von Team ${GROUPS[team.i].sym} ${GROUPS[team.i].name}. Das sieht gleich die ganze Klasse auf dem Beamer.</div>` : ''}
     <div class="mono" id="tc" style="color:var(--red);font-size:1.6em;font-weight:900"></div>
     <div id="tb"></div></div>`;
   typeText($('#tt'), `MIDAS: „${tr.title}“? Wirklich? Ihr scannt alles, was nach Abkürzung aussieht.
@@ -4339,7 +4339,7 @@ function beamer(sidOverride) {
     SFX.doom(); SFX.alarm();
     const c = document.createElement('div'); c.className = 'cine red heist'; document.body.appendChild(c);
     c.innerHTML = `<div style="max-width:1100px;width:100%"><div id="hz1"></div><div class="heistclock mono" id="hzc">${fmt(Math.ceil(before))}</div><div id="hz2" style="margin-top:1em"></div></div>`;
-    await typeText($('#hz1', c), `> ZUGRIFF AUF SYSTEMUHR …………… ERFOLGREICH\n> Zeitkonten aller Teams werden umgebucht …`, 22, false);
+    await typeText($('#hz1', c), `> ZUGRIFF AUF SYSTEMUHR …………… ERFOLGREICH\n> Gemeinsamer Countdown wird umgebucht …`, 22, false);
     const t0 = performance.now(); await new Promise(r => { const f = t => { const k = Math.min(1, (t - t0) / 2600); const el = $('#hzc', c); if (!el) return r(); el.textContent = fmt(Math.ceil(before - steal * k)); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
     $('#hzc', c).insertAdjacentHTML('beforeend', `<span class="heistminus"> −${fmt(steal)}</span>`);
     await typeText($('#hz2', c), `MIDAS: Ihr wart mir zu schnell. Also habe ich mir eure Zeit genommen.\nSieben Minuten. Einfach so. Zeit ist Geld – und Geld gehört mir.\n\nProf. Kessler (Notfallkanal): Nicht aufgeben! Jeder Splitter zählt. Jetzt erst recht.`, 28);
@@ -4372,8 +4372,8 @@ function beamer(sidOverride) {
       t.doneLeft = gameLeft(); if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
       SFX.ok(); say(`Team ${g.name} hat einen Splitter. Restzeit ${fmtDur(t.doneLeft)}. ${pick(Math.random, ['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.'])}`);
     } else if (t.phase === 'omega' && !old.omegaShown) { t.omegaShown = 1; SFX.alarm(); say(`Team ${g.name} steht vor Sicherheitsstufe Ω. Herr Lengle, Ihr Auftritt. Die Klasse schaut zu.`); }
-    if (t.traps > (old.traps || 0)) { SFX.bad(); say(`Team ${g.name} ist in meinen Honeypot getappt. −${PEN.trap} Sekunden. Köstlich.`); }
-    else if (old.seq != null && t.pen - (old.pen || 0) >= 30 && t.hints > (old.hints || 0)) say(`Team ${g.name} kauft sich einen Tipp. Danke für die ${PEN.hint} Sekunden.`);
+    if (t.traps > (old.traps || 0)) { SFX.bad(); say(`Team ${g.name} ist in meinen Honeypot getappt. ${PEN.trap} Sekunden weniger für euch alle. Köstlich.`); }
+    else if (old.seq != null && t.pen - (old.pen || 0) >= 30 && t.hints > (old.hints || 0)) say(`Team ${g.name} kauft sich einen Tipp. Danke für die ${PEN.hint} Sekunden. Bezahlt hat die ganze Klasse.`);
     if (dis && t.lastAtk && t.lastAtk.id === dis.id && !(old.lastAtk && old.lastAtk.id === dis.id)) say(`Team ${g.name} hat meinen Angriff in ${t.lastAtk.secs} s abgewehrt. Hm.`);
     const dPen = t.pen - (old.pen || 0);
     live[i] = t; saveLive(); draw();
