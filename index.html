@@ -3349,12 +3349,12 @@ function decodeToken(t) {
   return null;
 }
 function getSettings() {
-  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: -1, abiB: -1, taskA: 1, taskB: 2, lengStart: 1, lengEnd: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true }, store.get('settings', {}));
+  const raw = store.get('settings', {}); if (raw.v !== 10) { raw.v = 10; raw.abiA = 0; raw.abiB = 6; raw.taskA = raw.taskA || 1; raw.taskB = raw.taskB || 2; delete raw.lengStart; delete raw.lengEnd; store.set('settings', raw); } /* v10: Ω-Teams ALPHA + ETA (Paul) */
+  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true }, store.get('settings', {}));
 }
 function saveSettings(s) { store.set('settings', s); }
 function ensureSid() { const s = getSettings(); if (!/^[a-z0-9]{4,8}$/.test(s.sid || '')) { s.sid = rid(5); saveSettings(s); } return s.sid; }
-/* Seit v9 kommt Herr Lengle nur noch am Anfang und am Ende vor, keine Ω-Teams mehr */
-function modeFor(i, s) { return 0; }
+function modeFor(i, s) { return s.abiA === i ? (s.taskA || 1) : s.abiB === i ? (s.taskB || 2) : 0; }
 
 /* ---------------- Helfer-Komponenten ---------------- */
 function typeText(el, text, speed = 22, sound = true) {
@@ -3959,7 +3959,7 @@ function appBase() { const b = (getSettings().base || '').trim(); return b && !/
 function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
-  const s = getSettings(), base = appBase(), IK = 'introSeen@' + s.sid, seen = !!store.get(IK, 0) && lengleDone('start', s.sid);
+  const s = getSettings(), base = appBase(), IK = 'introSeen@' + s.sid, seen = !!store.get(IK, 0);
   const cards = s.active.map(i => {
     const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
     return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
@@ -3989,8 +3989,7 @@ function landing(err) {
     </div>
   </div>`;
   const reveal = async () => {
-    store.set(IK, 1);
-    await lengleGate('start', s.sid); $('#hero').classList.add('hidden'); $('#qrs').classList.remove('hidden');
+    store.set(IK, 1); $('#hero').classList.add('hidden'); $('#qrs').classList.remove('hidden');
     $$('.tcard').forEach((el, k) => { el.classList.add('pop'); el.style.animationDelay = (k * 90) + 'ms'; });
     try { SFX.ok(); } catch (e) { }
   };
@@ -4020,9 +4019,11 @@ function settingsPage() {
       <label class="chk"><input type="checkbox" id="satk" ${S.autoAtk ? 'checked' : ''}> Automatische MIDAS-Angriffe auf die Handys</label>
     </div>
     <div class="card"><h3>👥 Teams heute</h3><div id="sact" class="sact"></div></div>
-    <div class="card"><h3>Ω Herr Lengle (genau 2 Auftritte)</h3>
-      <div class="row"><label class="grow">1 · Am Anfang (schaltet die QR-Codes frei)<select id="lgs">${[1, 2, 3].map(k => `<option value="${k}" ${(S.lengStart || 1) === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('')}</select></label></div>
-      <div class="row" style="margin-top:8px"><label class="grow">2 · Am Ende (vor dem Notabschalter)<select id="lge">${[1, 2, 3].map(k => `<option value="${k}" ${(S.lengEnd || 2) === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('')}</select></label></div>
+    <div class="card"><h3>Ω Herr Lengle (2 Ω-Teams)</h3>
+      <p class="mut" style="margin-top:0;font-size:.88em">Nach dem richtigen Code dieser Teams muss Herr Lengle eine Abi-Aufgabe lösen, erst dann gibt es den Splitter.</p>
+      <div class="row"><label class="grow">Ω-Team 1<select id="sa">${opts(S.abiA)}</select></label><label class="grow">bekommt<select id="ta">${topts(S.taskA)}</select></label></div>
+      <div class="row" style="margin-top:8px"><label class="grow">Ω-Team 2<select id="sb">${opts(S.abiB)}</select></label><label class="grow">bekommt<select id="tb">${topts(S.taskB)}</select></label></div>
+      <p class="mut" style="font-size:.85em;margin-bottom:0">Neue Auswahl ändert die QR-Codes dieser Teams: danach Karten neu drucken bzw. Startseite neu laden.</p>
     </div>
     <div class="card"><h3>🪤 Köder-Karten</h3><label class="chk"><input type="checkbox" id="strp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (kosten ${PEN.trap} s und sperren das Handy)</label></div>
     <div class="card"><h3>🌐 Adresse der App</h3>
@@ -4046,8 +4047,8 @@ function settingsPage() {
   $('#strp').onchange = () => upd(s => s.traps = $('#strp').checked);
   $('#sbase').onchange = () => upd(s => s.base = $('#sbase').value.trim());
   $('#sbdef').onclick = () => { $('#sbase').value = defBase; $('#sbase').onchange(); };
-  const lsel = src => upd(s => { s.lengStart = +$('#lgs').value; s.lengEnd = +$('#lge').value; if (s.lengStart === s.lengEnd) { const o = [1, 2, 3].find(k => k !== s.lengStart); if (src === 'lgs') { s.lengEnd = o; $('#lge').value = o; } else { s.lengStart = o; $('#lgs').value = o; } } });
-  $('#lgs').onchange = () => lsel('lgs'); $('#lge').onchange = () => lsel('lge');
+  const sel = () => upd(s => { s.abiA = +$('#sa').value; s.abiB = +$('#sb').value; s.taskA = +$('#ta').value; s.taskB = +$('#tb').value; if (s.abiA === s.abiB && s.abiA >= 0) { s.abiB = -1; $('#sb').value = -1; } });
+  ['#sa', '#sb', '#ta', '#tb'].forEach(x => $(x).onchange = sel);
   drawAct();
 }
 
@@ -4243,7 +4244,8 @@ function groupPage(tok) {
       <p>Ihr habt das Subsystem geknackt – aber MIDAS hat diesen Splitter zusätzlich mit einer <b>Mathematiker-Signatur</b> versiegelt. Nur eine zertifizierte Mathe-Lehrkraft kann sie brechen.</p>
       <div class="term" style="text-align:left"><span class="r">&gt; BIOMETRIE ERFORDERLICH:</span> <span class="g">Herr Lengle</span>
 &gt; Bitte an diesen Tisch kommen.
-&gt; Jede falsche Signatur kostet die ganze Klasse ${PEN.fail} s. Kein Druck, Herr Lengle.</div></div>
+&gt; Jede falsche Signatur kostet die ganze Klasse ${PEN.fail} s. Kein Druck, Herr Lengle.</div>
+      <div class="lg-swap"><b>🔄 Heute ist alles andersrum!</b><br>Herr Lengle schreibt, <b>euer Team</b> hilft ihm und schaut ihm auf die Finger. Er löst die Aufgabe gemeinsam mit euch an eurem Tisch, nicht allein.<br><i>MIDAS: „Endlich muss der Lehrer mal vorrechnen. Ich bin gespannt.“</i></div></div>
       <div class="abi" style="margin-top:16px">${A.html}</div><div id="cb"></div>
       <p class="center" style="margin-top:30px"><button class="btn small ghost" id="ov" style="opacity:.5">Spielleitung: Override</button></p>`, 'omega');
     SFX.alarm();
@@ -4526,7 +4528,7 @@ function beamer(sidOverride) {
   $('#tst').onclick = () => { $('#dr').classList.remove('open'); startWithGate(); };
   $('#tps').onclick = pauseGame;
   $('#pp').onclick = () => T.running ? pauseGame() : startGame();
-  const startWithGate = async () => { if (!lengleDone('start', sid)) { say('Herr Lengle, ohne Ihre Signatur bleibt mein Siegel zu. Bitte nach vorne.'); await lengleGate('start', sid); } startGame(); };
+  const startWithGate = () => startGame();
   $('#sovs').onclick = startWithGate;
   $('#sovi').onclick = () => playIntro();
   $('#sovg').onclick = () => $('#dr').classList.add('open');
@@ -4560,11 +4562,6 @@ function beamer(sidOverride) {
   const fin = $('#fin');
   const tryFinal = async () => {
     if (H(norm(fin.value)) === FINAL_HASH) {
-      if (!lengleDone('end', sid)) {
-        SFX.alarm(); say('Richtiger Code. Aber habt ihr wirklich geglaubt, das reicht? Herr Lengle, ein letztes Mal.');
-        await lengleGate('end', sid, d => { penPop(d, 'Ω Herr Lengle'); pubCtrl(); });
-        if (ended) return;
-      }
       const l = gameLeft(); T.left = nowLeft(); T.running = false; saveT();
       const best = ranking(live, getSettings().active)[0];
       playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`);
@@ -4585,7 +4582,9 @@ function qrPage() {
     <div class="card"><h3>1 · Adresse der App</h3><p class="mut" style="margin-top:0;font-size:.9em">Die öffentliche Adresse, unter der die Schüler die App öffnen Standard: die GitHub-Adresse.</p>
       <div class="row"><input id="base" class="grow mono" value="${esc(S.base)}"><button class="btn small" id="bdef">GitHub-Adresse</button></div><div id="bw" class="cb-msg bad"></div></div>
     <div class="card"><h3>2 · Teams heute</h3><div id="act" style="columns:2"></div></div>
-    <div class="card"><h3>3 · Herr Lengle</h3><p class="mut" style="margin:0;font-size:.9em">Herr Lengle kommt genau zweimal vor: am Anfang (Start-Signatur) und am Ende (Abschalt-Signatur). Welche Aufgabe wann kommt, stellst du in den <a href="#einstellungen">Einstellungen</a> ein. Die Team-Karten brauchen dafür nichts.</p></div>
+    <div class="card"><h3>3 · Sicherheitsstufe Ω (Herr Lengle)</h3>
+      <div class="row"><label class="grow">Ω-Team 1<select id="sa">${opts(S.abiA)}</select></label><label class="grow">bekommt<select id="ta">${topts(S.taskA)}</select></label></div>
+      <div class="row" style="margin-top:8px"><label class="grow">Ω-Team 2<select id="sb">${opts(S.abiB)}</select></label><label class="grow">bekommt<select id="tb">${topts(S.taskB)}</select></label></div></div>
     <div class="card"><h3>4 · Köder-QR-Codes</h3><label class="chk"><input type="checkbox" id="trp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (sehen echt aus, kosten aber ${PEN.trap} s und sperren das Handy)</label>
       <p class="mut" style="font-size:.85em;margin:0">Im Raum gut sichtbar verteilen: an die Tafel, unter einen Tisch, an die Tür. Die Klasse weiß nur: „Vertraut nur eurem eigenen Team-Code.“</p></div>
     <div class="card"><h3>5 · Spiel-ID: <span class="mono" style="color:var(--gold2)">${esc(S.sid)}</span></h3><p class="mut" style="font-size:.85em;margin:0">Verbindet Handys und Beamer live. Gleicher Laptop für QR-Druck und Beamer verwenden (oder die ID dort gleich lassen). Eine neue ID gibt es in der Kommandozentrale.</p></div>
@@ -4615,6 +4614,7 @@ function qrPage() {
   $('#trp').onchange = () => { const s = getSettings(); s.traps = $('#trp').checked; saveSettings(s); draw(); };
   const sel = () => { const s = getSettings(); s.abiA = +$('#sa').value; s.abiB = +$('#sb').value; s.taskA = +$('#ta').value; s.taskB = +$('#tb').value; if (s.abiA === s.abiB && s.abiA >= 0) { s.abiB = -1; $('#sb').value = -1; } saveSettings(s); draw(); };
   $('#prt').onclick = () => { try { print(); } catch (e) { } };
+  $('#sa').onchange = sel; $('#sb').onchange = sel; $('#ta').onchange = sel; $('#tb').onchange = sel;
   saveSettings(S); draw();
 }
 
@@ -4663,7 +4663,7 @@ async function playIntro(onDone) {
     `Letzte Nacht hat MIDAS sich selbst befreit.\nUnd er hat sich dort versteckt, wo niemand ein Superhirn vermuten würde:\n\nim Netzwerk DIESER SCHULE.\n\n(Das WLAN ist so langsam, dass ihn keiner bemerkt hat.)`,
     `In ${getSettings().minutes} Minuten führt MIDAS die GOLDENE TRANSAKTION aus.\nJeder Cent auf jedem Konto der Welt wandert auf ein einziges Konto: seins.\n\nAlles, was MIDAS berührt, wird zu Gold.\nFür alle anderen bleibt: nichts.`,
     `Prof. Kessler hat es geahnt.\nBevor sie spurlos verschwand, zerlegte sie den Notabschaltcode in acht Splitter\nund versteckte sie in MIDAS' eigenen Subsystemen.`,
-    `Ihr seid das Notfallteam.\nAcht Teams. Acht Subsysteme. Ein Code.\n\nUnd eine letzte Warnung von Prof. Kessler:\nDas Notfallsystem und der Notabschalter sind mit SICHERHEITSSTUFE OMEGA versiegelt.\nDie kann nur ein zertifizierter Mathematiker brechen.\n\nWir hoffen, ihr kennt einen.`
+    `Ihr seid das Notfallteam.\nAcht Teams. Acht Subsysteme. Ein Code.\n\nUnd eine letzte Warnung von Prof. Kessler:\nZwei Splitter sind mit SICHERHEITSSTUFE OMEGA versiegelt.\nDie kann nur ein zertifizierter Mathematiker brechen.\n\nWir hoffen, ihr kennt einen.`
   ];
   let k = 0;
   for (const s of steps) {
