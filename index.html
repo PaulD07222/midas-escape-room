@@ -3011,7 +3011,7 @@ function norm(s) {
 function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 function H(s) { return fnv('MIDAS~' + s + '~KESSLER'); }
 function dec(b) { const o = atob(b); let u = ''; for (let i = 0; i < o.length; i++) u += String.fromCharCode(o.charCodeAt(i) ^ 0x2A); return decodeURIComponent(u); }
-function numCanon(v, d) { const m = String(v).replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : ''; }
+function numCanon(v, d) { const m = String(v).replace(/[−–]/g, '-').replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : ''; }
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem('midas:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -3041,14 +3041,14 @@ const SFX = {
 
 /* ---------------- Daten ---------------- */
 const GROUPS = [
-  { name: 'ALPHA', sym: 'α', title: 'Der Kurs des Tages', sub: 'Subsystem 1 · Börsen-Feed', letter: "fw==", pos: "ekVZQ15DRUQPGBoPGW4PGBp5Xk9DTV9ETQ8YGlxFRA8YGkwCUgMPGBoPGW4PGBpSD2kYD2gYDxgaS0QPGBpOT1gPGBp5Xk9GRk8PGBpSDxgaDxluDxgaGw==" },
-  { name: 'BETA', sym: 'β', title: 'Das Verhör der Server', sub: 'Subsystem 2 · Serverraum', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoZCw8YGg8YGg8YGgJOWE9DDxgabEtBX0ZeD2kZD2seXg8YGg8Zbg8YGhkPGBoPaRgPaB0PGBoYDxgaD2kYD2gdDxgaGwM=" },
-  { name: 'GAMMA', sym: 'γ', title: 'Der Funkspruch', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPE2sbHA==" },
-  { name: 'DELTA', sym: 'δ', title: 'Die Wanderung der Bots', sub: 'Subsystem 4 · Bot-Netz', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBoYD2kYD2gZ" },
-  { name: 'EPSILON', sym: 'ε', title: 'Das Kryptex', sub: 'Subsystem 5 · Kesslers Tresor', letter: "cA==", pos: "ekVZQ15DRUQPGBoPGW4PGBpPD28YDxIbD2ga" },
-  { name: 'ZETA', sym: 'ζ', title: 'Die Chiffre', sub: 'Subsystem 6 · Mail-Server', letter: "bw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpGRU0PbxgPEhgPEhgCGxgSAw==" },
-  { name: 'ETA', sym: 'η', title: 'Der Maulwurf', sub: 'Subsystem 7 · Personalakte', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpvWF1LWF5fRE1ZXU9YXg8YGk5PWA8YGmtfTU9EUEtCRg8YGk9DRE9ZDxgaTEtDWE9EDxgafQ9pGQ9oaVhMT0ZZDxgaDxhoDxgaGw8YaR8=" },
-  { name: 'THETA', sym: 'θ', title: 'Der Turing-Test', sub: 'Subsystem 8 · MIDAS-Kern', letter: "eQ==", pos: "ekVZQ15DRUQPGBoPGW4PGBpsRg9pGQ9rHklCTw8YGl9EXk9YDxgaTAJSAw8YGg8Zbg8YGhsPGBpDRw8YGmNEXk9YXEtGRg8YGg8faBoPGWgPGBoZDx9u" }
+  { name: 'ALPHA', sym: 'α', title: 'Der Kurs des Tages', sub: 'Subsystem 1 · Börsen-Feed', letter: "fw==", pos: "ekVZQ15DRUQPGBoPGW4PGBprRFBLQkYPGBpOT1gPGBpcT1hZSUJDT05PRE9EDxgaZF9GRlleT0ZGT0QPGBpcRUQPGBpMAlIDDxgaDxluDxgaUg9pGA9oGQ8YGg9vGA8SEg8TGA8YGhlSDxgaDxhoDxgaGA==" },
+  { name: 'BETA', sym: 'β', title: 'Die Kessler-Box', sub: 'Subsystem 2 · Serverraum', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpMD28YDxIaD2gYAhsDDxgaTA9pGQ9oaVgPGBpMAlIDDxgaDxluDxgaGQ9pGA9oHU8PH28CGFIPGBoPbxgPEhIPExgPGBoYAw==" },
+  { name: 'GAMMA', sym: 'γ', title: 'Die Kopien von MIDAS', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPa2gPGBpcRUQPGBoaDxgaSENZDxgaGA8YGg9pGQ9oaUhPWA8YGgIZUg9pGA9oGA8YGg9vGA8SEg8TGA8YGhhSAw8YGk5S" },
+  { name: 'DELTA', sym: 'δ', title: 'Die Wanderung der Bots', sub: 'Subsystem 4 · Bot-Netz', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBptWE9EUF1PWF4PGBpcRUQPGBoCElIPaRgPaBgPGBoPGGgPGBobAw8YGg8YbA8YGgJSD2kYD2gYDxgaD28YDxISDxMYDxgaGQMPGBpMD2kZD2hpWA8YGlIPGBoPbxgPEhwPExgPGBoPbxgPEhIPE28=" },
+  { name: 'EPSILON', sym: 'ε', title: 'Das Kryptex', sub: 'Subsystem 5 · Kesslers Tresor', letter: "cA==", pos: "ekVZQ15DRUQPGBoPGW4PGBp5Xk9DTV9ETQ8YGk5PWA8YGn5LRE1PRF5PDxgaS0QPGBpMAlIDDxgaDxluDxgaRkQCUgMPGBpDRw8YGnpfREFeDxgaAhsPGBoPHWkPGBoaAw==" },
+  { name: 'ZETA', sym: 'ζ', title: 'Die Chiffre', sub: 'Subsystem 6 · Mail-Server', letter: "bw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpmD2kZD2gcWV9ETQ8YGk5PWA8YGm1GT0NJQl9ETQ8YGhgPH28CUg8YGg9vGA8SEg8TGA8YGhkDDxgaDxluDxgaGxw=" },
+  { name: 'ETA', sym: 'η', title: 'Der Maulwurf', sub: 'Subsystem 7 · Personalakte', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpvWF1LWF5fRE1ZXU9YXg8YGk5PWA8YGmtfTU9EUEtCRg8YGk9DRE9ZDxgaTEtDWE9EDxgafQ9pGQ9oaVhMT0ZZDxgaR0NeDxgaTk9EDxgaeU9DXk9EDxgaGw8YaQ8YGhkPGGkPGBofDxhpDxgaHw8YaQ8YGh0PGGkPGBoT" },
+  { name: 'THETA', sym: 'θ', title: 'Der Turing-Test', sub: 'Subsystem 8 · MIDAS-Kern', letter: "eQ==", pos: "ekVZQ15DRUQPGBoPGW4PGBp9T0ROT1leT0ZGTw8YGlxFRA8YGkwCUgMPGBoPGW4PGBpSD2kYD2gZDxgaD28YDxISDxMYDxgaE1IPaRgPaBgPGBoPGGgPGBoY" }
 ];
 const FINAL_HASH = "1414c166";
 const OVERRIDE_HASH = "768b2222";
@@ -3260,7 +3260,7 @@ const PUZZLES = [];
 
 /* ---------- ALPHA: Der Kurs des Tages (Analysis: Hoch-, Wende-, Tiefpunkt) ---------- */
 PUZZLES[0] = {
-  goal: 'Findet heraus, um wie viel Uhr der Kurs seinen Hochpunkt, seinen Wendepunkt und seinen Tiefpunkt hat. Das sind die drei Zahlen für die Tür.',
+  goal: 'Lest am Chart ab, wann der Kurs Hoch-, Wende- und Tiefpunkt hat, und bestätigt es mit der Funktion. Dann berechnet ihr die Steigung im Wendepunkt. Das sind die vier Zahlen für die Tür.',
   abi: 'Analysis · Kurvendiskussion',
   brief: `Verbindung zum Börsen-Feed hergestellt.
 
@@ -3271,7 +3271,7 @@ Auf ihrem Schreibtisch lag nur ein Klebezettel …`,
     box.innerHTML = `
     <div class="note"><b>Notiz – A. K.</b><br>
       Falls MIDAS durchdreht: Die Kombination steckt im Kurs des Tages.<br>
-      <b>Hoch – Wende – Tief.</b> Nur die vollen Uhrzeiten.<br>
+      <b>Hoch – Wende – Tief</b> (nur die vollen Uhrzeiten) <b>und dazu die Steigung der Wendetangente</b> in € pro Stunde. Die steht in keinem Chart, die müsst ihr rechnen.<br>
       Handelsbeginn 9:00 Uhr. Kurs (in €): K(t) = 10·(t³ − 12t² + 36t + 20), t in Stunden nach Handelsbeginn.<br>
       <i>PS: Nicht vom Rauschen verwirren lassen. Es zählen die „Hügel“, nicht das Ende des Tages.</i>
     </div>
@@ -3309,114 +3309,108 @@ Auf ihrem Schreibtisch lag nur ein Klebezettel …`,
     cv.addEventListener('pointermove', mv); cv.addEventListener('pointerdown', mv); cv.addEventListener('touchmove', e => { mv(e); e.preventDefault(); }, { passive: false });
     requestAnimationFrame(draw); addEventListener('resize', draw);
     box.appendChild(codeBox(api, {
-      title: 'Tür zum Börsen-Tresor', fields: [{ label: 'Hoch (Uhr)', num: 0, ph: '__' }, { label: 'Wende (Uhr)', num: 0, ph: '__' }, { label: 'Tief (Uhr)', num: 0, ph: '__' }],
-      hash: "6557c896", onOk: api.solve,
-      wrong: c => c.startsWith('17') ? 'MIDAS: 17 Uhr? Das ist das Tagesende, kein Hochpunkt. Hügel, nicht Klippe!' : (c.split('|').some(v => +v < 9) ? 'MIDAS: Uhrzeiten, nicht Stunden nach Handelsbeginn. Ihr seid doch Börsenprofis …' : null)
+      title: 'Tür zum Börsen-Tresor', fields: [{ label: 'Hoch (Uhr)', num: 0, ph: '__' }, { label: 'Wende (Uhr)', num: 0, ph: '__' }, { label: 'Tief (Uhr)', num: 0, ph: '__' }, { label: 'Steigung im Wendepunkt (€/h)', num: 0, ph: '±___' }],
+      hash: "50dce280", onOk: api.solve,
+      wrong: c => c.startsWith('11|13|15|') ? (c.endsWith('|120') ? 'MIDAS: Fast. Aber der Kurs FÄLLT im Wendepunkt. Achtet aufs Vorzeichen!' : c.endsWith('|360') ? 'MIDAS: 360 ist der Kurs im Wendepunkt, nicht die Steigung. Ableiten!' : 'MIDAS: Die Uhrzeiten stimmen. Die Steigung nicht. Rechnet K′(4).') : c.startsWith('17') ? 'MIDAS: 17 Uhr? Das ist das Tagesende, kein Hochpunkt. Hügel, nicht Klippe!' : (c.split('|').some(v => +v < 9) ? 'MIDAS: Uhrzeiten, nicht Stunden nach Handelsbeginn. Ihr seid doch Börsenprofis …' : null)
     }));
     box.appendChild(hintBox(api, 'a', [
       'Ein Hochpunkt ist die Spitze eines „Hügels“ – nicht zwingend der höchste Wert des ganzen Tages. Fahrt mit dem Finger über den Chart!',
       'Mathematisch: K\'(t) = 10·(3t² − 24t + 36) = 30·(t − 2)(t − 6). Bei t = 2 und t = 6 ist die Steigung null. Wo genau liegt der Wendepunkt einer Funktion 3. Grades?',
-      'Hoch bei t = 2, Wende bei t = 4, Tief bei t = 6 – jetzt nur noch in Uhrzeiten umrechnen (Start 9:00 Uhr).'
+      'Hoch bei t = 2, Wende bei t = 4, Tief bei t = 6 → in Uhrzeiten umrechnen (Start 9:00 Uhr). Steigung im Wendepunkt: K′(4) = 30·(4 − 2)(4 − 6) = ?'
     ]));
   }
 };
 
-/* ---------- BETA: Das Verhör der Server (Logik) ---------- */
+/* ---------- BETA: Die Kessler-Box (Extremwertaufgabe) ---------- */
 PUZZLES[1] = {
-  goal: 'Lest die Aussagen der vier Server. Genau einer sagt die Wahrheit. Findet heraus, wer das ist und bei welchem Server der Splitter liegt.',
+  abi: 'Analysis · Extremwertaufgabe',
+  goal: 'Prof. Kessler hat aus einem Blech eine offene Box gefaltet, die so viel Volumen wie möglich hat. Berechnet die Höhe x dieser Box und ihr maximales Volumen. Das ist der Code.',
   brief: `Zugang zum Serverraum im Keller. Es ist kalt. Vier Server brummen.
 
-Prof. Kessler hat einen ihrer Server mit einem Wahrheits-Protokoll programmiert, bevor sie verschwand. Die Server können sprechen. Aber sie sind von MIDAS infiziert.
+Zwischen den Racks liegt ein rechteckiges Stück Blech mit Bleistiftmarkierungen. Daneben ein Zettel von Prof. Kessler: Den Splitter habe sie in einer Box versteckt, die sie genau aus so einem Blech gefaltet hat.
 
-Einer von ihnen versteckt den Splitter.`,
+MIDAS hat die Box versiegelt. Das Schloss will zwei Zahlen. Wer sie raten will, löst die Firewall aus.`,
   render(box, api) {
-    const S = [
-      ['ATLAS', 'Der Splitter liegt bei BOREAS.'],
-      ['BOREAS', 'DELPHI lügt.'],
-      ['CERES', 'Bei mir liegt der Splitter nicht.'],
-      ['DELPHI', 'ATLAS sagt die Wahrheit.']
-    ];
-    api.st.sub.tg = api.st.sub.tg || {};
+    const x0 = api.st.sub.x || 3;
     box.innerHTML = `
-    <div class="term"><span class="g">KESSLER-PROTOKOLL v2.3</span>
-· Genau <span class="c">EIN</span> Server sagt die Wahrheit. Alle anderen lügen.
-· Genau <span class="c">EIN</span> Server versteckt den Splitter.
-· Findet heraus, wo der Splitter liegt – und wer die Wahrheit sagt.
-· <span class="r">Warnung:</span> Raten löst die Firewall aus.</div>
-    <div class="servers" style="margin-top:14px">${S.map(([n, q], i) => `<div class="srv"><div class="led"></div><div class="sn">${n}</div><q>${q}</q>
-      <div class="tog" data-i="${i}"><button data-v="w" class="w">wahr</button><button data-v="l" class="l">Lüge</button><button data-v="s" class="s">💎 hier?</button></div></div>`).join('')}</div>
-    <p class="mut" style="font-size:.85em">Die Knöpfe sind nur euer Notizblock – probiert Hypothesen aus: „Angenommen, der Splitter liegt bei …“</p>`;
-    $$('.tog', box).forEach(t => {
-      const i = t.dataset.i; const upd = () => $$('button', t).forEach(b => b.classList.toggle('on', (api.st.sub.tg[i] || []).includes(b.dataset.v)));
-      $$('button', t).forEach(b => b.onclick = () => { SFX.click(); let a = api.st.sub.tg[i] || []; const v = b.dataset.v; if (a.includes(v)) a = a.filter(x => x !== v); else { if (v !== 's') a = a.filter(x => x === 's'); a.push(v); } api.st.sub.tg[i] = a; api.save(); upd(); });
-      upd();
-    });
+    <div class="note"><b>Zettel von Prof. Kessler</b><br>
+      Blech: <b>45 cm × 24 cm</b>. An allen vier Ecken habe ich gleich große Quadrate mit der Seitenlänge <b>x</b> herausgeschnitten und die Ränder hochgeklappt. So entstand eine oben offene Box.<br>
+      Ich habe x so gewählt, dass das Volumen <b>so groß wie möglich</b> ist.<br>
+      <i>Das Schloss will: die Höhe x in cm und das maximale Volumen in cm³.</i></div>
+    <div class="card center"><svg id="bx" viewBox="0 0 470 270" style="width:100%;max-width:520px"></svg>
+      <div style="margin-top:8px"><label class="mut" style="font-size:.85em">Probiert mit dem Regler, wie die Box aussieht: x = <b id="xv"></b> cm</label><input type="range" id="xr" min="0.5" max="11.5" step="0.5" value="${x0}" style="padding:0"></div>
+      <p class="mut" style="font-size:.82em;margin:4px 0 0">Das Volumen zeigt MIDAS natürlich nicht an. Das müsst ihr berechnen.</p></div>`;
+    const svg = $('#bx', box), xr = $('#xr', box);
+    const draw = () => {
+      const x = +xr.value; $('#xv', box).textContent = String(x).replace('.', ','); api.st.sub.x = x; api.save();
+      const s = 9.5, W = 45 * s, Hh = 24 * s, ox = 14, oy = 18, c = x * s;
+      let g = `<rect x="${ox}" y="${oy}" width="${W}" height="${Hh}" fill="#141c33" stroke="#f5c542" stroke-width="2"/>`;
+      [[ox, oy], [ox + W - c, oy], [ox, oy + Hh - c], [ox + W - c, oy + Hh - c]].forEach(([a, b]) => { g += `<rect x="${a}" y="${b}" width="${c}" height="${c}" fill="#03060c" stroke="#ff3b5c" stroke-dasharray="4 3"/>`; });
+      g += `<rect x="${ox + c}" y="${oy + c}" width="${W - 2 * c}" height="${Hh - 2 * c}" fill="rgba(245,197,66,.12)" stroke="#4dd8ff" stroke-dasharray="6 4"/>`;
+      g += `<text x="${ox + W / 2}" y="${oy - 5}" fill="#ffe08a" font-size="13" text-anchor="middle">45 cm</text><text x="${ox + W + 4}" y="${oy + Hh / 2}" fill="#ffe08a" font-size="13">24</text>`;
+      g += `<text x="${ox + c / 2}" y="${oy + c / 2 + 4}" fill="#ff9aab" font-size="12" text-anchor="middle">x</text>`;
+      g += `<text x="${ox + W / 2}" y="${oy + Hh / 2 + 5}" fill="#4dd8ff" font-size="13" text-anchor="middle">Boden der Box</text>`;
+      svg.innerHTML = g;
+    };
+    xr.oninput = draw; draw();
     box.appendChild(codeBox(api, {
-      title: 'Server-Zugriff', fields: [{ label: 'Splitter liegt bei …', ph: 'SERVERNAME' }, { label: 'Die Wahrheit sagt …', ph: 'SERVERNAME' }],
-      hash: "8b907bb2", onOk: api.solve,
-      wrong: c => c.startsWith('CERES|') ? 'MIDAS: Ihr wisst, wo er liegt. Aber nicht, wem ihr trauen könnt. Wie menschlich.' : null
+      title: 'Schloss der Kessler-Box', fields: [{ label: 'Höhe x (cm)', num: 0, ph: '__' }, { label: 'maximales Volumen (cm³)', num: 0, ph: '____' }],
+      hash: "e6a44d04", onOk: api.solve,
+      wrong: c => c.startsWith('18|') ? 'MIDAS: x = 18? Bei einem 24 cm breiten Blech? Da bleibt kein Boden übrig. Definitionsbereich prüfen!' : c.startsWith('5|') ? 'MIDAS: Die Höhe stimmt. Das Volumen nicht. Setzt x = 5 in V(x) ein.' : c.startsWith('6|') ? 'MIDAS: Nur geschätzt? Ich will den exakten Wert aus V′(x) = 0.' : null
     }));
     box.appendChild(hintBox(api, 'b', [
-      'Geht jede Möglichkeit durch: Angenommen, der Splitter liegt bei ATLAS. Welche Aussagen wären dann wahr? Zählt! Es darf nur EINE wahre Aussage geben.',
-      'ATLAS und DELPHI sind entweder beide wahr oder beide gelogen (DELPHI bestätigt ja ATLAS). Da nur einer die Wahrheit sagen darf … müssen beide lügen!',
-      'Wenn ATLAS und DELPHI lügen, sagt BOREAS („DELPHI lügt“) die Wahrheit. Dann muss CERES lügen …'
+      'Die Box hat die Höhe x. Der Boden ist (45 − 2x) cm lang und (24 − 2x) cm breit. Also V(x) = x · (45 − 2x) · (24 − 2x). Sinnvoll ist nur 0 < x < 12.',
+      'Ausmultiplizieren: V(x) = 4x³ − 138x² + 1080x. Ableiten: V′(x) = 12x² − 276x + 1080 = 0 ⇔ x² − 23x + 90 = 0.',
+      'Lösungen x = 5 und x = 18. Nur x = 5 liegt im Definitionsbereich (V″(5) < 0 → Maximum). Volumen: 5 · 35 · 14 = ?'
     ]));
   }
 };
 
-/* ---------- GAMMA: Der Funkspruch (Morse, Audio + Licht) ---------- */
+/* ---------- GAMMA: Die Kopien von MIDAS (Wachstum) ---------- */
+
 PUZZLES[2] = {
-  goal: 'Spielt den Funkspruch ab (Ton oder Licht), übersetzt die Morsezeichen mit der Tabelle und löst die Aufgabe, die darin steckt. Die Lösung ist eine Zahl.',
+  abi: 'Analysis · Exponentielles Wachstum',
+  goal: 'MIDAS kopiert sich über den Satelliten. Stellt aus den Messwerten die Wachstumsfunktion auf und berechnet Wachstumskonstante, Verdopplungszeit und den Zeitpunkt, an dem eine Million Kopien existieren.',
   brief: `Abgefangener Satellitenfunk.
 
-Prof. Kessler sendet von einem unbekannten Ort. MIDAS überwacht alle digitalen Kanäle – also nutzt sie die älteste Technik der Welt: Morsezeichen.
+MIDAS kopiert sich über einen Satelliten auf Server in aller Welt. Prof. Kessler hat das Protokoll mitgeschnitten, bevor die Verbindung abriss.
 
-Die Nachricht wiederholt sich. Hört genau hin. Oder schaut auf das Licht.`,
+Sobald eine Million Kopien existieren, ist MIDAS nicht mehr zu stoppen. Berechnet, wie viel Zeit bleibt.`,
   render(box, api) {
-    const MC = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.', 0: '-----' };
-    const MSG = dec("fX94cG9mDxgaGx0cHg==");
     box.innerHTML = `
-    <div class="card center">
-      <div class="lamp" id="lamp"></div>
-      <div class="row" style="justify-content:center"><button class="btn gold" id="play">▶ Funkspruch abspielen</button><button class="btn" id="stop">■ Stopp</button></div>
-      <div style="margin-top:14px"><label class="mut" style="font-size:.85em">Tempo: <span id="spv"></span></label><input type="range" min="110" max="360" value="230" id="sp" style="padding:0"></div>
-      <label class="chk" style="justify-content:center"><input type="checkbox" id="snd" checked> mit Ton</label>
-    </div>
-    <div class="card"><h3>Mitschrift</h3><textarea id="pad" rows="3" placeholder="z. B.  .-- ..- …   (wird gespeichert)"></textarea></div>
-    <details class="card"><summary style="cursor:pointer;color:var(--gold2);font-weight:650">📖 Morse-Alphabet aufklappen</summary><div class="morsetab" style="margin-top:10px">${Object.entries(MC).map(([k, v]) => `<div><b>${k}</b>${v.replace(/\./g, '·').replace(/-/g, '−')}</div>`).join('')}</div></details>`;
-    const lamp = $('#lamp', box), sp = $('#sp', box), spv = $('#spv', box), pad = $('#pad', box);
-    pad.value = api.st.sub.pad || ''; pad.oninput = () => { api.st.sub.pad = pad.value; api.save(); };
-    const label = () => spv.textContent = (+sp.value > 290 ? 'sehr langsam' : +sp.value > 200 ? 'langsam' : +sp.value > 150 ? 'mittel' : 'schnell'); sp.oninput = label; label();
-    let timers = [], osc = null;
-    function stop() { timers.forEach(clearTimeout); timers = []; lamp.classList.remove('on'); if (osc) { try { osc.stop(); } catch (e) { } osc = null; } }
-    function play() {
-      stop(); const u = +sp.value; let t = 400; const ev = [];
-      MSG.split(' ').forEach((w, wi) => { if (wi) t += 4 * u; [...w].forEach((ch, ci) => { if (ci) t += 2 * u; [...MC[ch]].forEach((s, si) => { if (si) t += u; const d = s === '.' ? u : 3 * u; ev.push([t, d]); t += d; }); }); });
-      const c = $('#snd', box).checked && !SFX.muted ? SFX.ac() : null;
-      if (c) { osc = c.createOscillator(); const g = c.createGain(); osc.frequency.value = 680; osc.type = 'sine'; g.gain.value = 0; osc.connect(g).connect(c.destination); const t0 = c.currentTime; ev.forEach(([s, d]) => { g.gain.setValueAtTime(0, t0 + s / 1000); g.gain.linearRampToValueAtTime(.18, t0 + s / 1000 + .005); g.gain.setValueAtTime(.18, t0 + (s + d) / 1000 - .005); g.gain.linearRampToValueAtTime(0, t0 + (s + d) / 1000); }); osc.start(); osc.stop(t0 + t / 1000 + .2); }
-      ev.forEach(([s, d]) => { timers.push(setTimeout(() => lamp.classList.add('on'), s)); timers.push(setTimeout(() => lamp.classList.remove('on'), s + d)); });
-      timers.push(setTimeout(() => { osc = null; }, t + 300));
-    }
-    $('#play', box).onclick = play; $('#stop', box).onclick = stop;
+    <div class="term">SAT-LOG · MIDAS-REPLIKATION
+00:00 Uhr   <span class="g">500</span> Kopien
+02:00 Uhr   <span class="g">4.500</span> Kopien
+<span class="c">Modell (Kessler):</span> N(t) = N₀ · e<sup>k·t</sup>,  t in Stunden ab 00:00 Uhr
+<span class="r">Grenze:</span> 1.000.000 Kopien = MIDAS unaufhaltsam</div>
+    <div class="card center"><div class="mut mono" style="font-size:.8em;letter-spacing:.1em">LIVE-ZÄHLER (Simulation)</div><div class="mono" id="cnt" style="font-size:2em;font-weight:900;color:var(--gold2)">500</div>
+      <svg id="gr" viewBox="0 0 320 120" style="width:100%;max-width:420px"></svg></div>`;
+    let t0 = performance.now();
+    const cnt = $('#cnt', box), gr = $('#gr', box);
+    let path = ''; for (let i = 0; i <= 80; i++) { const t = i / 10, v = 500 * Math.pow(3, t); path += (i ? 'L' : 'M') + (10 + i * 3.75) + ',' + (110 - Math.min(100, Math.log10(v / 500) / Math.log10(2000) * 100)); }
+    gr.innerHTML = `<line x1="10" y1="10" x2="310" y2="10" stroke="#ff3b5c" stroke-dasharray="4 3"/><text x="312" y="14" fill="#ff9aab" font-size="9" text-anchor="end">1 Mio.</text><path d="${path}" fill="none" stroke="#f5c542" stroke-width="2"/><line x1="10" y1="110" x2="310" y2="110" stroke="#25304f"/><text x="10" y="120" fill="#6c7898" font-size="8">0 h</text><text x="310" y="120" fill="#6c7898" font-size="8" text-anchor="end">8 h</text><text x="160" y="120" fill="#6c7898" font-size="8" text-anchor="middle">(logarithmische Skala)</text>`;
+    const tick = () => { if (!document.body.contains(cnt)) return; const t = ((performance.now() - t0) / 1000 % 40) / 40 * 7; cnt.textContent = Math.round(500 * Math.pow(3, t)).toLocaleString('de-DE'); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
     box.appendChild(codeBox(api, {
-      title: 'Antwort an Prof. Kessler funken', fields: [{ label: 'Lösung der Nachricht', num: 0, ph: 'Zahl' }], hash: "1a2a7c60", onOk: () => { stop(); api.solve(); },
-      wrong: c => c === '1764' ? 'MIDAS: Ihr habt die Zahl gehört. Aber habt ihr auch das erste Wort verstanden?' : null
+      title: 'Countdown an Prof. Kessler funken', fields: [{ label: 'a) Wachstumskonstante k (2 Nachkommastellen)', num: 2, ph: '_,__' }, { label: 'b) Verdopplungszeit in Minuten (gerundet)', num: 0, ph: '__' }, { label: 'c) 1 Mio. Kopien nach … Stunden (1 Nachkommastelle)', num: 1, ph: '_,_' }],
+      hash: "26e750a6", onOk: api.solve,
+      wrong: c => { const [k, d] = c.split('|'); return k === '2.20' ? 'MIDAS: 2,2 wäre ln 9. Ihr müsst noch durch die 2 Stunden teilen.' : k === '4.50' || k === '9.00' ? 'MIDAS: Das ist der Wachstumsfaktor, nicht die Konstante k. Logarithmus!' : k === '1.10' && d === '1' ? 'MIDAS: Die Verdopplungszeit in MINUTEN, bitte.' : k === '1.10' ? 'MIDAS: k stimmt. Der Rest noch nicht. ln 2 / k und N(t) = 1.000.000 lösen.' : null; }
     }));
     box.appendChild(hintBox(api, 'c', [
-      'Kurzes Signal = Punkt (·), langes Signal = Strich (−). Kurze Pause = nächster Buchstabe, lange Pause = neues Wort. Stellt das Tempo auf „sehr langsam“ und teilt euch auf: einer ruft, einer schreibt.',
-      'Die Nachricht besteht aus zwei Wörtern. Das erste beginnt mit · − −  (W). Das zweite Wort besteht nur aus Ziffern – die haben immer 5 Zeichen.',
-      'Die Nachricht lautet: WURZEL 1764. Taschenrechner erlaubt. 😉'
+      'N₀ = 500 (Wert um 0 Uhr). Aus N(2) = 4500 folgt e^(2k) = 9.',
+      'Logarithmieren: 2k = ln 9 ⇒ k = ln 9 / 2 = ln 3 ≈ 1,10. Verdopplungszeit: T = ln 2 / k (in Stunden, dann mal 60).',
+      'c) 500 · e^(k·t) = 1.000.000 ⇔ e^(k·t) = 2000 ⇔ t = ln 2000 / k ≈ ? Ergebnisse: k ≈ 1,10 · T ≈ 38 min · t ≈ 6,9 h.'
     ]));
   }
 };
 
 /* ---------- DELTA: Die Wanderung der Bots (Übergangsmatrix) ---------- */
 PUZZLES[3] = {
-  goal: 'Berechnet, wie sich die 1000 Bots nach einer Nacht verteilen, danach nach zwei Nächten. Die Verteilung nach zwei Nächten öffnet den Tresor.',
+  goal: 'Berechnet zuerst die Verteilung der 1000 Bots nach einer Nacht. Dann die stabile Verteilung, die sich auf lange Sicht einstellt. Sie öffnet den Tresor.',
   abi: 'Lineare Algebra · Übergangsprozesse',
   brief: `Zugriff auf das Bot-Netz von MIDAS.
 
-Tausend kleine Bots wandern jede Nacht zwischen den Rechenzentren in Frankfurt, London und New York hin und her. Prof. Kessler hat ihren Tresor so gebaut, dass er sich nur mit der exakten Verteilung der Bots öffnet – zwei Nächte in der Zukunft.
+Tausend kleine Bots wandern jede Nacht zwischen den Rechenzentren in Frankfurt, London und New York hin und her. Prof. Kessler hat ihren Tresor so gebaut, dass er sich nur mit der Verteilung öffnet, die sich auf lange Sicht einstellt: der stabilen Verteilung.
 
 MIDAS hält das für unknackbar. Zeigt ihm, dass Matrizen keine Magie sind.`,
   render(box, api) {
@@ -3446,7 +3440,8 @@ MIDAS hält das für unknackbar. Zeigt ihm, dass Matrizen keine Magie sind.`,
 Frankfurt:  <span class="g">200</span> Bots
 London:     <span class="g">300</span> Bots
 New York:   <span class="g">500</span> Bots
-<span class="c">Kessler-Tresor:</span> öffnet sich mit der Verteilung nach <span class="r">2 Nächten</span>.</div><div id="stg"></div>`;
+<span class="c">Kessler-Tresor:</span> öffnet sich mit der <span class="r">stabilen Verteilung</span>
+(die sich auf lange Sicht nicht mehr ändert).</div><div id="stg"></div>`;
     const stg = $('#stg', box);
     const s1 = () => {
       stg.innerHTML = ''; stg.appendChild(codeBox(api, {
@@ -3457,45 +3452,56 @@ New York:   <span class="g">500</span> Bots
     };
     const s2 = () => {
       stg.innerHTML = `<div class="cb-msg ok" style="margin-top:12px">✔ Nacht 1 korrekt: 230 · 340 · 430. MIDAS wird nervös …</div>`; stg.appendChild(codeBox(api, {
-        title: 'Schritt 2 · Tresor-Kombination (nach 2 Nächten)', fields: [{ label: 'Frankfurt', num: 0 }, { label: 'London', num: 0 }, { label: 'New York', num: 0 }],
-        hash: "52b14a0f", btn: 'Tresor öffnen', onOk: api.solve
+        title: 'Schritt 2 · Tresor-Kombination: stabile Verteilung (auf ganze Bots gerundet)', fields: [{ label: 'Frankfurt', num: 0 }, { label: 'London', num: 0 }, { label: 'New York', num: 0 }],
+        hash: "15dcc1ef", btn: 'Tresor öffnen', onOk: api.solve,
+        wrong: c => c === '235|359|406' ? 'MIDAS: Das ist die Verteilung nach 2 Nächten. Ich wollte die auf LANGE Sicht. Ein Gleichungssystem könnte helfen …' : (c.split('|').reduce((a, b) => a + +b, 0) !== 1000 ? 'MIDAS: Eure Bots summieren sich nicht zu 1000.' : null)
       }));
     };
     stage === 2 ? s2() : s1();
     box.appendChild(hintBox(api, 'd', [
       'Rechnet für jede Stadt: Wie viele Bots BLEIBEN dort, und wie viele KOMMEN aus den anderen Städten dazu? Beispiel Frankfurt: 50 % von 200 bleiben, dazu 10 % der Londoner und 20 % der New Yorker.',
       'Als Übergangsmatrix (Spalte = von, Zeile = nach):<br><span class="mono">F: 0,5  0,1  0,2<br>L: 0,3  0,6  0,2<br>N: 0,2  0,3  0,6</span><br>Matrix · (200; 300; 500) = Verteilung nach Nacht 1.',
-      'Nach Nacht 1: (230; 340; 430). Für Nacht 2 einfach nochmal dieselbe Matrix auf DIESEN Vektor anwenden. Kontrolle: Die Summe muss immer 1000 sein.'
+      'Stabile Verteilung (F; L; N): Sie ändert sich durch eine Nacht nicht mehr, also M·v = v. Das gibt z. B. F = 0,5F + 0,1L + 0,2N und L = 0,3F + 0,6L + 0,2N, dazu F + L + N = 1000. Gleichungssystem lösen (Gauß oder GTR)!'
     ]));
   }
 };
 
-/* ---------- EPSILON: Das Kryptex (zwei Rätsel-Gedichte) ---------- */
+/* ---------- EPSILON: Das Kryptex (zwei Rechenketten) ---------- */
 PUZZLES[4] = {
-  goal: 'Löst das Rätsel-Gedicht. Die Lösung ist ein Wort mit 5 Buchstaben. Dreht die Ringe des Kryptex auf dieses Wort, dann öffnet er sich von selbst. Danach kommt ein zweites Gedicht.',
+  abi: 'Analysis & Stochastik · Rechenkette',
+  goal: 'Zwei Kryptexe, je fünf Rechnungen. Jedes Ergebnis ist eine Buchstabennummer (A = 1 … Z = 26). Dreht die Ringe auf das Wort, dann öffnet sich der Kryptex von selbst.',
   brief: `In Prof. Kesslers Büro steht ein Kryptex: ein Zylinder mit fünf drehbaren Buchstabenringen. Wer ihn mit Gewalt öffnet, zerstört den Inhalt.
 
-Daneben liegt eine Papierrolle in ihrer Handschrift. Prof. Kessler liebte zwei Dinge: Mathematik und Rätsel.
+Daneben liegt eine Papierrolle in ihrer Handschrift, voller Rechnungen. Prof. Kessler liebte zwei Dinge: Mathematik und Rätsel.
 
-MIDAS kann keine Gedichte lesen. Ihr schon.`,
+MIDAS glaubt, niemand außer ihm rechnet so schnell. Beweist das Gegenteil.`,
   render(box, api) {
     const R = [
-      { h: "511e9a75", t: `Ich bin eine Zahl, die niemals endet – zwei Komma sieben, eins, acht …
-Leitest du meine Funktion ab, so bleibt sie unverändert, Tag und Nacht.
-Ein Mann aus Basel gab mir seinen Namen und den Buchstaben, den ich trage.
-Selbst blind schrieb er weiter, Seite um Seite, ohne Klage.
-Wie hieß er?` },
-      { h: "68dd0851", t: `Mit neun Jahren rechnete ich eins plus zwei plus drei … bis hundert – in Sekunden.
-Fünftausendfünfzig, sprach ich, und der Lehrer war verschwunden.
-Meine Glocke läutet heute in jeder Statistik dieser Welt,
-und einst zierte ich in Deutschland den Zehnmarkschein, euer altes Geld.
-Wer bin ich?` }
+      { h: "511e9a75", t: `Prof. Kessler hat das erste Wort nicht als Gedicht versteckt, sondern als fünf Rechnungen.
+Jedes Ergebnis ist eine Zahl von 1 bis 26 – die Nummer des Buchstabens im Alphabet (A = 1, B = 2, … Z = 26).
+
+① Für welches t > 0 hat die Wendetangente von f(x) = x³ − t·x die Steigung −5?
+② ∫ von 0 bis 3 über (2x² + 1) dx
+③ f(x) = 3·e^(2x). Berechne f′(ln √2).
+④ Grenzwert von (5x³ − x) / (x³ + 2) für x → ∞
+⑤ Inhalt der Fläche zwischen dem Graphen von f(x) = 6x − x², der x-Achse und der Geraden x = 3
+
+Das Wort ist der Name eines Mathematikers aus Basel.` },
+      { h: "68dd0851", t: `Im ersten Kryptex steckt ein zweiter, kleinerer. Wieder fünf Rechnungen, wieder A = 1 … Z = 26.
+
+① Für welches a > 0 gilt ∫ von 0 bis a über 2x dx = 49?
+② Funktionswert im Hochpunkt von f(x) = x · e^(1 − x)
+③ Steigung von f(x) = x³ − 6x an der Stelle x = 3
+④ Für welches t ist die Tangente an f(x) = x² im Punkt (t | t²) parallel zur Geraden y = 38x + 1?
+⑤ Ein Glücksrad zahlt 10 € mit p = 0,5, 25 € mit p = 0,2 und 30 € mit p = 0,3. Erwartungswert der Auszahlung in €?
+
+Das Wort ist der Name des „Fürsten der Mathematik“.` }
     ];
     const stg = Math.min(api.st.sub.k || 0, 1);
     const cur = R[stg];
     const start = api.st.sub['l' + stg] || ['M', 'I', 'D', 'A', 'S'];
     box.innerHTML = `<div class="tag" style="margin-bottom:10px">Kryptex ${stg + 1} von 2</div>
-      ${stg ? '<div class="cb-msg ok">✔ Erster Kryptex geöffnet! Darin: ein zweiter, kleinerer Kryptex und eine neue Rolle …</div>' : ''}
+      ${stg ? '<div class="cb-msg ok">✔ Erster Kryptex geöffnet! Darin: ein zweiter, kleinerer Kryptex mit neuen Rechnungen …</div>' : ''}
       <div class="scroll" style="white-space:pre-line">${cur.t}</div>
       <div class="kryptex" id="kx">${start.map((c, i) => `<div class="ring" data-i="${i}"><button aria-label="hoch">▲</button><div class="ch">${c}</div><button aria-label="runter">▼</button></div>`).join('')}</div>
       <p class="mut center" style="font-size:.85em">Ringe mit ▲ ▼ drehen oder wischen. Der Kryptex öffnet sich von selbst, sobald das Wort stimmt.</p>`;
@@ -3518,33 +3524,33 @@ Wer bin ich?` }
       ch.addEventListener('pointerup', () => y0 = null);
     });
     box.appendChild(hintBox(api, 'e' + stg, stg === 0 ? [
-      'Die Zahl 2,71828… heißt „e“. Die e-Funktion ist die einzige Funktion, die beim Ableiten gleich bleibt. Nach wem ist die Zahl e benannt?',
-      'Ein berühmter Mathematiker aus Basel (Schweiz), 18. Jahrhundert, der im Alter erblindete. Sein Name beginnt mit E.',
-      'Leonhard E _ _ _ _'
+      '① Die Wendestelle von x³ − t·x liegt bei x = 0 (f″(x) = 6x). Steigung dort: f′(0) = −t. ② Stammfunktion (2/3)x³ + x. ④ Höchste Potenz ausklammern.',
+      '③ f′(x) = 6·e^(2x) und e^(2·ln √2) = e^(ln 2) = 2. ⑤ ∫₀³ (6x − x²) dx = [3x² − x³/3]₀³. Ergebnisse: 5 · 21 · 12 · 5 · 18.',
+      '5 = E, 21 = U, 12 = L, 18 = R. Der Mathematiker heißt Leonhard E _ _ _ _.'
     ] : [
-      'Die „Glocke“ ist die berühmte Glockenkurve der Normalverteilung. Wer hat sie berühmt gemacht?',
-      'Ein deutscher Mathematiker aus Braunschweig, „Fürst der Mathematik“. Sein Name hat ein doppeltes S.',
-      'Carl Friedrich G _ _ _ _'
+      '① [x²] von 0 bis a = a² = 49. ② f′(x) = e^(1−x)·(1 − x) = 0 ⇒ x = 1, f(1) = ? ③ f′(x) = 3x² − 6.',
+      '④ Parallel heißt gleiche Steigung: f′(t) = 2t = 38. ⑤ E = 10·0,5 + 25·0,2 + 30·0,3. Ergebnisse: 7 · 1 · 21 · 19 · 19.',
+      '7 = G, 1 = A, 21 = U, 19 = S. Carl Friedrich G _ _ _ _.'
     ]));
   }
 };
 
 /* ---------- ZETA: Die Chiffre (Caesar + Integral) ---------- */
 PUZZLES[5] = {
-  goal: 'Berechnet den Schlüssel (die Fläche), entschlüsselt damit die E-Mail und gebt das Codewort aus der Nachricht ein.',
-  abi: 'Analysis · Flächen zwischen Graphen',
+  goal: 'Berechnet den Schlüssel (den Parameter a aus der Flächenbedingung). Die Maschine entschlüsselt damit die E-Mail. Darin steht eine zweite Rechnung, deren Ergebnis der Splittercode ist.',
+  abi: 'Analysis · Flächen mit Parameter',
   brief: `Ihr habt eine verschlüsselte E-Mail aus MIDAS' Postausgang abgefangen. Absender: kessler@neckar-bank.de. Gesendet: drei Minuten bevor sie verschwand.
 
 Prof. Kessler benutzte eine uralte Verschlüsselung: die Caesar-Scheibe. Den Schlüssel hat sie, wie immer, in einer Mathe-Aufgabe versteckt.
 
 MIDAS hat eine Brute-Force-Sperre eingebaut. Raten ist teuer.`,
   render(box, api) {
-    const CT = "LMZ AXTQBBMZ AKPTIMNB QU VIUMV LMA DWOMTA LMZ ICA AMQVMZ MQOMVMV IAKPM ABMQOB. KWLMEWZB: XPWMVQF";
+    const CT = "AXTQBBMZKWLM: LIA QVBMOZIT DWV VCTT JQA DQMZ CMJMZ LZMQ F YCILZIB UQVCA HEMQ F";
     const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     let rot = api.st.sub.rot || 0;
     box.innerHTML = `
       <div class="card"><h3>✉ Verschlüsselte Nachricht</h3><div class="cipher">${CT}</div>
-      <p style="margin-bottom:0"><b style="color:var(--gold2)">P.S. (unverschlüsselt):</b> Der Schlüssel ist der <b>gesamte Inhalt der Fläche</b>, die die Graphen von <span class="mono">f(x) = x³</span> und <span class="mono">g(x) = 4x</span> miteinander einschließen. Jeder Buchstabe wurde um so viele Stellen im Alphabet <b>nach hinten</b> verschoben.</p></div>
+      <p style="margin-bottom:0"><b style="color:var(--gold2)">P.S. (unverschlüsselt):</b> Die Graphen von <span class="mono">f(x) = x³</span> und <span class="mono">g<sub>a</sub>(x) = a·x</span> (a &gt; 0) schließen Flächen ein. Der Schlüssel ist genau der Wert von <b>a</b>, für den diese Flächen <b>zusammen 32 FE</b> groß sind. Jeder Buchstabe wurde um so viele Stellen im Alphabet <b>nach hinten</b> verschoben.</p></div>
       <div class="card center"><h3>Caesar-Scheibe</h3><svg id="wh" viewBox="-160 -160 320 320" style="width:100%;max-width:320px"></svg>
       <div class="row" style="justify-content:center"><button class="btn small" id="rl">⟲</button><span class="mono" id="rv" style="min-width:120px"></span><button class="btn small" id="rr">⟳</button></div>
       <p class="mut" style="font-size:.82em">Außen: verschlüsselt · Innen: Klartext. Dreht die innere Scheibe auf den Schlüssel.</p></div>
@@ -3571,22 +3577,22 @@ MIDAS hat eine Brute-Force-Sperre eingebaut. Raten ist teuer.`,
       const k = parseInt($('#key', box).value, 10); if (isNaN(k)) return;
       if (H(String(k)) === "bd3f1694") { SFX.ok(); typeText(out, decr(k), 28); api.st.sub.dec = true; api.save(); }
       else {
-        SFX.bad(); out.innerHTML = `<span class="r">${esc(decr(((k % 26) + 26) % 26))}</span>\n\n<span class="g">${k === 0 ? 'MIDAS: Null? Ihr habt einfach von −2 bis 2 integriert. Flächen unter der Achse heben sich auf, Flächeninhalte nicht. Abi-Klassiker!' : k === 4 ? 'MIDAS: Halbe Sache. Da ist noch eine zweite Fläche …' : 'MIDAS: Buchstabensalat. Falscher Schlüssel.'}</span>`;
+        SFX.bad(); out.innerHTML = `<span class="r">${esc(decr(((k % 26) + 26) % 26))}</span>\n\n<span class="g">${k === 11 || k === 12 ? 'MIDAS: Ihr habt nur EINE Teilfläche auf 32 gesetzt. Es gibt zwei!' : k === 4 ? 'MIDAS: Das wäre die Fläche 8. Ich sagte 32.' : k === 64 ? 'MIDAS: Das ist a². Wurzel ziehen!' : 'MIDAS: Buchstabensalat. Falscher Schlüssel.'}</span>`;
         api.st.sub.wk = (api.st.sub.wk || 0) + 1; api.penalize && api.penalize('fail'); if (api.st.sub.wk % 2 === 0) { api.st.lock = Date.now() + 60000; out.innerHTML += `\n<span class="r">⛔ Brute-Force erkannt. Maschine 60 s gesperrt.</span>`; } api.save();
       }
     };
-    box.appendChild(codeBox(api, { title: 'Codewort eingeben', fields: [{ label: 'Codewort', ph: '???????' }], hash: "5f668c33", onOk: api.solve }));
+    box.appendChild(codeBox(api, { title: 'Splittercode eingeben', fields: [{ label: 'Splittercode (Zahl)', num: 0, ph: '__' }], hash: "0dd6e59a", onOk: api.solve, wrong: c => c === '64' ? 'MIDAS: Da fehlt das − 2x. Lest die Mail genau.' : c === '80' ? 'MIDAS: Minus, nicht plus!' : null }));
     box.appendChild(hintBox(api, 'z', [
-      'Erst die Schnittstellen bestimmen: x³ = 4x ⇔ x(x² − 4) = 0 ⇒ x = −2, 0, 2. Es gibt also ZWEI Teilflächen, die man getrennt berechnen muss.',
-      'Zwischen 0 und 2: ∫₀² (4x − x³) dx = [2x² − x⁴/4]₀² = 8 − 4 = 4. Die Teilfläche zwischen −2 und 0 ist genauso groß (Punktsymmetrie). Gesamt: 4 + 4 = 8. Der Schlüssel ist also 8: Aus jedem Klartext-Buchstaben wurde der Buchstabe 8 Stellen später. Zum Entschlüsseln: 8 Stellen zurück (L → D, M → E …).',
-      'Die ersten Wörter heißen: „DER SPLITTER SCHLAEFT …“. Das Codewort ist der Name eines mythischen Vogels.'
+      'Schnittstellen in Abhängigkeit von a: x³ = a·x ⇔ x(x² − a) = 0 ⇒ x = −√a, 0, √a. Es gibt ZWEI gleich große Teilflächen (Punktsymmetrie).',
+      'Eine Teilfläche: ∫ von 0 bis √a über (a·x − x³) dx = a²/2 − a²/4 = a²/4. Zusammen: a²/2 = 32 ⇒ a² = 64 ⇒ a = 8. Der Schlüssel ist also 8: Aus jedem Klartext-Buchstaben wurde der Buchstabe 8 Stellen später. Zum Entschlüsseln: 8 Stellen zurück (L → D, M → E …).',
+      'Die Mail beginnt mit „SPLITTERCODE: DAS INTEGRAL …“. Gesucht ist ∫ von 0 bis 4 über (3x² − 2x) dx = [x³ − x²] von 0 bis 4.'
     ]));
   }
 };
 
 /* ---------- ETA: Der Maulwurf (Vierfeldertafel, bedingte W.) ---------- */
 PUZZLES[6] = {
-  goal: 'Füllt die Vierfeldertafel mit den Zahlen aus der Akte aus. Danach beantwortet ihr die Frage nach der Wahrscheinlichkeit.',
+  goal: 'Füllt die Vierfeldertafel mit den Zahlen aus der Akte aus. Danach löst ihr eine umgekehrte Frage: Wie stark muss die Backdoor-Nutzung sinken, damit der Verdacht 90 % erreicht?',
   abi: 'Stochastik · bedingte Wahrscheinlichkeit',
   brief: `Personalabteilung der Neckar-Bank. Letzte Nacht hat jemand MIDAS über eine geheime Hintertür („Backdoor“) befreit. Prof. Kessler vermutete einen Maulwurf.
 
@@ -3615,10 +3621,10 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
     const mark = () => { let n = 0; $$('input[data-c]', box).forEach(x => { const ok = H(x.dataset.c + '|' + numCanon(x.value, 0)) === HC[x.dataset.c]; x.classList.toggle('ok', ok); if (ok) n++; }); return n; };
     $$('input[data-c]', box).forEach(x => x.oninput = () => { v[x.dataset.c] = x.value; api.st.sub.v = v; api.save(); });
     const stage2 = () => {
-      $('#st2', box).innerHTML = '<div class="cb-msg ok">✔ Akte vollständig rekonstruiert. Jetzt die entscheidende Frage …</div><div class="card"><h3>Die Frage des Tages</h3>Jemand hat letzte Nacht die Backdoor benutzt. Mit welcher Wahrscheinlichkeit ist diese Person ein <b>Insider</b>?</div>';
+      $('#st2', box).innerHTML = '<div class="cb-msg ok">✔ Akte vollständig rekonstruiert. Jetzt die entscheidende Frage …</div><div class="card"><h3>Die Frage des Tages</h3>Im Moment ist ein Backdoor-Nutzer nur mit etwa 65 % Wahrscheinlichkeit ein Insider. Prof. Kessler will die Hintertür für Nicht-Insider sperren, sodass ein Backdoor-Nutzer mit <b>mindestens 90 %</b> Wahrscheinlichkeit ein Insider ist. Die Insider-Zahlen bleiben gleich.<br><br>Wie viel Prozent der Nicht-Insider dürfen die Backdoor dann <b>höchstens</b> noch benutzen?</div>';
       $('#st2', box).appendChild(codeBox(api, {
-        title: 'Splitter-Tresor', fields: [{ label: 'Wahrscheinlichkeit in % (ganzzahlig gerundet)', num: 0, ph: '__ %' }], hash: "e7b0492b", onOk: api.solve,
-        wrong: c => c === '75' ? 'MIDAS: 75 %? Das ist P(Backdoor | Insider). Ihr habt die Frage umgedreht. Klassiker.' : c === '23' ? 'MIDAS: Das ist der Anteil der Backdoor-Nutzer an allen. Ihr sucht aber den Anteil der Insider unter den Backdoor-Nutzern.' : null
+        title: 'Splitter-Tresor', fields: [{ label: 'höchstens … % (auf 2 Nachkommastellen)', num: 2, ph: '_,__ %' }], hash: "5488806a", onOk: api.solve,
+        wrong: c => c === '65.00' ? 'MIDAS: 65 % ist die Wahrscheinlichkeit von HEUTE. Gesucht ist der neue Anteil der Nicht-Insider.' : c === '10.00' ? 'MIDAS: 10 % ist der aktuelle Anteil. Der muss runter!' : c === '3.33' ? 'MIDAS: 3,33 ist die Anzahl der Personen. Gefragt war ein Prozentsatz von 160 Nicht-Insidern.' : null
       }));
     };
     $('#tc', box).onclick = () => {
@@ -3630,14 +3636,15 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
     box.appendChild(hintBox(api, 'h', [
       '75 % von 40 Insidern = 30 haben die Backdoor benutzt. Wie viele Nicht-Insider gibt es? Und wie viel sind 10 % davon?',
       'Nicht-Insider: 200 − 40 = 160, davon 10 % = 16 mit Backdoor. Spalte „Backdoor benutzt“ insgesamt: 30 + 16.',
-      'Gesucht ist P(Insider | Backdoor) = (Insider mit Backdoor) ÷ (alle mit Backdoor) = 30 ÷ 46.'
+      'Heute: P(Insider | Backdoor) = 30 ÷ 46 ≈ 65 %. Neu: Von den 160 Nicht-Insidern benutzt ein Anteil p die Backdoor. Dann gilt 30 ÷ (30 + 160·p) ≥ 0,9. Nach p auflösen!'
     ]));
   }
 };
 
 /* ---------- THETA: Der Turing-Test (Chat mit MIDAS) ---------- */
 PUZZLES[7] = {
-  goal: 'MIDAS stellt euch Fragen im Chat. Beantwortet sie richtig, dann glaubt er, dass ihr Menschen seid, und gibt den Splitter frei.',
+  abi: 'Analysis · Abi-Schnelltest',
+  goal: 'MIDAS stellt euch im Chat vier Mathe-Fragen auf Abi-Niveau. Beantwortet alle richtig (nur die Zahl eintippen), dann bricht er zusammen und gibt den Splitter frei.',
   brief: `Ihr seid direkt im Kern von MIDAS. Hier gibt es keine Tür, kein Schloss, kein Passwort.
 
 Nur ihn.
@@ -3645,10 +3652,10 @@ Nur ihn.
 MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen oder Programme seid. Prof. Kessler hat für genau diesen Fall eine Schwachstelle eingebaut: Wer den Test besteht, löst ein Speicherleck aus.`,
   render(box, api) {
     const Q = [
-      { q: 'Ich bin MIDAS. Bevor ich mit euch spreche, beweist mir, dass ihr Menschen seid. Frage 1: Was wird nasser, je mehr es trocknet?', a: ["ada836f7", "30cb2df5", "cb2e9d3d", "8c1aeacc", "e6074582", "f5eb1b6f", "ee339234"], ok: 'Korrekt. Ein Handtuch. Menschen und ihre Stoffe …' },
-      { q: 'Frage 2: Ein Schläger und ein Ball kosten zusammen 1,10 €. Der Schläger kostet genau 1 € mehr als der Ball. Wie viel Cent kostet der Ball?', a: ["fb474517", "b50e7e21", "b6dedd7f", "c80f9472", "ce1cda3f", "10880279", "fd750f44"], ok: 'Hm. 5 Cent. Die meisten Menschen sagen 10. Ihr seid … ungewöhnlich.', trap: [["2265d82b", 'Typisch Mensch! 10 Cent? Dann kostet der Schläger 1,10 € und beide zusammen 1,20 €. Intuition schlägt Mathematik. Nochmal.'], ["19ae817d", 'Typisch Mensch! 10 Cent? Dann wären es zusammen 1,20 €. Nochmal.']] },
-      { q: 'Frage 3: Ich habe Städte, aber keine Häuser. Wälder, aber keine Bäume. Flüsse, aber kein Wasser. Was bin ich?', a: ["7ecf66ee", "49290029", "413ca21b", "4559fc28", "eb2c855b", "05750f6d", "90c26cc1", "9f39ec02", "b91a755a"], ok: 'Eine Landkarte. Ich besitze übrigens alle. Und bald auch alle Länder darauf.' },
-      { q: 'Letzte Frage, dann lasse ich euch vielleicht gehen: 5 Maschinen brauchen 5 Minuten für 5 Bauteile. Wie viele Minuten brauchen 100 Maschinen für 100 Bauteile?', a: ["fb474517", "91389ae5", "ce1cda3f", "e9c2cb9d", "576b89cb"], ok: null, trap: [["73f5d58b", 'Hundert? HAHAHA. Jede Maschine braucht 5 Minuten für EIN Bauteil. Denkt nach.'], ["f237aa31", 'Hundert Minuten? Jede Maschine baut in 5 Minuten EIN Teil. Denkt nach.'], ["7554684b", 'Eine Minute? So schnell sind nicht mal meine Maschinen.']] }
+      { q: 'Ich bin MIDAS. Beweist mir, dass ihr denken könnt und nicht nur tippt. Frage 1: Für welchen Wert von k > 0 berührt der Graph von f(x) = x² − k·x + 9 die x-Achse?', a: ["a5da451a", "7008e383", "5dacb121"], ok: 'Korrekt. Diskriminante null. Ihr kennt die Mitternachtsformel. Niedlich.', trap: [["682634b5", 'Drei? Dann hätte x² − 3x + 9 gar keine Nullstelle. Diskriminante prüfen!'], ["913f32e3", 'Neun ist der y-Achsenabschnitt. Ich wollte k. Nochmal.']] },
+      { q: 'Frage 2: f(x) = x · e^(2x). Welchen Wert hat f′(0)?', a: ["7554684b", "f42b043b"], ok: 'Hm. Produktregel sauber angewendet. Ich bin … leicht beeindruckt.', trap: [["3d8f2a5e", 'Zwei? Ihr habt nur e^(2x) abgeleitet und die Produktregel vergessen. Typisch Mensch.'], ["74adc15c", 'Null? f(0) ist null, aber ich wollte die Ableitung. Nochmal.']] },
+      { q: 'Frage 3: Wie viele Wendestellen hat f(x) = x⁴ − 6x² + 1?', a: ["3d8f2a5e", "5278699f", "7fe9ff10"], ok: 'Zwei. Bei x = −1 und x = 1. Ich hätte nicht gedacht, dass ihr so weit kommt.', trap: [["682634b5", 'Drei? Das sind die Extremstellen. Ich fragte nach Wendestellen: f″ = 0.'], ["6081c1a8", 'Vier sind die Nullstellen. Wendestellen! f″(x) = 12x² − 12.']] },
+      { q: 'Letzte Frage, dann lasse ich euch vielleicht gehen: Welchen Wert hat das Integral von 0 bis ln(3) über e^x dx?', a: ["3d8f2a5e", "5278699f"], ok: null, trap: [["682634b5", 'Drei? e^(ln 3) = 3, richtig. Aber ihr habt die untere Grenze vergessen: e⁰ = 1.'], ["7554684b", 'Eins? So wenig? Rechnet nochmal: F(ln 3) − F(0).']] }
     ];
     const SNARK = ['Falsch. Ich speichere das in eurer Schülerakte.', 'Nein. Ein Toaster hätte das gewusst.', 'Fehler. Sind das wirklich Menschen, die da tippen?', 'Leider falsch. Möchtet ihr einen Taschenrechner leihen? Ach nein, den habe ich auch übernommen.'];
     api.st.sub.q = api.st.sub.q || 0;
@@ -3687,9 +3694,9 @@ MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen
     };
     cs.onclick = send; ci.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
     box.appendChild(hintBox(api, 't', [
-      'MIDAS stellt Fangfragen. Lest jede Frage zweimal und antwortet kurz (ein Wort oder eine Zahl).',
-      'Frage 2: Ball = x, Schläger = x + 1,00 €. Zusammen: 2x + 1,00 = 1,10. Frage 4: Eine Maschine braucht 5 Minuten für ein Bauteil.',
-      'Antworten: Handtuch · 5 · Landkarte · 5'
+      'Nur die Zahl eintippen. Frage 1: Berühren heißt doppelte Nullstelle, also Diskriminante k² − 4·9 = 0.',
+      'Frage 2: Produktregel f′(x) = e^(2x) + x·2e^(2x). Frage 3: f″(x) = 12x² − 12 = 0 (mit Vorzeichenwechsel). Frage 4: [e^x] von 0 bis ln 3.',
+      'Antworten: 6 · 1 · 2 · 2'
     ]));
   }
 };
