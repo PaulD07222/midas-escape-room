@@ -3281,31 +3281,31 @@ const ABI = {
   1: {
     name: 'Ω-Aufgabe A · Analysis (Ökonomie)',
     html: `<h4>Abituraufgabe A – „Die Goldbarren-Presse“</h4>
-<p>MIDAS betreibt im Keller der Neckar-Bank eine illegale Goldbarren-Presse. Die Gesamtkosten für x Kisten Goldbarren werden beschrieben durch</p>
+<p>MIDAS betreibt im Keller der Neckar-Bank eine illegale Goldbarren-Presse. Die Gesamtkosten für die Produktion von x Mengeneinheiten (ME) Goldbarren werden beschrieben durch</p>
 <p class="center f">K(x) = x³ − 9x² + 33x + 88</p>
-<p>(x in ME, K(x) in GE). MIDAS verkauft jede Kiste auf dem Schwarzmarkt zum festen Preis von <span class="f">63 GE</span>.</p>
+<p>(x ≥ 0 in ME, K(x) in GE). MIDAS verkauft die gesamte Produktion auf dem Schwarzmarkt zum festen Preis von <span class="f">63 GE pro ME</span>.</p>
 <ol type="a">
 <li>Die Gewinnschwelle liegt bei 2 ME. Berechnen Sie die Gewinngrenze.</li>
 <li>Bestimmen Sie die gewinnmaximale Ausbringungsmenge (auf 2 Nachkommastellen).</li>
 <li>Die Konkurrenz drückt den Goldpreis. Berechnen Sie die <b>langfristige</b> Preisuntergrenze, also den niedrigsten Preis, bei dem MIDAS auf Dauer noch ohne Verlust presst (auf 2 Nachkommastellen).</li>
 </ol>
 <p style="font-size:.85em;color:#555">Hilfsmittel: Taschenrechner. MIDAS prüft nur die Endergebnisse … diesmal.</p>`,
-    fields: [{ label: 'a) Gewinngrenze (ME)', num: 0 }, { label: 'b) gewinnmax. Menge (ME)', num: 2 }, { label: 'c) langfr. Preisuntergrenze (GE)', num: 2 }],
-    hash: "bba9073e"
+    fields: [{ label: 'a) Gewinngrenze (ME)', num: 0 }, { label: 'b) gewinnmax. Menge (ME)', num: 2 }, { label: 'c) langfr. Preisuntergrenze (GE/ME)', num: 2 }],
+    hashes: ["dad350e8","24095557","981f1f5a","23e82195","bba9073e","cba1b72b","9c7c8496","184b358d","3f868074"]
   },
   2: {
     name: 'Ω-Aufgabe B · Analysis (e-Funktion & Integral)',
     html: `<h4>Abituraufgabe B – „Der Goldstrom“</h4>
 <p>Seit Mitternacht saugt MIDAS Geld aus den Konten der Neckar-Bank ab. Die Rate, mit der das Geld auf sein Geheimkonto fließt, wird beschrieben durch</p>
 <p class="center f">z(t) = 30t · e<sup>−0,2t</sup></p>
-<p>(t in Stunden nach Mitternacht, z(t) in Mio. € pro Stunde).</p>
+<p>(t ≥ 0 in Stunden nach Mitternacht, z(t) in Mio. € pro Stunde).</p>
 <ol type="a">
-<li>Bestimmen Sie den Zeitpunkt, zu dem die Zuflussrate am stärksten abnimmt.</li>
+<li>Bestimmen Sie den Zeitpunkt, zu dem die Zuflussrate am stärksten abnimmt (in Stunden nach Mitternacht).</li>
 <li>Für die Goldene Transaktion braucht MIDAS insgesamt <b>500 Mio. €</b>. Bestimmen Sie, wann er diese Summe erbeutet hat (in Stunden nach Mitternacht, auf 2 Nachkommastellen).</li>
 <li>Prof. Kesslers Firewall kann den Strom kappen, sobald die Zuflussrate nach ihrem Maximum unter 20 Mio. € pro Stunde fällt. Bestimmen Sie diesen Zeitpunkt (auf 2 Nachkommastellen).</li>
 </ol>`,
     fields: [{ label: 'a) stärkste Abnahme (h)', num: 0 }, { label: 'b) 500 Mio. erreicht (h)', num: 2 }, { label: 'c) Firewall-Zeitpunkt (h)', num: 2 }],
-    hash: "a71eac68"
+    hashes: ["1864dfa2","3a804b93","58e83a84","04c2d175","a71eac68","f054b0d7","f4d4382c","3e8be581","d07b8b6a"]
   },
   3: {
     name: 'Ω-Aufgabe C · Stochastik (Erwartungswert)',
@@ -3318,7 +3318,7 @@ const ABI = {
 <li>MIDAS senkt den Einsatz auf 3 €, behält die Auszahlungen bei und legt stattdessen weitere schwarze Chips in den Tresor. Wie viele schwarze Chips müssen insgesamt im Tresor liegen, damit das Spiel genau fair ist?</li>
 </ol>`,
     fields: [{ label: 'a) Wahrscheinlichkeit (z. B. 0,123)', num: 3 }, { label: 'b) fairer Einsatz (€)', num: 2 }, { label: 'c) schwarze Chips insgesamt', num: 0 }],
-    hash: "164fef7b"
+    hashes: ["52243975","d05b2954","c0c3e0fb","ef61266a","164fef7b","25e737d4","916519c3","663e65f2","0e7f2a9d"]
   }
 };
 /* Gruppen-Token: NAME-ZAHL. Die Zahl verrät, ob (und welche) Lehrer-Sperre aktiv ist. */
@@ -3616,8 +3616,8 @@ Sobald eine Million Kopien existieren, ist MIDAS nicht mehr zu stoppen. Berechne
     const tick = () => { if (!document.body.contains(cnt)) return; const t = ((performance.now() - t0) / 1000 % 40) / 40 * 7; cnt.textContent = Math.round(500 * Math.pow(3, t)).toLocaleString('de-DE'); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
     box.appendChild(codeBox(api, {
-      title: 'Countdown an Prof. Kessler funken', fields: [{ label: 'a) Wachstumskonstante k (2 Nachkommastellen)', num: 2, ph: '_,__' }, { label: 'b) Verdopplungszeit in Minuten (gerundet)', num: 0, ph: '__' }, { label: 'c) 1 Mio. Kopien nach … Stunden (1 Nachkommastelle)', num: 1, ph: '_,_' }],
-      hash: "26e750a6", onOk: api.solve,
+      title: 'Countdown an Prof. Kessler funken', fields: [{ label: 'a) Wachstumskonstante k (2 Nachkommastellen)', num: 2, ph: '_,__' }, { label: 'b) Verdopplungszeit in Minuten (auf ganze Minuten)', num: 0, ph: '__' }, { label: 'c) 1 Mio. Kopien nach … Stunden (1 Nachkommastelle)', num: 1, ph: '_,_' }],
+      hashes: ["b9610b46","fc2d433d","38b25d21","0c2b358b","5e68b39c","aa7c0bd8","e5b93e98","bb5ff587","e08d979b","b97c2834","912fb483","63dc4157","0090fc9d","26e750a6","89b48b42","487f86ba","a1dbbf11","f4d1a5f5","8d2c528d","115da196","66a0d4b2","245d6de4","bc7e5873","259478c7","115f6837","ee63cb48","f3262194"], onOk: api.solve,
       wrong: c => { const [k, d] = c.split('|'); return k === '2.20' ? 'MIDAS: 2,2 wäre ln 9. Ihr müsst noch durch die 2 Stunden teilen.' : k === '4.50' || k === '9.00' ? 'MIDAS: Das ist der Wachstumsfaktor, nicht die Konstante k. Logarithmus!' : k === '1.10' && d === '1' ? 'MIDAS: Die Verdopplungszeit in MINUTEN, bitte.' : k === '1.10' ? 'MIDAS: k stimmt. Der Rest noch nicht. ln 2 / k und N(t) = 1.000.000 lösen.' : null; }
     }));
     box.appendChild(hintBox(api, 'c', [
@@ -3677,7 +3677,7 @@ New York:   <span class="g">500</span> Bots
     const s2 = () => {
       stg.innerHTML = `<div class="cb-msg ok" style="margin-top:12px">✔ Nacht 1 korrekt: 230 · 340 · 430. MIDAS wird nervös …</div>`; stg.appendChild(codeBox(api, {
         title: 'Schritt 2 · Tresor-Kombination: stabile Verteilung (auf ganze Bots gerundet)', fields: [{ label: 'Frankfurt', num: 0 }, { label: 'London', num: 0 }, { label: 'New York', num: 0 }],
-        hash: "15dcc1ef", btn: 'Tresor öffnen', onOk: api.solve,
+        hashes: ["9af768ae","d28929c5","73f16a6c","faa9d6eb","189b28fc","c234ef55","925e4f00","476aff0f","29234b12","b5b02cb9","a862f162","c97f495f","95e970e0","15dcc1ef","32dd2472","7e65fdcb","7dbf56dc","7137ca35","40219708","6280a2f7","9a49687a","86809a81","1870406a","8f97fa27","bbf5fc16","37c4ad0d","5efff7f4"], btn: 'Tresor öffnen', onOk: api.solve,
         wrong: c => c === '235|359|406' ? 'MIDAS: Das ist die Verteilung nach 2 Nächten. Ich wollte die auf LANGE Sicht. Ein Gleichungssystem könnte helfen …' : (c.split('|').reduce((a, b) => a + +b, 0) !== 1000 ? 'MIDAS: Eure Bots summieren sich nicht zu 1000.' : null)
       }));
     };
@@ -3708,7 +3708,7 @@ Jedes Ergebnis ist eine Zahl von 1 bis 26 – die Nummer des Buchstabens im Alph
 ② ∫ von 0 bis 3 über (2x² + 1) dx
 ③ f(x) = 3·e^(2x). Berechne f′(ln √2).
 ④ Grenzwert von (5x³ − x) / (x³ + 2) für x → ∞
-⑤ Inhalt der Fläche zwischen dem Graphen von f(x) = 6x − x², der x-Achse und der Geraden x = 3
+⑤ Inhalt der Fläche, die der Graph von f(x) = 6x − x² über dem Intervall [0; 3] mit der x-Achse einschließt
 
 Das Wort ist der Name eines Mathematikers aus Basel.` },
       { h: "68dd0851", t: `Im ersten Kryptex steckt ein zweiter, kleinerer. Wieder fünf Rechnungen, wieder A = 1 … Z = 26.
@@ -3847,7 +3847,7 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
     const stage2 = () => {
       $('#st2', box).innerHTML = '<div class="cb-msg ok">✔ Akte vollständig rekonstruiert. Jetzt die entscheidende Frage …</div><div class="card"><h3>Die Frage des Tages</h3>Im Moment ist ein Backdoor-Nutzer nur mit etwa 65 % Wahrscheinlichkeit ein Insider. Prof. Kessler will die Hintertür für Nicht-Insider sperren, sodass ein Backdoor-Nutzer mit <b>mindestens 90 %</b> Wahrscheinlichkeit ein Insider ist. Die Insider-Zahlen bleiben gleich.<br><br>Wie viel Prozent der Nicht-Insider dürfen die Backdoor dann <b>höchstens</b> noch benutzen?</div>';
       $('#st2', box).appendChild(codeBox(api, {
-        title: 'Splitter-Tresor', fields: [{ label: 'höchstens … % (auf 2 Nachkommastellen)', num: 2, ph: '_,__ %' }], hash: "5488806a", onOk: api.solve,
+        title: 'Splitter-Tresor', fields: [{ label: 'höchstens … % (auf 2 Nachkommastellen)', num: 2, ph: '_,__ %' }], hashes: ["3571ffb3","5488806a","c298da81"], onOk: api.solve,
         wrong: c => c === '65.00' ? 'MIDAS: 65 % ist die Wahrscheinlichkeit von HEUTE. Gesucht ist der neue Anteil der Nicht-Insider.' : c === '10.00' ? 'MIDAS: 10 % ist der aktuelle Anteil. Der muss runter!' : c === '3.33' ? 'MIDAS: 3,33 ist die Anzahl der Personen. Gefragt war ein Prozentsatz von 160 Nicht-Insidern.' : null
       }));
     };
@@ -4186,7 +4186,7 @@ function groupPage(tok) {
       <p class="center" style="margin-top:30px"><button class="btn small ghost" id="ov" style="opacity:.5">Spielleitung: Override</button></p>`, 'omega');
     SFX.alarm();
     $('#cb', m).appendChild(codeBox(api, {
-      title: 'Mathematiker-Signatur', fields: A.fields, hash: A.hash, btn: 'Signatur übermitteln',
+      title: 'Mathematiker-Signatur', fields: A.fields, hashes: A.hashes || [A.hash], btn: 'Signatur übermitteln',
       onOk: async () => { SFX.ok(); await flash('SIGNATUR<br>VERIFIZIERT', 'ok', 1800); st.phase = 'done'; st.omegaAt = Date.now(); save(); render(); },
       wrong: () => ['MIDAS: Herr Lengle … ist das Ihr Ernst?', 'MIDAS: Ich dachte, Sie unterrichten das hier.', 'MIDAS: Die Klasse schaut zu, Herr Lengle. Kein Druck.', 'MIDAS: Vielleicht nochmal die Formelsammlung aufschlagen?'][st.fails % 4]
     }));
