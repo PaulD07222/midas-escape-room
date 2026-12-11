@@ -591,6 +591,12 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 .clkwrap{display:block}
 #penpop{position:static;margin:0 0 6px;min-height:2.9em;flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px}
 #penpop .pp b{font-size:1.8em}
+.numwrap{display:flex;gap:6px;align-items:stretch}
+.numwrap input{flex:1;min-width:0}
+.pm{flex:none;width:44px;border-radius:8px;border:1px solid #D6CAB2;background:#fff;color:var(--navy);font-size:1.25em;font-weight:700;cursor:pointer}
+.pm:active{background:#FFF8E6;border-color:var(--gold)}
+.fld .numwrap{display:flex;margin:0;font-size:1em;color:inherit}
+.fld .numwrap .pm{width:40px}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3227,7 +3233,7 @@ function norm(s) {
 function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 function H(s) { return fnv('MIDAS~' + s + '~KESSLER'); }
 function dec(b) { const o = atob(b); let u = ''; for (let i = 0; i < o.length; i++) u += String.fromCharCode(o.charCodeAt(i) ^ 0x2A); return decodeURIComponent(u); }
-function numCanon(v, d) { const m = String(v).replace(/[−–]/g, '-').replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : ''; }
+function numCanon(v, d) { const m = String(v).replace(/[−–‒—﹣－]/g, '-').replace(/\s+/g, '').replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : ''; }
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem('midas:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -3365,9 +3371,10 @@ const TAUNTS_WRONG = [
 function codeBox(api, o) {
   const el = document.createElement('div'); el.className = 'codebox';
   el.innerHTML = `${o.title ? `<div class="cb-title">${o.title}</div>` : ''}
-  <div class="cb-fields">${o.fields.map((f, i) => `<label class="fld"><span>${f.label}</span><input data-i="${i}" ${f.num != null ? 'inputmode="decimal"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${f.ph || ''}"></label>`).join('')}</div>
+  <div class="cb-fields">${o.fields.map((f, i) => `<label class="fld"><span>${f.label}</span>${f.num != null ? '<span class="numwrap"><button type="button" class="pm" data-pm="' + i + '" title="Vorzeichen wechseln">±</button>' : ''}<input data-i="${i}" ${f.num != null ? 'inputmode="decimal"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${f.ph || ''}">${f.num != null ? '</span>' : ''}</label>`).join('')}</div>
   <button class="btn gold cb-go">${o.btn || 'Code prüfen'}</button><div class="cb-msg"></div>`;
   const ins = $$('input', el), msg = $('.cb-msg', el), go = $('.cb-go', el);
+  $$('.pm', el).forEach(b => b.onclick = e => { e.preventDefault(); const x = ins[+b.dataset.pm]; if (x.disabled) return; const v = x.value.trim(); x.value = /^[-−–‒—]/.test(v) ? v.replace(/^[-−–‒—]\s*/, '') : '−' + v; x.focus(); SFX.click && SFX.click(); });
   const canon = () => ins.map((x, i) => { const f = o.fields[i]; return f.num != null ? numCanon(x.value, f.num) : norm(x.value); }).join('|');
   let t = null;
   function tickLock() {
