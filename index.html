@@ -608,6 +608,13 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 .lgate .abi{font-size:clamp(1em,1.6vw,1.2em)}
 .lgate .codebox{background:#fff;border:1px solid #E6DCC8;border-radius:12px;padding:14px;margin-top:14px}
 .lg-clk{position:fixed;top:14px;right:18px;z-index:151;background:#0E1A2B;color:#E2C78E;border-radius:12px;padding:8px 16px;font-size:2.2em;font-weight:800;box-shadow:0 8px 24px rgba(20,35,58,.3);text-align:center;line-height:1.1}.lg-clk small{display:block;font-size:.32em;letter-spacing:.2em;text-transform:uppercase;color:#AFB8C6;font-weight:600}
+.finalin{flex-direction:column;gap:4px}
+.fin-l{font-size:.78em;letter-spacing:.08em;color:var(--mut);font-weight:600}
+.fin-r{display:flex;gap:10px}
+.fin-r input{flex:1;background:#fff;border:2px solid #D6CAB2}
+.finalin.ready .fin-l{color:var(--red)}
+.finalin.ready .fin-r input{border-color:var(--gold);animation:finpulse 1.4s ease-in-out infinite}
+@keyframes finpulse{0%,100%{box-shadow:0 0 0 0 rgba(184,145,63,.5)}50%{box-shadow:0 0 0 10px rgba(184,145,63,0)}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4260,14 +4267,9 @@ function groupPage(tok) {
       <div class="card"><h3>📊 Eure Bilanz</h3><div class="mono" style="line-height:1.8">Vom gemeinsamen Countdown abgezogen: <b style="color:var(--red)">${fmtDur(st.pen || 0)}</b> · Tipps: ${st.hintsUsed || 0} · Fehlversuche: ${st.fails || 0} · Köder: ${st.traps || 0} · Angriffe abgewehrt: ${st.atkOk || 0}</div></div>
       <div class="card"><h3>📡 Nachricht an Team ${G.name}</h3>
       <p style="margin:0">Bringt diesen Splitter zur <b>Kommandozentrale</b> (Beamer). Der Notabschaltcode besteht aus <b>allen acht</b> Splittern. Die Position verrät euch, an welche Stelle euer Buchstabe gehört. Stellt euch mit den anderen Teams in die richtige Reihenfolge!</p></div>
-      <div class="card"><h3>☢ Notabschaltcode</h3><p class="mut" style="margin-top:0;font-size:.9em">Erst eingeben, wenn ihr alle Splitter zusammengesetzt habt.</p><div id="fc"></div></div>`);
+      <div class="card"><h3>☢ Notabschaltcode</h3><p style="margin:0">Habt ihr das Wort aus allen acht Splittern? Dann <b>sagt es eurer Spielleitung</b>. Nur sie kann MIDAS in der Kommandozentrale am Beamer abschalten.</p></div>`);
     const sp = $('#sp', m); sp.onclick = () => { sp.classList.toggle('flip'); SFX.click(); };
     if (!st.seenCard) { setTimeout(() => { sp.classList.add('flip'); SFX.win(); }, 900); st.seenCard = true; save(); } else sp.classList.add('flip');
-    $('#fc', m).appendChild(codeBox(api, {
-      fields: [{ label: 'Code (8 Buchstaben)', ph: '________' }], hash: FINAL_HASH, btn: 'MIDAS abschalten',
-      onOk: () => playEnding(''),
-      wrong: () => 'MIDAS: Falscher Abschaltcode. Habt ihr wirklich alle Splitter in der richtigen Reihenfolge?'
-    }));
   }
   function render() { ({ intro: renderIntro, puzzle: renderPuzzle, omega: renderOmega, done: renderDone })[st.phase](); }
   render(); publish();
@@ -4337,7 +4339,7 @@ function beamer(sidOverride) {
       <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div>
       <div class="atkbar hidden" id="atk"></div><div class="feed" id="feed"></div></div>
     <div class="right"><div class="rkt"><b>Live-Rangliste</b><span class="mut">Klick auf ein Team = Splitter von Hand abhaken</span></div><div class="rank" id="rank"></div></div>
-    <div class="bm-bottom"><div class="slots" id="slots"></div><div class="finalin"><input id="fin" placeholder="NOTABSCHALTCODE" autocomplete="off"><button class="btn gold" id="fgo">Abschalten</button></div></div>
+    <div class="bm-bottom"><div class="slots" id="slots"></div><div class="finalin"><label class="fin-l" for="fin">☢ Notabschaltcode · Spielleitung trägt ein, was die Klasse sagt</label><div class="fin-r"><input id="fin" placeholder="NOTABSCHALTCODE" autocomplete="off" autocapitalize="characters"><button class="btn gold" id="fgo">Abschalten</button></div></div></div>
   </div>
   <div class="startov hidden" id="sov"><div class="sov-in">
     <div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="tag">Kommandozentrale${probe ? ' · Probelauf' : ''}</div>
@@ -4450,6 +4452,7 @@ function beamer(sidOverride) {
     const s = getSettings();
     const act = s.active.filter(i => !got.includes(i)).length, all = GROUPS.length;
     $('#pg').style.width = ((all - act) / all * 100) + '%';
+    const fi = $('.finalin'); if (fi) { const r = act === 0 && s.active.length > 0; if (r && !fi.classList.contains('ready')) { say('Alle Splitter sind geborgen. Spielleitung, tragen Sie den Code ein. Wenn Sie sich trauen.'); setTimeout(() => $('#fin') && $('#fin').focus(), 300); } fi.classList.toggle('ready', r); }
     const auto = GROUPS.map((g, i) => !s.active.includes(i) ? { L: dec(g.letter), p: posNum(i) } : null).filter(Boolean);
     slots.innerHTML = Array.from({ length: 8 }, (_, k) => { const a = auto.find(x => x.p === k + 1); return `<div class="slot ${a ? 'fill' : ''}">${a ? esc(a.L) : ''}<small>${k + 1}</small></div>`; }).join('');
   }
