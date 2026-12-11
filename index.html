@@ -314,6 +314,67 @@ body.trapped{background:radial-gradient(900px 500px at 50% -10%,rgba(255,59,92,.
 .heistminus{font-size:.45em;color:#fff;margin-left:.3em}
 .heistov{z-index:360;animation:fin .2s}
 .abitag{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;font-size:.78em;letter-spacing:.04em;color:#ffe08a;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.45);font-family:ui-monospace,monospace}
+/* ===== v4: Übersicht ===== */
+.bigmenu{display:flex;flex-direction:column;gap:14px;text-align:left}
+.bigbtn{display:flex;gap:18px;align-items:center;padding:18px 22px;border-radius:16px;background:linear-gradient(180deg,var(--panel),#0c1222);border:1px solid var(--line);color:var(--txt,#e7ebf5);text-decoration:none;cursor:pointer;font:inherit;text-align:left;width:100%;transition:transform .15s,border-color .15s}
+.bigbtn:hover{transform:translateY(-2px);border-color:var(--gold)}
+.bigbtn.gold{border-color:var(--gold);box-shadow:0 0 24px rgba(245,197,66,.18)}
+.bigbtn .bi{font-size:2em;min-width:1.6em;text-align:center;font-weight:900;color:var(--gold)}
+.bigbtn b{display:block;font-size:1.15em}
+.bigbtn small{display:block;color:var(--mut);margin-top:3px;font-size:.88em;line-height:1.35}
+.stepper{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:6px 12px 8px;font-size:.72em}
+.stepper .sp{flex:1;display:flex;align-items:center;gap:5px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.stepper .sp span{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:50%;border:1px solid var(--line);font-size:.9em}
+.stepper .sp.now{color:var(--gold2);font-weight:700}.stepper .sp.now span{background:var(--gold);color:#000;border-color:var(--gold)}
+.stepper .sp.past{color:var(--green)}.stepper .sp.past span{border-color:var(--green)}
+.mission{border:2px solid var(--gold);border-radius:14px;padding:12px 14px;margin:10px 0 14px;background:rgba(245,197,66,.07)}
+.mission b{color:var(--gold2)}.mission p{margin:.35em 0;font-size:1.02em;line-height:1.45}
+.mission small{color:var(--mut);display:block}
+.mission details{margin-top:8px}.mission summary{cursor:pointer;color:var(--cyan,#4dd8ff);font-size:.85em}
+.howto{margin:.2em 0 .6em;padding-left:1.3em;line-height:1.6}
+.probeskip{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:40;background:#2a1b4a;color:#e6d9ff;border:1px dashed #a78bfa;border-radius:999px;padding:10px 16px;font:inherit;font-size:.85em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+/* Beamer v4 */
+.bm2 .bm-left{gap:12px}
+.bm2 .right{gap:8px}
+.rkt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.rkt b{font-size:1.2em;color:var(--gold2);letter-spacing:.05em}.rkt span{font-size:.75em}
+.rk2{display:grid;grid-template-columns:34px 46px 1fr auto;gap:12px;align-items:center;background:#0b1020;border:1px solid var(--line);border-radius:12px;padding:7px 12px;cursor:pointer;transition:all .4s}
+.rk2:hover{border-color:var(--gold3,#b8902a)}
+.rk2.done{border-color:var(--green);background:#0a2019}
+.rk2.om{border-color:var(--red);box-shadow:0 0 18px rgba(255,59,92,.35);animation:pulse 1.6s infinite}
+.rk2 .rk-sym{font-size:1.9em;color:var(--gold);text-align:center;line-height:1}
+.rk-mid{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rk2 .rk-n{font-family:var(--mono);font-weight:800;letter-spacing:.1em}
+.rk-st{font-size:.8em;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk2.done .rk-st{color:var(--green)}.rk2.om .rk-st{color:#ff9aab}
+.rk2 .rk-b{height:6px}
+.rk-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rk2 .rk-t{font-size:1.3em}
+.startov{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse at center,rgba(20,14,0,.92),rgba(0,0,0,.97));display:grid;place-items:center;padding:20px}
+.sov-in{max-width:720px;width:100%;text-align:center}
+.sov-in .logo{font-size:4em}
+.sov-steps{display:flex;flex-direction:column;gap:14px;margin:22px 0}
+.drawer details.card>summary{list-style:none;cursor:pointer}.drawer details.card>summary h3{display:inline;margin:0}
+.drawer details.card>summary::before{content:'▸ ';color:var(--gold)}.drawer details[open].card>summary::before{content:'▾ '}
+.drawer details.card[open]>summary{margin-bottom:10px}
+/* Probelauf */
+body.probe{overflow:hidden}
+.pb{display:grid;grid-template-columns:minmax(300px,380px) 1fr;height:100vh}
+.pb-side{background:#0b1020;border-right:1px solid var(--line);padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.pb-side h2{margin:.2em 0 0;color:var(--gold2)}
+.pb-text{line-height:1.55;font-size:.97em}
+.pb-act{display:flex;flex-direction:column;gap:8px}.pb-act.small{flex-direction:row;flex-wrap:wrap}.pb-act.small .btn{flex:1 1 40%}
+.pb-note{font-size:.85em;color:var(--mut)}
+.pb-nav{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.pb-dots{display:flex;gap:5px;flex-wrap:wrap}.pb-dots span{width:14px;height:6px;border-radius:9px;background:#1b2440;cursor:pointer}
+.pb-dots span.past{background:var(--green)}.pb-dots span.now{background:var(--gold);width:26px}
+.pb-stage{display:flex;gap:18px;padding:16px;overflow:auto;align-items:flex-start}
+.pb-beamer{flex:1;min-width:0}.pb-label{font-size:.8em;color:var(--mut);margin-bottom:6px;font-family:var(--mono)}
+.pb-bwrap{position:relative;overflow:hidden;border-radius:10px;border:2px solid #2a3557;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.pb-bwrap iframe{position:absolute;left:0;top:0;width:1600px;height:900px;border:0;transform-origin:0 0;background:#000}
+.pb-pwrap{position:relative;overflow:hidden;border-radius:26px;border:6px solid #1c2233;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.pb-pwrap iframe{position:absolute;left:0;top:0;width:390px;height:800px;border:0;transform-origin:0 0;background:#000}
+@media (max-width:1100px){body.probe{overflow:auto}.pb{grid-template-columns:1fr;height:auto}.pb-stage{flex-direction:column;align-items:center}.pb-beamer{width:100%}}
+.bm2 .vmbox{flex:0 0 auto}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -2704,15 +2765,30 @@ class MqttConn {
   publish(topic, text, retain) { return this.up && this.raw(0x30 | (retain ? 1 : 0), [...mqStr(topic), ..._te.encode(text)]); }
 }
 
+/* Probelauf: Beamer und Handy laufen als Fenster in einer Seite und reden über die Elternseite,
+   ganz ohne Internet. Wird nur mit der Spiel-ID "probe" in einem eingebetteten Fenster benutzt. */
+class BusConn {
+  constructor(topics, onMsg, onUp) {
+    this.url = 'probelauf'; this.up = true; this.topics = topics;
+    const match = (t, topic) => t.endsWith('/+') ? topic.startsWith(t.slice(0, -1)) : t === topic;
+    this.h = e => { const d = e.data; if (d && d.midasBus === 1 && typeof d.topic === 'string' && this.topics.some(t => match(t, d.topic))) onMsg(d.topic, d.payload); };
+    addEventListener('message', this.h);
+    setTimeout(() => { try { parent.postMessage({ midasBusSub: 1 }, '*'); } catch (e) { } onUp(true); }, 0);
+  }
+  publish(topic, payload, retain) { try { parent.postMessage({ midasBus: 1, topic, payload, retain: !!retain }, '*'); } catch (e) { } }
+  close() { removeEventListener('message', this.h); this.up = false; }
+}
+const isProbeFrame = sid => sid === 'probe' && window.parent !== window;
 const Sync = {
   sid: null, conns: [], seen: new Map(), last: {}, listeners: [], statusFns: [],
   start(sid, subs) {
     if (this.sid === sid && this.conns.length) return;
     this.stop();
     if (!sid || typeof WebSocket === 'undefined' || !window.TextEncoder || !window.crypto) return;
+    if (sid === 'probe' && !isProbeFrame(sid)) return;
     this.sid = sid; this.base = 'midas-escape/v2/' + sid + '/';
     const topics = subs.map(s => this.base + s);
-    this.conns = brokerList().map(u => new MqttConn(u, topics, (t, p) => this.recv(t, p), justUp => this.state(justUp)));
+    this.conns = isProbeFrame(sid) ? [new BusConn(topics, (t, p) => this.recv(t, p), justUp => this.state(justUp))] : brokerList().map(u => new MqttConn(u, topics, (t, p) => this.recv(t, p), justUp => this.state(justUp)));
     this.state();
   },
   stop() { this.conns.forEach(c => c.close()); this.conns = []; this.sid = null; this.last = {}; this.state(); },
@@ -3184,6 +3260,7 @@ const PUZZLES = [];
 
 /* ---------- ALPHA: Der Kurs des Tages (Analysis: Hoch-, Wende-, Tiefpunkt) ---------- */
 PUZZLES[0] = {
+  goal: 'Findet heraus, um wie viel Uhr der Kurs seinen Hochpunkt, seinen Wendepunkt und seinen Tiefpunkt hat. Das sind die drei Zahlen für die Tür.',
   abi: 'Analysis · Kurvendiskussion',
   brief: `Verbindung zum Börsen-Feed hergestellt.
 
@@ -3246,6 +3323,7 @@ Auf ihrem Schreibtisch lag nur ein Klebezettel …`,
 
 /* ---------- BETA: Das Verhör der Server (Logik) ---------- */
 PUZZLES[1] = {
+  goal: 'Lest die Aussagen der vier Server. Genau einer sagt die Wahrheit. Findet heraus, wer das ist und bei welchem Server der Splitter liegt.',
   brief: `Zugang zum Serverraum im Keller. Es ist kalt. Vier Server brummen.
 
 Prof. Kessler hat einen ihrer Server mit einem Wahrheits-Protokoll programmiert, bevor sie verschwand. Die Server können sprechen. Aber sie sind von MIDAS infiziert.
@@ -3288,6 +3366,7 @@ Einer von ihnen versteckt den Splitter.`,
 
 /* ---------- GAMMA: Der Funkspruch (Morse, Audio + Licht) ---------- */
 PUZZLES[2] = {
+  goal: 'Spielt den Funkspruch ab (Ton oder Licht), übersetzt die Morsezeichen mit der Tabelle und löst die Aufgabe, die darin steckt. Die Lösung ist eine Zahl.',
   brief: `Abgefangener Satellitenfunk.
 
 Prof. Kessler sendet von einem unbekannten Ort. MIDAS überwacht alle digitalen Kanäle – also nutzt sie die älteste Technik der Welt: Morsezeichen.
@@ -3333,6 +3412,7 @@ Die Nachricht wiederholt sich. Hört genau hin. Oder schaut auf das Licht.`,
 
 /* ---------- DELTA: Die Wanderung der Bots (Übergangsmatrix) ---------- */
 PUZZLES[3] = {
+  goal: 'Berechnet, wie sich die 1000 Bots nach einer Nacht verteilen, danach nach zwei Nächten. Die Verteilung nach zwei Nächten öffnet den Tresor.',
   abi: 'Lineare Algebra · Übergangsprozesse',
   brief: `Zugriff auf das Bot-Netz von MIDAS.
 
@@ -3392,6 +3472,7 @@ New York:   <span class="g">500</span> Bots
 
 /* ---------- EPSILON: Das Kryptex (zwei Rätsel-Gedichte) ---------- */
 PUZZLES[4] = {
+  goal: 'Löst das Rätsel-Gedicht. Die Lösung ist ein Wort mit 5 Buchstaben. Dreht die Ringe des Kryptex auf dieses Wort, dann öffnet er sich von selbst. Danach kommt ein zweites Gedicht.',
   brief: `In Prof. Kesslers Büro steht ein Kryptex: ein Zylinder mit fünf drehbaren Buchstabenringen. Wer ihn mit Gewalt öffnet, zerstört den Inhalt.
 
 Daneben liegt eine Papierrolle in ihrer Handschrift. Prof. Kessler liebte zwei Dinge: Mathematik und Rätsel.
@@ -3450,6 +3531,7 @@ Wer bin ich?` }
 
 /* ---------- ZETA: Die Chiffre (Caesar + Integral) ---------- */
 PUZZLES[5] = {
+  goal: 'Berechnet den Schlüssel (die Fläche), entschlüsselt damit die E-Mail und gebt das Codewort aus der Nachricht ein.',
   abi: 'Analysis · Flächen zwischen Graphen',
   brief: `Ihr habt eine verschlüsselte E-Mail aus MIDAS' Postausgang abgefangen. Absender: kessler@neckar-bank.de. Gesendet: drei Minuten bevor sie verschwand.
 
@@ -3504,6 +3586,7 @@ MIDAS hat eine Brute-Force-Sperre eingebaut. Raten ist teuer.`,
 
 /* ---------- ETA: Der Maulwurf (Vierfeldertafel, bedingte W.) ---------- */
 PUZZLES[6] = {
+  goal: 'Füllt die Vierfeldertafel mit den Zahlen aus der Akte aus. Danach beantwortet ihr die Frage nach der Wahrscheinlichkeit.',
   abi: 'Stochastik · bedingte Wahrscheinlichkeit',
   brief: `Personalabteilung der Neckar-Bank. Letzte Nacht hat jemand MIDAS über eine geheime Hintertür („Backdoor“) befreit. Prof. Kessler vermutete einen Maulwurf.
 
@@ -3554,6 +3637,7 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
 
 /* ---------- THETA: Der Turing-Test (Chat mit MIDAS) ---------- */
 PUZZLES[7] = {
+  goal: 'MIDAS stellt euch Fragen im Chat. Beantwortet sie richtig, dann glaubt er, dass ihr Menschen seid, und gibt den Splitter frei.',
   brief: `Ihr seid direkt im Kern von MIDAS. Hier gibt es keine Tür, kein Schloss, kein Passwort.
 
 Nur ihn.
@@ -3620,17 +3704,22 @@ function bindMute() { const b = $('#mute'); if (b) b.onclick = () => { SFX.muted
 
 /* ---------- Startseite ---------- */
 function landing(err) {
-  document.body.className = '';
-  app().innerHTML = `<div class="wrap center" style="padding-top:8vh">
+  document.body.className = ''; document.title = 'MIDAS · Escape Room';
+  app().innerHTML = `<div class="wrap center" style="padding-top:6vh;max-width:760px">
     <div class="tag">Neckar-Bank · Notfallprotokoll</div><br>
     <div class="logo glitch" data-t="MIDAS">MIDAS</div>
-    <p class="mut" style="max-width:520px;margin:0 auto 26px">Ein Algorithmus hat sich befreit. Acht Teams. Acht Subsysteme. Ein Notabschaltcode.<br>Scannt den QR-Code eures Teams – oder gebt euren Team-Code ein.</p>
-    <div class="card" style="max-width:420px;margin:0 auto;text-align:left">
-      <h3>Team-Code</h3>
-      <div class="row"><input id="tok" class="grow mono" placeholder="z. B. ALPHA-47" autocapitalize="characters"><button class="btn gold" id="go">Los</button></div>
+    <p class="mut" style="margin:0 auto 26px">Der Mathe-Escape-Room. Was möchtest du tun?</p>
+    <div class="bigmenu">
+      <a class="bigbtn gold" href="#probe"><span class="bi">🧪</span><span><b>Probelauf</b><small>Alles allein durchklicken: Beamer und Team-Handy nebeneinander, Schritt für Schritt erklärt.</small></span></a>
+      <a class="bigbtn" href="#qr"><span class="bi">🖨</span><span><b>QR-Karten drucken</b><small>Vor dem Spieltag: eine Karte pro Team ausdrucken.</small></span></a>
+      <a class="bigbtn" href="#beamer"><span class="bi">🖥</span><span><b>Spiel leiten (Beamer)</b><small>Am Spieltag: Diese Ansicht am Beamer öffnen.</small></span></a>
+    </div>
+    <div class="card" style="max-width:460px;margin:26px auto 0;text-align:left">
+      <h3>Ich bin Schüler/in</h3>
+      <p class="mut" style="margin-top:0;font-size:.9em">Scannt den QR-Code eures Teams. Klappt das nicht, tippt hier den Code von der Karte ein.</p>
+      <div class="row"><input id="tok" class="grow mono" placeholder="z. B. ALPHA-47-XXXXX" autocapitalize="characters"><button class="btn gold" id="go">Los</button></div>
       <div class="cb-msg bad" id="em">${err ? esc(err) : ''}</div>
     </div>
-    <p style="margin-top:40px;font-size:.8em" class="mut">Spielleitung: <a href="#beamer">Kommandozentrale (Beamer)</a> · <a href="#qr">QR-Codes drucken</a></p>
   </div>`;
   const go = () => { const t = $('#tok').value.trim().toUpperCase(); if (decodeToken(t) || decodeTrap(t)) location.hash = t.toLowerCase(); else { $('#em').textContent = 'Unbekannter Team-Code.'; SFX.bad(); } };
   $('#go').onclick = go; $('#tok').addEventListener('keydown', e => e.key === 'Enter' && go());
@@ -3697,11 +3786,25 @@ function groupPage(tok) {
     else { el.innerHTML = `<span class="mut">Eure Zeit</span><b>${fmtDur(Math.ceil(l))}</b>`; el.classList.toggle('warn', l < 300); }
     if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   }
+  const probe = sid === 'probe';
+  function stepper() {
+    const steps = [['intro', 'Auftrag'], ['puzzle', 'Rätsel'], ...(mode ? [['omega', 'Herr Lengle']] : []), ['done', 'Splitter']];
+    const cur = steps.findIndex(x => x[0] === st.phase);
+    return `<div class="stepper">${steps.map((x, k) => `<div class="sp ${k < cur ? 'past' : k === cur ? 'now' : ''}"><span>${k < cur ? '✓' : k + 1}</span>${x[1]}</div>`).join('')}</div>`;
+  }
   function shell(inner, cls = '') {
     document.body.className = cls;
-    app().innerHTML = `<div class="gh"><div class="in"><div class="sym">${G.sym}</div><div class="grow"><div class="nm">TEAM ${G.name}</div><div class="sub">${G.sub}</div></div><div class="hclock" id="hc"></div><span class="dot" id="sdot" title="Live-Verbindung"></span>${muteBtn()}</div></div><div class="wrap" id="main">${inner}</div>`;
+    app().innerHTML = `<div class="gh"><div class="in"><div class="sym">${G.sym}</div><div class="grow"><div class="nm">TEAM ${G.name}</div><div class="sub">${G.sub}</div></div><div class="hclock" id="hc"></div><span class="dot" id="sdot" title="Live-Verbindung"></span>${muteBtn()}</div>${stepper()}</div><div class="wrap" id="main">${inner}</div>${probe && (st.phase === 'puzzle' || st.phase === 'omega') ? '<button class="probeskip" id="pskip">🧪 Probelauf: ' + (st.phase === 'omega' ? 'Lengle-Aufgabe' : 'Rätsel') + ' überspringen ⏭</button>' : ''}`;
+    if ($('#pskip')) $('#pskip').onclick = probeSkip;
     bindMute(); drawClock(); drawDot(); scrollTo(0, 0); checkTrapLock(); return $('#main');
   }
+  function probeSkip() {
+    if (!probe) return;
+    if (attacking && runAttack.cancel) runAttack.cancel();
+    if (st.phase === 'puzzle') api.solve();
+    else if (st.phase === 'omega') { SFX.ok(); st.phase = 'done'; st.override = true; save(); render(); }
+  }
+  if (probe) { removeEventListener('message', window._probeCmd || (() => { })); window._probeCmd = e => { if (e.data && e.data.midasCmd === 'skip') probeSkip(); }; addEventListener('message', window._probeCmd); }
   let dotN = 0;
   function drawDot() { const e = $('#sdot'); if (e) { e.className = 'dot ' + (!sid ? 'off' : dotN ? 'on' : 'wait'); e.title = !sid ? 'Offline-Modus (kein Live-Code)' : dotN ? 'Live verbunden' : 'Verbinde …'; } }
 
@@ -3755,13 +3858,15 @@ function groupPage(tok) {
   function renderIntro() {
     const m = shell(`<div class="center" style="padding-top:4vh"><div class="tag">Verbindung hergestellt</div><h1 style="margin:.4em 0 .1em;font-size:1.9em">${G.title}</h1><div class="mut">${G.sub}</div></div>
       <div class="card"><div id="br" class="mono" style="font-size:.95em"></div></div>
-      <div class="card" style="font-size:.9em"><h3>⏱ Euer Zeitkonto</h3>Ihr startet mit der MIDAS-Uhr. Jeder Fehler kostet Zeit: falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s, Köder-QR-Code −${PEN.trap} s, misslungene Angriffsabwehr −${PEN.atk} s. Wer einen MIDAS-Angriff in 15 s abwehrt, bekommt +${PEN.atkBonus} s zurück. Die Restzeit entscheidet über die Rangliste.</div>
+      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li></ol><p class="mut" style="margin:0">⏱ Jeder Fehler kostet Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr eure Restzeit.</p></div>
       <button class="btn gold hidden" id="st" style="width:100%">▶ Mission starten</button>`);
     typeText($('#br', m), P.brief, 20).then(() => $('#st', m).classList.remove('hidden'));
     $('#st', m).onclick = () => { SFX.click(); st.phase = 'puzzle'; st.startedAt = Date.now(); save(); render(); };
   }
   function renderPuzzle() {
-    const m = shell(`<h2 style="margin:.3em 0 .2em">${G.title}</h2>${P.abi ? `<div class="abitag">📜 Abi-Akte · ${P.abi}</div>` : ''}<div id="pz"></div>`);
+    const m = shell(`<h2 style="margin:.3em 0 .2em">${G.title}</h2>${P.abi ? `<div class="abitag">📜 Abi-Akte · ${P.abi}</div>` : ''}
+      <div class="mission"><b>🎯 Eure Aufgabe</b><p>${P.goal || ''}</p><small>Lösung unten ins Code-Feld eingeben. Steckt ihr fest? Ganz unten gibt es Tipps (kosten Zeit).</small>
+      <details><summary>Geschichte nochmal lesen</summary><div class="mono" style="white-space:pre-line;font-size:.85em">${esc(P.brief)}</div></details></div><div id="pz"></div>`);
     P.render($('#pz', m), api); maybeAttack();
   }
   function renderOmega() {
@@ -3822,7 +3927,7 @@ function trapPage(tok) {
   let secs;
   if (firstVisit) {
     const n = store.get('traps@' + (sid || 'x'), 0) + 1; store.set('traps@' + (sid || 'x'), n);
-    secs = trapSeconds(n); store.set('trapUntil@' + (sid || 'x'), Date.now() + secs * 1000);
+    secs = sid === 'probe' ? 10 : trapSeconds(n); store.set('trapUntil@' + (sid || 'x'), Date.now() + secs * 1000);
     if (team) {
       const key = teamKey(team.i, sid), st = store.get(key, {}); st.sub = st.sub || {};
       st.traps = (st.traps || 0) + 1; st.pen = (st.pen || 0) + PEN.trap; st.seq = (st.seq || 0) + 1; store.set(key, st);
@@ -3854,45 +3959,51 @@ function sessionStorageGet(k) { try { return sessionStorage.getItem('midas:' + k
 function sessionStorageSet(k, v) { try { sessionStorage.setItem('midas:' + k, v); } catch (e) { } }
 
 /* ---------- Kommandozentrale (Beamer) ---------- */
-function beamer() {
+function beamer(sidOverride) {
   document.body.className = 'beamer'; document.title = 'MIDAS · Kommandozentrale';
-  const S = getSettings(), sid = ensureSid();
-  let T = store.get('timer', { left: S.minutes * 60, running: false, at: 0 });
+  const S = getSettings(), sid = sidOverride || ensureSid(), probe = sid === 'probe';
+  const TK = 'timer@' + sid; window._bmTK = TK;
+  let T = store.get(TK, { left: S.minutes * 60, running: false, at: 0 });
   let got = store.get('got@' + sid, []);
   let live = store.get('live@' + sid, {});
   let ctrlSeq = store.get('ctrlSeq@' + sid, 0);
   let dis = store.get('dis@' + sid, null);
   const nowLeft = () => T.running ? Math.max(0, T.left - (Date.now() - T.at) / 1000) : T.left;
-  app().innerHTML = `<div class="bm">
-    <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale · Notfallprotokoll Kessler</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
-      ${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Spielleitung">⚙</button></div>
-    <div class="bm-left"><div class="row" style="align-items:flex-end;gap:22px"><div><div class="mut mono">Goldene Transaktion in</div><div class="clock" id="clk">--:--</div></div>
-      <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div></div>
-      <div class="rank" id="rank"></div></div>
-    <div class="right"><div class="atkbar hidden" id="atk"></div><div class="tiles" id="tiles"></div><div class="feed" id="feed"></div></div>
+  app().innerHTML = `<div class="bm bm2">
+    <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
+      <button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
+    <div class="bm-left"><div class="mut mono">Goldene Transaktion in</div><div class="clock" id="clk">--:--</div>
+      <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div>
+      <div class="atkbar hidden" id="atk"></div><div class="feed" id="feed"></div></div>
+    <div class="right"><div class="rkt"><b>Live-Rangliste</b><span class="mut">Klick auf ein Team = Splitter von Hand abhaken</span></div><div class="rank" id="rank"></div></div>
     <div class="bm-bottom"><div class="slots" id="slots"></div><div class="finalin"><input id="fin" placeholder="NOTABSCHALTCODE" autocomplete="off"><button class="btn gold" id="fgo">Abschalten</button></div></div>
   </div>
-  <div class="drawer" id="dr"><div class="row"><h3 class="grow">⚙ Spielleitung</h3><button class="iconbtn" id="dx">✕</button></div>
-    <div class="card"><h3>Ablauf</h3><div class="row"><button class="btn gold small" id="intro">▶ Intro-Story abspielen</button></div>
-      <div class="row" style="margin-top:10px"><button class="btn small" id="tst">Timer starten</button><button class="btn small" id="tps">Pause</button><button class="btn small" id="trs">Reset</button></div>
-      <div class="row" style="margin-top:10px"><label class="mut">Minuten</label><input id="tmin" type="number" min="5" max="120" value="${S.minutes}" style="width:90px"><button class="btn small" id="tpl">+1 min</button><button class="btn small" id="tmi">−1 min</button></div></div>
-    <div class="card"><h3>⚡ MIDAS-Angriffe</h3>
-      <label class="chk"><input type="checkbox" id="aa" ${S.autoAtk ? 'checked' : ''}> Automatisch bei 25 % und 65 % der Zeit</label>
+  <div class="startov hidden" id="sov"><div class="sov-in">
+    <div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="tag">Kommandozentrale${probe ? ' · Probelauf' : ''}</div>
+    <p class="mut">Bevor es losgeht: Beamer auf Vollbild (⛶ oben rechts), Lautsprecher an.</p>
+    <div class="sov-steps">
+      <button class="bigbtn" id="sovi"><span class="bi">1</span><span><b>Intro-Film abspielen</b><small>Licht aus. Weiter mit Klick oder Leertaste. Dauert ca. 2 Minuten.</small></span></button>
+      <button class="bigbtn gold" id="sovs"><span class="bi">2</span><span><b>Spiel starten · <span id="sovm"></span> Minuten</b><small>Erst wenn alle Teams ihre QR-Karte haben. Die Uhr läuft dann auf allen Handys.</small></span></button>
+    </div>
+    <button class="btn ghost small" id="sovg">⚙ Einstellungen (Teams, Minuten, Angriffe)</button></div></div>
+  <div class="drawer" id="dr"><div class="row"><h3 class="grow">⚙ Einstellungen</h3><button class="iconbtn" id="dx">✕</button></div>
+    <div class="card"><h3>Spiel</h3><div class="row"><button class="btn gold small" id="intro">▶ Intro abspielen</button><button class="btn small" id="tst">▶ Timer starten</button><button class="btn small" id="tps">⏸ Pause</button></div>
+      <div class="row" style="margin-top:10px"><label class="mut">Minuten</label><input id="tmin" type="number" min="5" max="120" value="${S.minutes}" style="width:90px"><button class="btn small" id="tpl">+1 min</button><button class="btn small" id="tmi">−1 min</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="trs">↺ Uhr zurück auf Anfang</button></div></div>
+    <details class="card"><summary><h3>👥 Welche Teams sind heute dabei?</h3></summary><p class="mut" style="font-size:.85em;margin-top:0">Abwählen = Team fehlt. Sein Buchstabe wird dann automatisch unten am Beamer eingesetzt.</p><div id="act"></div></details>
+    <details class="card"><summary><h3>⚡ Angriffe und Zeitraub</h3></summary>
+      <label class="chk"><input type="checkbox" id="aa" ${S.autoAtk ? 'checked' : ''}> MIDAS-Angriffe automatisch (bei 25 % und 65 % der Zeit)</label>
       <div class="row"><select id="ak" style="flex:1">${ATTACK_KINDS.map(k => `<option value="${k}">${ATTACKS[k].name}</option>`).join('')}<option value="">Zufällig</option></select><button class="btn red small" id="ago">Angriff jetzt</button></div>
-      <p class="mut" style="font-size:.82em;margin-bottom:0">Trifft alle Teams, die gerade an ihrem Rätsel arbeiten. Braucht Live-Verbindung.</p></div>
-    <div class="card"><h3>⏳ Zeitraub-Hack (−7 min)</h3>
-      <label class="chk"><input type="checkbox" id="ha" ${S.heist ? 'checked' : ''}> Automatisch bei 45 % der Zeit (einmal pro Spiel)</label>
-      <button class="btn red small" id="hgo">Zeitraub jetzt auslösen</button>
-      <p class="mut" style="font-size:.82em;margin-bottom:0">MIDAS hackt die Systemuhr und stiehlt allen Teams 7 Minuten. Es bleiben immer mindestens 2 Minuten übrig. Funktioniert auch ohne Live-Verbindung (dann nur am Beamer).</p></div>
-    <div class="card"><h3>📡 Live-Verbindung</h3><div id="lvd" class="mono" style="font-size:.9em"></div>
-      <p class="mut" style="font-size:.82em">Spiel-ID: <b class="mono" style="color:var(--gold2)">${esc(sid)}</b>. Sie steckt in den gedruckten QR-Codes. Neue ID = neues Spiel, QR-Codes neu drucken!</p>
-      <button class="btn small" id="nsid">Neue Spiel-ID</button></div>
-    <div class="card"><h3>Teams heute dabei</h3><p class="mut" style="font-size:.85em;margin-top:0">Abwählen = Team fehlt. Sein Splitter wird automatisch auf dem Beamer aufgedeckt.</p><div id="act"></div></div>
-    <div class="card"><h3>Splitter geborgen</h3><p class="mut" style="font-size:.85em;margin:0">Mit Live-Verbindung automatisch. Sonst auf die Team-Kachel klicken, sobald ein Team seinen Splitter vorne zeigt.</p></div>
-    <div class="card"><h3>Gefahrenzone</h3><button class="btn red small" id="rst">Alles zurücksetzen (dieses Gerät)</button></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="ha" ${S.heist ? 'checked' : ''}> Zeitraub-Hack (−7 min) automatisch bei 45 % der Zeit</label>
+      <button class="btn red small" id="hgo">Zeitraub jetzt auslösen</button></details>
+    <details class="card"><summary><h3>📡 Verbindung und Spiel-ID</h3></summary><div id="lvd" class="mono" style="font-size:.9em"></div>
+      <p class="mut" style="font-size:.82em">Spiel-ID: <b class="mono" style="color:var(--gold2)">${esc(sid)}</b>. Sie steckt in den gedruckten QR-Codes. Neue ID = QR-Codes neu drucken!</p>
+      ${probe ? '' : '<button class="btn small" id="nsid">Neue Spiel-ID</button>'}</details>
+    <details class="card"><summary><h3>⚠ Alles zurücksetzen</h3></summary><p class="mut" style="font-size:.85em;margin-top:0">Nach der Generalprobe. Löscht alle Spielstände auf diesem Gerät und erzeugt eine neue Spiel-ID.</p><button class="btn red small" id="rst">Alles zurücksetzen</button></details>
+    <p class="mut" style="font-size:.85em"><a href="#">← Zur Startseite</a></p>
   </div>`;
   bindMute();
-  const feed = $('#feed'), tiles = $('#tiles'), slots = $('#slots');
+  const feed = $('#feed'), slots = $('#slots');
   const say = (t, cls = '') => { $$('.fm', feed).forEach(x => x.classList.add('old')); const d = document.createElement('div'); d.className = 'fm ' + cls; feed.appendChild(d); typeText(d, 'MIDAS: ' + t, 26, false); while (feed.children.length > 3) feed.firstChild.remove(); };
   const saveLive = () => store.set('live@' + sid, live);
   const isOnline = i => live[i] && Date.now() - (live[i].seen || 0) < 60000;
@@ -3960,22 +4071,13 @@ function beamer() {
   }
 
   function draw() { drawTiles(); drawRank(); drawAtk(); }
+  function toggleGot(i) {
+    if (!getSettings().active.includes(i)) return;
+    if (got.includes(i)) got = got.filter(x => x !== i); else { got.push(i); SFX.ok(); say(['Das war nur Glück.', 'Ein Splitter. Na und? Ich habe noch sieben Leben.', 'Hm. Das war … nicht eingeplant.', 'Ihr werdet lästig.', 'Ich rechne neu. Ergebnis: Ihr verliert trotzdem.'][got.length % 5]); }
+    store.set('got@' + sid, got); draw();
+  }
   function drawTiles() {
     const s = getSettings();
-    tiles.innerHTML = GROUPS.map((g, i) => {
-      const on = s.active.includes(i), ok = got.includes(i), om = s.abiA === i || s.abiB === i, t = live[i];
-      const prog = ok ? 1 : t ? t.prog : 0;
-      return `<div class="tile ${!on ? 'off' : ok ? 'got' : ''} ${t && t.phase === 'omega' ? 'omegaon' : ''} ${om && on ? 'omega' : ''}" data-i="${i}">
-        <div class="st">${!on ? 'OFFLINE' : ok ? '✔ GEBORGEN' : `<span class="dot ${isOnline(i) ? 'on' : 'off'}"></span>`}</div>
-        <div class="ts">${g.sym}</div><div class="tn">${g.name}</div><div class="tt">${on ? esc(phaseText(t)) : g.title}</div>
-        ${on ? `<div class="tprog"><div style="width:${Math.round(prog * 100)}%"></div></div>` : ''}
-        ${!on ? `<div class="auto">Kessler-Backup: <b style="font-size:1.4em;color:var(--gold2)">${esc(dec(g.letter))}</b><br>${esc(dec(g.pos))}</div>` : ''}</div>`;
-    }).join('');
-    $$('.tile', tiles).forEach(t => t.onclick = () => {
-      const i = +t.dataset.i; if (!getSettings().active.includes(i)) return;
-      if (got.includes(i)) got = got.filter(x => x !== i); else { got.push(i); SFX.ok(); say(['Das war nur Glück.', 'Ein Splitter. Na und? Ich habe noch sieben Leben.', 'Hm. Das war … nicht eingeplant.', 'Ihr werdet lästig.', 'Ich rechne neu. Ergebnis: Ihr verliert trotzdem.'][got.length % 5]); }
-      store.set('got@' + sid, got); draw();
-    });
     const act = s.active.filter(i => !got.includes(i)).length, all = GROUPS.length;
     $('#pg').style.width = ((all - act) / all * 100) + '%';
     const auto = GROUPS.map((g, i) => !s.active.includes(i) ? { L: dec(g.letter), p: posNum(i) } : null).filter(Boolean);
@@ -3984,14 +4086,18 @@ function beamer() {
   function drawRank() {
     const s = getSettings(), L = nowLeft();
     const rows = ranking(live, s.active);
-    $('#rank').innerHTML = `<div class="rk-h mono"><span>#</span><span>Team</span><span>Fortschritt</span><span>Zeitkonto</span><span>Strafe</span></div>` + rows.map((r, k) => {
-      const g = GROUPS[r.i], t = r.t, done = r.score != null;
-      const time = done ? r.score : L - r.pen;
-      return `<div class="rk ${done ? 'done' : ''}"><span class="rk-p">${k + 1}</span><span class="rk-n">${g.sym} ${g.name}</span>
-        <span class="rk-b"><span style="width:${Math.round((done ? 1 : r.prog) * 100)}%"></span></span>
-        <span class="rk-t mono ${time < 300 ? 'low' : ''}">${done ? '✔ ' : ''}${fmtDur(time)}</span>
-        <span class="rk-s mono">${r.pen > 0 ? '−' + fmtDur(r.pen) : r.pen < 0 ? '+' + fmtDur(-r.pen) : '–'}${t && t.traps ? ' 🍯' + t.traps : ''}</span></div>`;
+    const isDone = r => r.score != null || got.includes(r.i);
+    rows.sort((x, y) => (isDone(y) ? 1 : 0) - (isDone(x) ? 1 : 0));
+    $('#rank').innerHTML = rows.map((r, k) => {
+      const g = GROUPS[r.i], t = r.t, done = isDone(r);
+      const time = r.score != null ? r.score : L - r.pen;
+      const om = !done && t && t.phase === 'omega';
+      const status = done ? '✔ Splitter geborgen' : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
+      return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
+        <span class="rk-mid"><span class="rk-n">${g.name}</span><span class="rk-st">${esc(status)}</span><span class="rk-b"><span style="width:${Math.round((done ? 1 : r.prog) * 100)}%"></span></span></span>
+        <span class="rk-right"><span class="rk-t mono ${time < 300 ? 'low' : ''}">${fmtDur(time)}</span><span class="rk-s mono">${r.pen > 0 ? 'Strafe −' + fmtDur(r.pen) : r.pen < 0 ? 'Bonus +' + fmtDur(-r.pen) : ''}${t && t.traps ? ' · 🍯' + t.traps : ''}</span></span></div>`;
     }).join('');
+    $$('.rk2', $('#rank')).forEach(el => el.onclick = () => toggleGot(+el.dataset.i));
   }
   function drawActive() {
     const s = getSettings();
@@ -4010,7 +4116,7 @@ function beamer() {
     if (n) pubCtrl();
   });
 
-  const saveT = () => { store.set('timer', T); pubCtrl(); };
+  const saveT = () => { store.set(TK, T); pubCtrl(); };
   const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   let warned = store.get('warned@' + sid, {}), lastTaunt = Date.now(), ended = false, lastCtrl = 0, lastDraw = 0;
   const tick = () => {
@@ -4033,11 +4139,35 @@ function beamer() {
     }
   };
   clearInterval(window._bmIv); const iv = window._bmIv = setInterval(tick, 250); tick();
-  window._bmReload = () => { T = store.get('timer', T); ended = false; pubCtrl(); };
+  window._bmReload = () => { T = store.get(TK, T); ended = false; pubCtrl(); };
   say('Ich bin MIDAS. Und diese Schule gehört jetzt mir.');
-  $('#tst').onclick = () => { if (!T.running) { T.at = Date.now(); T.running = true; ended = false; saveT(); say('Oh, ihr wollt spielen? Bitte. Die Uhr läuft. Und jeder Fehler gehört mir.'); SFX.alarm(); } };
-  $('#tps').onclick = () => { if (T.running) { T.left = nowLeft(); T.running = false; saveT(); } };
-  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); T = { left: s.minutes * 60, running: false, at: 0 }; store.set('heist@' + sid, null); warned = {}; store.set('warned@' + sid, warned); ended = false; saveT(); tick(); };
+  const startGame = () => { if (!T.running) { T.at = Date.now(); T.running = true; T.started = true; ended = false; saveT(); say(T.left < getSettings().minutes * 60 ? 'Weiter geht\'s. Ich habe die Pause genutzt, um reicher zu werden.' : 'Oh, ihr wollt spielen? Bitte. Die Uhr läuft. Und jeder Fehler gehört mir.'); SFX.alarm(); } drawStart(); };
+  const pauseGame = () => { if (T.running) { T.left = nowLeft(); T.running = false; saveT(); } drawStart(); };
+  function drawStart() {
+    $('#sov').classList.toggle('hidden', !!(T.running || T.started));
+    $('#sovm').textContent = Math.round(nowLeft() / 60);
+    $('#pp').textContent = T.running ? '⏸ Pause' : '▶ Weiter'; $('#pp').classList.toggle('hidden', !T.started);
+  }
+  $('#tst').onclick = () => { $('#dr').classList.remove('open'); startGame(); };
+  $('#tps').onclick = pauseGame;
+  $('#pp').onclick = () => T.running ? pauseGame() : startGame();
+  $('#sovs').onclick = startGame;
+  $('#sovi').onclick = () => playIntro();
+  $('#sovg').onclick = () => $('#dr').classList.add('open');
+  drawStart();
+  /* Probelauf: die Anleitung links steuert den Beamer */
+  if (probe) {
+    removeEventListener('message', window._bmCmd || (() => { }));
+    window._bmCmd = e => {
+      const c = e.data && e.data.midasCmd; if (!c || !$('#clk')) return;
+      if (c === 'intro') playIntro(); else if (c === 'start') startGame();
+      else if (c === 'attack') { if (dis) return; if (attackTargets().length) startAttack(null); else say('Kein Team arbeitet gerade an einem Rätsel. Mein Angriff verpufft.'); }
+      else if (c === 'heist') { store.set('heist@' + sid, null); timeHeist(); }
+      else if (c === 'final') { fin.value = 'ZUSAMMEN'; tryFinal(); }
+    };
+    addEventListener('message', window._bmCmd);
+  }
+  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); T = { left: s.minutes * 60, running: false, at: 0, started: false }; store.set('heist@' + sid, null); warned = {}; store.set('warned@' + sid, warned); ended = false; saveT(); tick(); drawStart(); };
   $('#tpl').onclick = () => { T.left = nowLeft() + 60; T.at = Date.now(); saveT(); };
   $('#tmi').onclick = () => { T.left = Math.max(0, nowLeft() - 60); T.at = Date.now(); saveT(); };
   $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
@@ -4045,7 +4175,7 @@ function beamer() {
   $('#hgo').onclick = () => { $('#dr').classList.remove('open'); timeHeist(); };
   $('#aa').onchange = () => { const s = getSettings(); s.autoAtk = $('#aa').checked; saveSettings(s); };
   $('#ago').onclick = () => { if (dis) return; if (!Sync.conns.some(c => c.up)) { $('#lvd').textContent = 'Angriff nicht möglich: keine Live-Verbindung.'; return; } startAttack($('#ak').value || null); $('#dr').classList.remove('open'); };
-  $('#nsid').onclick = () => { const b = $('#nsid'); if (b.dataset.sure) { const s = getSettings(); s.sid = rid(5); saveSettings(s); store.set('timer', { left: s.minutes * 60, running: false, at: 0 }); beamer(); } else { b.dataset.sure = 1; b.textContent = 'Sicher? Alte QR-Codes funktionieren dann nicht mehr live. Nochmal klicken.'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Neue Spiel-ID'; }, 5000); } };
+  if ($('#nsid')) $('#nsid').onclick = () => { const b = $('#nsid'); if (b.dataset.sure) { const s = getSettings(); s.sid = rid(5); saveSettings(s); store.set('timer@' + s.sid, { left: s.minutes * 60, running: false, at: 0 }); beamer(); } else { b.dataset.sure = 1; b.textContent = 'Sicher? Alte QR-Codes funktionieren dann nicht mehr live. Nochmal klicken.'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Neue Spiel-ID'; }, 5000); } };
   $('#gear').onclick = () => $('#dr').classList.add('open'); $('#dx').onclick = () => $('#dr').classList.remove('open');
   $('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { } };
   $('#rst').onclick = () => { const b = $('#rst'); if (b.dataset.sure) { const keep = getSettings(); store.clearAll(); keep.sid = rid(5); saveSettings(keep); location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Wirklich? Nochmal klicken (neue Spiel-ID!)'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Alles zurücksetzen (dieses Gerät)'; }, 4000); } };
@@ -4117,6 +4247,8 @@ function route() {
   Sync.reset();
   if (g) return groupPage(g);
   if (h === 'beamer') return beamer();
+  if (h === 'beamer-probe') return beamer('probe');
+  if (h === 'probe') return probePage();
   if (h === 'qr') return qrPage();
   landing();
 }
@@ -4136,7 +4268,7 @@ Jeder Cent dieser Welt fließt jetzt zu mir.
   const k = document.createElement('div'); k.className = 'row'; k.style.marginTop = '24px';
   k.innerHTML = `<button class="btn gold">Nachspielzeit (+5 min)</button><button class="btn ghost">Schließen</button>`; b.appendChild(k);
   const [a, z] = $$('button', k);
-  a.onclick = () => { store.set('timer', { left: 300, running: true, at: Date.now() }); c.remove(); window._bmReload && window._bmReload(); };
+  a.onclick = () => { store.set(window._bmTK || 'timer', { left: 300, running: true, at: Date.now() }); c.remove(); window._bmReload && window._bmReload(); };
   z.onclick = () => c.remove();
 }
 async function playIntro() {
@@ -4168,6 +4300,96 @@ function qrSvg(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), m = 2;
   let p = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c + m},${r + m}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
+}
+
+/* =====================================================================
+   Probelauf: Beamer und ein Team-Handy nebeneinander in einer Seite.
+   Links führt eine Schritt-für-Schritt-Anleitung durch das ganze Spiel.
+   Beide Fenster reden über diese Seite miteinander (kein Internet nötig).
+   ===================================================================== */
+function probePage() {
+  document.body.className = 'probe'; document.title = 'MIDAS · Probelauf';
+  /* frischer Probelauf: alte Probelauf-Daten weg */
+  try { Object.keys(localStorage).filter(k => k.startsWith('midas:') && /probe/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  try { Object.keys(sessionStorage).filter(k => /probe/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch (e) { }
+  const my = store.get('myTeam', null); if (my && my.sid === 'probe') store.del('myTeam');
+
+  const base = location.href.split('#')[0];
+  const tok = (i, m) => (tokenFor(i, m) + '-probe').toLowerCase();
+  const ALPHA = tok(0, 1);
+  app().innerHTML = `<div class="pb">
+    <div class="pb-side">
+      <div class="row" style="justify-content:space-between"><a href="#" class="mut" style="font-size:.9em">← Startseite</a><span class="tag">🧪 Probelauf</span></div>
+      <div class="pb-dots" id="dots"></div>
+      <h2 id="ptitle"></h2><div id="ptext" class="pb-text"></div><div id="pact" class="pb-act"></div><div id="pnote" class="pb-note"></div>
+      <div class="pb-nav"><button class="btn ghost" id="pprev">← Zurück</button><span class="mut mono" id="pcount"></span><button class="btn gold" id="pnext">Weiter →</button></div>
+    </div>
+    <div class="pb-stage">
+      <div class="pb-beamer"><div class="pb-label">🖥 Beamer · das sieht die ganze Klasse</div><div class="pb-bwrap" id="bwrap"><iframe id="fb" title="Beamer"></iframe></div></div>
+      <div class="pb-phone"><div class="pb-label">📱 Handy von Team <b id="pteam">ALPHA</b></div><div class="pb-pwrap" id="pwrap"><iframe id="fp" title="Team-Handy"></iframe></div></div>
+    </div></div>`;
+  const fb = $('#fb'), fp = $('#fp');
+
+  /* Nachrichten-Verteiler zwischen Beamer und Handy */
+  const retained = {};
+  removeEventListener('message', window._pbMsg || (() => { }));
+  window._pbMsg = e => {
+    const d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.midasBus === 1 && typeof d.topic === 'string') {
+      if (d.retain) retained[d.topic] = d.payload;
+      [fb, fp].forEach(f => { try { f.contentWindow && f.contentWindow.postMessage({ midasBus: 1, topic: d.topic, payload: d.payload }, '*'); } catch (x) { } });
+    } else if (d.midasBusSub && e.source) {
+      Object.entries(retained).forEach(([topic, payload]) => { try { e.source.postMessage({ midasBus: 1, topic, payload }, '*'); } catch (x) { } });
+    }
+  };
+  addEventListener('message', window._pbMsg);
+  const cmd = (f, c) => { try { f.contentWindow.postMessage({ midasCmd: c }, '*'); } catch (e) { } };
+  const phone = t => {
+    fp.src = base + '#' + t;
+    const d = decodeToken(t.toUpperCase());
+    $('#pteam').textContent = d ? GROUPS[d.i].sym + ' ' + GROUPS[d.i].name : 'ALPHA (Köder gescannt)';
+  };
+
+  const STEPS = [
+    { t: 'Willkommen zum Probelauf', x: `Hier klickst du den ganzen Escape Room einmal allein durch.<br><br><b>In der Mitte</b> siehst du den Beamer, so wie ihn die Klasse sieht. <b>Rechts</b> siehst du das Handy von Team ALPHA. In beiden Fenstern kannst du ganz normal klicken.<br><br>Hier links steht bei jedem Schritt, was passiert und was du tun sollst. Mit <b>Weiter</b> kommst du zum nächsten Schritt.` },
+    { t: 'Startbildschirm am Beamer', x: `So sieht der Beamer aus, wenn du ihn am Spieltag öffnest. Es gibt nur zwei große Knöpfe: <b>1 Intro-Film</b> und <b>2 Spiel starten</b>. Alle Einstellungen sind hinter dem Zahnrad ⚙ versteckt.<br><br>Schau dir den Intro-Film an. Er schaltet mit Klick in den Beamer weiter.`, a: [['▶ Intro-Film abspielen', () => cmd(fb, 'intro')]] },
+    { t: 'Spiel starten', x: `Am Spieltag drückst du das erst, wenn alle Teams ihre QR-Karte haben. Die Uhr startet bei 30:00 und läuft auf allen Handys mit.<br><br>Rechts am Beamer steht die <b>Live-Rangliste</b>. Sie füllt sich, sobald Teams scannen.`, a: [['▶ Spiel starten', () => cmd(fb, 'start')]] },
+    { t: 'Ein Team scannt seinen QR-Code', x: `Rechts siehst du, was Team ALPHA nach dem Scannen sieht: die Geschichte und eine kurze Anleitung. Oben stehen die Schritte <b>Auftrag → Rätsel → Herr Lengle → Splitter</b>, damit jedes Team weiß, wo es steht.<br><br><b>Tippe rechts auf „Mission starten“.</b> Falls der Knopf noch fehlt: kurz warten, bis die Geschichte fertig getippt ist, oder in den Text tippen.` },
+    { t: 'Das Rätsel', x: `Jetzt sieht das Team sein Rätsel. Ganz oben steht in einem Satz <b>„Eure Aufgabe“</b>. Darunter das Rätsel und das Code-Feld.<br><br>Probier einen <b>falschen Code</b>, zum Beispiel 10, 12 und 14. Das kostet 10 Sekunden, MIDAS lästert, und auf dem Beamer erscheint die Strafe in der Rangliste.` },
+    { t: 'MIDAS greift an', x: `Zweimal pro Spiel greift MIDAS automatisch alle Handys gleichzeitig an. Das Team muss den Fehler finden, den MIDAS eingebaut hat. Wer es in 15 Sekunden schafft, bekommt 15 Sekunden Bonus. Wer falsch tippt, verliert 20 Sekunden.`, a: [['⚡ Angriff jetzt auslösen', () => cmd(fb, 'attack')]], n: 'Danach rechts auf dem Handy den Fehler antippen. Wichtig: Das Team muss gerade am Rätsel sein (Schritt „Rätsel“).' },
+    { t: 'Der Köder-QR-Code', x: `Im Raum hängen drei Köder-QR-Codes, die echt aussehen. Wer einen scannt, verliert 60 Sekunden und das Handy ist kurz gesperrt. Im Probelauf dauert die Sperre nur 10 Sekunden.`, a: [['🍯 Köder scannen', () => phone(trapToken(0) + '-probe')], ['↩ Zurück zu Team ALPHA', () => phone(ALPHA)]] },
+    { t: 'Der Zeitraub-Hack', x: `Etwa bei Minute 13 stiehlt MIDAS allen Teams 7 Minuten. Der Beamer zeigt einen roten Film, jedes Handy zeigt „−7:00“ und vibriert. Das passiert im echten Spiel automatisch und nur einmal.`, a: [['⏳ Zeitraub jetzt auslösen', () => cmd(fb, 'heist')]], n: 'Falls das Handy noch den Köder zeigt: erst „Zurück zu Team ALPHA“ im Schritt davor.' },
+    { t: 'Rätsel gelöst', x: `Im Probelauf musst du nicht selbst rätseln. Der Knopf markiert das Rätsel als gelöst. Alle Lösungen stehen im Handbuch.<br><br>ALPHA ist eines der zwei <b>Ω-Teams</b>. Statt des Splitters kommt deshalb jetzt die Sperre für Herrn Lengle.`, a: [['⏭ Rätsel als gelöst markieren', () => cmd(fp, 'skip')]] },
+    { t: 'Herr Lengle ist dran', x: `Diese rote Ω-Seite sehen zwei Teams nach ihrem Rätsel. Herr Lengle kommt an den Tisch, rechnet die Abiaufgabe und tippt die Ergebnisse ein. Am Beamer steht dann „Ω wartet auf Herrn Lengle“, und die Klasse darf zuschauen.<br><br>Für Notfälle gibt es ganz unten auf dem Handy den Override (PIN im Handbuch).`, a: [['⏭ Lengle-Aufgabe als gelöst markieren', () => cmd(fp, 'skip')]] },
+    { t: 'Der Splitter', x: `Geschafft! Das Team sieht jetzt seinen Splitter: einen Buchstaben und ein kleines Rätsel, an welche Stelle er gehört. Tippe rechts auf die Karte, um sie umzudrehen.<br><br>Am Beamer ist ALPHA jetzt grün und steht oben in der Rangliste.` },
+    { t: 'Die anderen Teams', x: `Jedes Team hat ein eigenes Rätsel. Klick auf ein Team, dann siehst du rechts sein Handy. Auch dort gibt es unten den Knopf zum Überspringen.`, a: GROUPS.map((g, i) => [g.sym + ' ' + g.name, () => phone(i === 0 ? ALPHA : tok(i, i === 1 ? 2 : 0))]), small: true },
+    { t: 'Das Finale', x: `Wenn alle Teams ihren Splitter haben, kommen sie nach vorne und stellen sich nach Position 1 bis 8 auf. Daraus ergibt sich der Notabschaltcode. Ein Schüler tippt ihn unten am Beamer ein, dann läuft der Abschluss-Film.`, a: [['🏁 Finale abspielen', () => cmd(fb, 'final')]] },
+    { t: 'Fertig! So läuft der Spieltag', x: `<ol class="howto"><li><b>Vorher:</b> Startseite → „QR-Karten drucken“, Karten ausschneiden.</li><li><b>Im Raum:</b> Laptop an den Beamer, Startseite → „Spiel leiten“.</li><li>Intro-Film abspielen, Karten verteilen, „Spiel starten“.</li><li>Den Rest macht die App: Angriffe, Zeitraub, Rangliste. Du läufst nur herum und holst Herrn Lengle, wenn ein Ω-Team ihn braucht.</li></ol>`, a: [['🖨 QR-Karten drucken', () => { location.hash = 'qr'; }], ['↺ Probelauf neu starten', () => location.reload()]] }
+  ];
+  let cur = 0;
+  function show(k) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, k)); const S = STEPS[cur];
+    $('#ptitle').textContent = S.t; $('#ptext').innerHTML = S.x; $('#pnote').textContent = S.n || '';
+    $('#pact').className = 'pb-act' + (S.small ? ' small' : '');
+    $('#pact').innerHTML = (S.a || []).map((a, j) => `<button class="btn ${j === 0 && !S.small ? 'red' : ''}" data-j="${j}">${esc(a[0])}</button>`).join('');
+    $$('#pact button').forEach(b => b.onclick = () => { SFX.click(); S.a[+b.dataset.j][1](); });
+    $('#dots').innerHTML = STEPS.map((_, j) => `<span class="${j < cur ? 'past' : j === cur ? 'now' : ''}" data-j="${j}"></span>`).join('');
+    $$('#dots span').forEach(d => d.onclick = () => show(+d.dataset.j));
+    $('#pcount').textContent = `${cur + 1} / ${STEPS.length}`;
+    $('#pprev').disabled = cur === 0; $('#pnext').classList.toggle('hidden', cur === STEPS.length - 1);
+    S.enter && S.enter();
+  }
+  $('#pprev').onclick = () => show(cur - 1); $('#pnext').onclick = () => show(cur + 1);
+
+  const fit = () => {
+    if (!$('#bwrap')) return removeEventListener('resize', fit);
+    const bw = $('#bwrap'), sc = bw.clientWidth / 1600; fb.style.transform = `scale(${sc})`; bw.style.height = Math.round(900 * sc) + 'px';
+    const ps = Math.max(.5, Math.min(1, (innerHeight - 70) / 800)); fp.style.transform = `scale(${ps})`;
+    $('#pwrap').style.width = Math.round(390 * ps) + 'px'; $('#pwrap').style.height = Math.round(800 * ps) + 'px';
+  };
+  addEventListener('resize', fit);
+  fb.src = base + '#beamer-probe'; phone(ALPHA);
+  show(0); requestAnimationFrame(fit); setTimeout(fit, 300);
 }
 </script>
 </body></html>
