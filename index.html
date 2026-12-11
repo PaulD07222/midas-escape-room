@@ -3892,7 +3892,8 @@ function muteBtn() {
 function bindMute() { const b = $('#mute'); if (b) b.onclick = () => { SFX.muted = !SFX.muted; store.set('muted', SFX.muted); b.textContent = SFX.muted ? '🔇' : '🔊'; }; }
 
 /* ---------- Startseite (für Schüler) ---------- */
-function appBase() { const s = getSettings(); return s.base || location.href.split('#')[0].split('?')[0]; }
+const PUBLIC_BASE = 'https://pauld07222.github.io/midas-escape-room/';
+function appBase() { const b = (getSettings().base || '').trim(); return b && !/claude\.ai|claudeusercontent|^file:|^blob:|localhost|127\.0\.0\.1/.test(b) ? b : PUBLIC_BASE; }
 function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
@@ -3920,7 +3921,7 @@ function landing(err) {
 function settingsPage() {
   document.body.className = 'home'; document.title = 'MIDAS · Einstellungen';
   ensureSid();
-  const S = getSettings(), defBase = location.href.split('#')[0].split('?')[0];
+  const S = getSettings(), defBase = PUBLIC_BASE;
   const opts = sel => `<option value="-1">— keine —</option>` + GROUPS.map((g, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${g.sym} ${g.name}</option>`).join('');
   const topts = sel => [1, 2, 3].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('');
   app().innerHTML = `<div class="wrap" style="max-width:820px;padding-top:3vh">
@@ -3943,7 +3944,7 @@ function settingsPage() {
     </div>
     <div class="card"><h3>🪤 Köder-Karten</h3><label class="chk"><input type="checkbox" id="strp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (kosten ${PEN.trap} s und sperren das Handy)</label></div>
     <div class="card"><h3>🌐 Adresse der App</h3>
-      <div class="row"><input id="sbase" class="grow mono" value="${esc(S.base || defBase)}"><button class="btn small" id="sbdef">Diese Seite</button></div>
+      <div class="row"><input id="sbase" class="grow mono" value="${esc(appBase())}"><button class="btn small" id="sbdef">GitHub-Adresse</button></div>
       <p class="mut" style="font-size:.85em;margin-bottom:0">Spiel-ID: <b class="mono">${esc(S.sid)}</b> · verbindet Handys und Beamer live.</p></div>
     <p class="mut center" id="ssaved" style="font-size:.85em">Änderungen werden sofort gespeichert.</p>
   </div>`;
@@ -4440,12 +4441,12 @@ function qrPage() {
   document.body.className = ''; document.title = 'MIDAS · QR-Codes';
   ensureSid();
   const S = getSettings();
-  const defBase = location.href.split('#')[0].split('?')[0];
-  if (!S.base) S.base = defBase;
+  const defBase = PUBLIC_BASE;
+  S.base = appBase();
   app().innerHTML = `<div class="wrap" style="max-width:1100px">
     <div class="noprint"><h1>QR-Codes für die Teams</h1>
-    <div class="card"><h3>1 · Adresse der App</h3><p class="mut" style="margin-top:0;font-size:.9em">Die öffentliche Adresse, unter der die Schüler die App öffnen (z. B. GitHub Pages). Standard: diese Seite.</p>
-      <div class="row"><input id="base" class="grow mono" value="${esc(S.base)}"><button class="btn small" id="bdef">Diese Seite</button></div><div id="bw" class="cb-msg bad"></div></div>
+    <div class="card"><h3>1 · Adresse der App</h3><p class="mut" style="margin-top:0;font-size:.9em">Die öffentliche Adresse, unter der die Schüler die App öffnen Standard: die GitHub-Adresse.</p>
+      <div class="row"><input id="base" class="grow mono" value="${esc(S.base)}"><button class="btn small" id="bdef">GitHub-Adresse</button></div><div id="bw" class="cb-msg bad"></div></div>
     <div class="card"><h3>2 · Teams heute</h3><div id="act" style="columns:2"></div></div>
     <div class="card"><h3>3 · Sicherheitsstufe Ω (Herr Lengle)</h3>
       <div class="row"><label class="grow">Ω-Team 1<select id="sa">${opts(S.abiA)}</select></label><label class="grow">bekommt<select id="ta">${topts(S.taskA)}</select></label></div>
@@ -4459,7 +4460,7 @@ function qrPage() {
   function topts(sel) { return [1, 2, 3].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ABI[k].name}</option>`).join(''); }
   function opts(sel) { return `<option value="-1">— keine —</option>` + GROUPS.map((g, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${g.sym} ${g.name}</option>`).join(''); }
   function draw() {
-    const s = getSettings(); const base = s.base || defBase;
+    const s = getSettings(); const base = appBase();
     $('#bw').textContent = /^file:|claude\.ai|localhost|127\.0\.0\.1/.test(base) ? '⚠ Diese Adresse ist von den Handys vermutlich nicht erreichbar, und auf claude.ai funktionieren Rangliste und Angriffe nicht. Bitte die öffentliche Adresse eintragen (siehe Handbuch).' : '';
     $('#act').innerHTML = GROUPS.map((g, i) => `<label class="chk"><input type="checkbox" data-i="${i}" ${s.active.includes(i) ? 'checked' : ''}> ${g.sym} ${g.name}</label>`).join('');
     $$('#act input').forEach(c => c.onchange = () => { const s2 = getSettings(), i = +c.dataset.i; s2.active = c.checked ? [...new Set([...s2.active, i])].sort() : s2.active.filter(x => x !== i); saveSettings(s2); draw(); });
