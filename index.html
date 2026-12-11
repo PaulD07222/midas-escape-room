@@ -615,6 +615,7 @@ body.omega .gh{border-bottom-color:var(--red)!important}
 .finalin.ready .fin-l{color:var(--red)}
 .finalin.ready .fin-r input{border-color:var(--gold);animation:finpulse 1.4s ease-in-out infinite}
 @keyframes finpulse{0%,100%{box-shadow:0 0 0 0 rgba(184,145,63,.5)}50%{box-shadow:0 0 0 10px rgba(184,145,63,0)}}
+.lg-swap{max-width:680px;margin:14px auto 0;background:#FFF8E6;border:1px solid #E3CC95;border-left:5px solid var(--gold);border-radius:10px;padding:12px 16px;text-align:left;color:var(--navy);font-size:1.02em;line-height:1.55}.lg-swap i{color:#7A2530}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4099,8 +4100,9 @@ function lengleGate(which, sid, onPen) {
         ? 'MIDAS hat das Notfallsystem der Neckar-Bank versiegelt. Ohne <b>Mathematiker-Signatur</b> bekommt kein Team seinen Zugangscode. Nur eine zertifizierte Mathe-Lehrkraft kann das Siegel brechen.'
         : 'Der Notabschaltcode stimmt! Aber MIDAS hat den Abschalter mit einer letzten <b>Mathematiker-Signatur</b> gesichert. Der Countdown läuft weiter.'}</p>
       <div class="term" style="text-align:left"><span class="r">&gt; BIOMETRIE ERFORDERLICH:</span> <span class="g">Herr Lengle</span>
-&gt; Bitte nach vorne kommen. Die Klasse darf mitrechnen.
-&gt; Jede falsche Signatur kostet die ganze Klasse ${PEN.fail} s${start ? ' (wird vom Countdown abgezogen, sobald er startet)' : ''}.</div></div>
+&gt; Bitte nach vorne kommen.
+&gt; Jede falsche Signatur kostet die ganze Klasse ${PEN.fail} s${start ? ' (wird vom Countdown abgezogen, sobald er startet)' : ''}.</div>
+      <div class="lg-swap"><b>🔄 Heute ist alles andersrum!</b><br>Herr Lengle steht an der Tafel und schreibt, die Klasse rechnet mit, hilft ihm und schaut ihm auf die Finger. Herr Lengle löst die Aufgabe <b>gemeinsam mit euch</b>, nicht allein.<br><i>MIDAS: „Endlich muss der Lehrer mal vorrechnen. ${start ? 'Ich bin gespannt.' : 'Ich hoffe, er hat geübt.'}“</i></div></div>
       <div class="abi" style="margin-top:16px">${A.html}</div><div id="lgcb"></div>
       <p class="center" style="margin-top:22px"><button class="btn small ghost" id="lgov" style="opacity:.55">Spielleitung: Override</button></p></div>`;
     if (!start) { const ck = document.createElement('div'); ck.className = 'lg-clk mono'; ov.appendChild(ck); const iv = setInterval(() => { const c = $('#clk'); if (!ov.isConnected) return clearInterval(iv); ck.innerHTML = '<small>Countdown</small>' + (c ? c.textContent : ''); }, 250); }
