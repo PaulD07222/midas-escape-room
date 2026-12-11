@@ -4211,7 +4211,7 @@ function qrPage() {
       <p class="mut" style="font-size:.85em;margin:0">Im Raum gut sichtbar verteilen: an die Tafel, unter einen Tisch, an die Tür. Die Klasse weiß nur: „Vertraut nur eurem eigenen Team-Code.“</p></div>
     <div class="card"><h3>5 · Spiel-ID: <span class="mono" style="color:var(--gold2)">${esc(S.sid)}</span></h3><p class="mut" style="font-size:.85em;margin:0">Verbindet Handys und Beamer live. Gleicher Laptop für QR-Druck und Beamer verwenden (oder die ID dort gleich lassen). Eine neue ID gibt es in der Kommandozentrale.</p></div>
     <div class="row" style="margin-bottom:16px"><button class="btn gold" id="prt">🖨 Drucken / als PDF speichern</button><a class="btn ghost" href="#beamer">→ Kommandozentrale</a></div></div>
-    <div class="qrgrid" id="grid"></div></div>`;
+    <div class="card noprint" id="trapinfo"></div><div class="qrgrid" id="grid"></div></div>`;
   function topts(sel) { return [1, 2, 3].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ABI[k].name}</option>`).join(''); }
   function opts(sel) { return `<option value="-1">— keine —</option>` + GROUPS.map((g, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${g.sym} ${g.name}</option>`).join(''); }
   function draw() {
@@ -4225,9 +4225,11 @@ function qrPage() {
     });
     if (s.traps) TRAPS.forEach((t, k) => {
       const tok = trapToken(k) + '-' + s.sid.toUpperCase();
-      cards.push(`<div class="qrc trapc"><div class="noprint qtrap">KÖDER</div><div class="qs">${t.sym}</div><div class="qn">${t.title}</div><div class="qt">${t.sub}</div>${qrSvg(base + '#' + tok.toLowerCase())}<div class="qm">Code: <b>${tok}</b></div></div>`);
+      cards.push(`<div class="qrc"><div class="qs">${t.sym}</div><div class="qn">${t.title}</div><div class="qt">${t.sub}</div>${qrSvg(base + '#' + tok.toLowerCase())}<div class="qm">Team-Code: <b>${tok}</b></div></div>`);
     });
     $('#grid').innerHTML = cards.join('');
+    $('#trapinfo').style.display = s.traps ? '' : 'none';
+    $('#trapinfo').innerHTML = `<h3>🔒 Nur für dich (wird nicht gedruckt)</h3><p style="margin:0">Die letzten drei Karten sind die Köder: <b>${TRAPS.map(t => t.sym + ' ' + t.title).join('</b>, <b>')}</b>. Sie sehen absichtlich genauso aus wie echte Team-Karten. Nach dem Ausschneiden getrennt aufbewahren und im Raum verteilen.</p>`;
   }
   $('#base').onchange = () => { const s = getSettings(); s.base = $('#base').value.trim(); saveSettings(s); draw(); };
   $('#bdef').onclick = () => { $('#base').value = defBase; $('#base').onchange(); };
