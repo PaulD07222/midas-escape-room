@@ -428,6 +428,134 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(201,164,92,.15
 body.trapped{background:linear-gradient(180deg,#2A1218,#12080B)}
 input[type=checkbox]{accent-color:var(--gold);width:auto}
 input[type=range]{accent-color:var(--gold)}
+
+/* ===== v7: Private Banking hell & lebendig ===== */
+:root{
+  --bg:#F7F3EA;--bg2:#EFE7D6;--panel:#FFFFFF;--panel2:#F4EEE2;--line:#DDD2BD;
+  --gold:#B8913F;--gold2:#8A6A25;--gold3:#9C7B3C;--red:#B23A48;--green:#2E8A6E;--cyan:#2F5FA7;
+  --txt:#14233A;--mut:#69727F;--navy:#0E1A2B;--tc:#B8913F;--ivory:#14233A;
+}
+html,body{background:var(--bg);color:var(--txt)}
+body{background:
+  radial-gradient(1100px 520px at 85% -12%,rgba(47,95,167,.10),transparent 60%),
+  radial-gradient(900px 480px at -10% 105%,rgba(46,138,110,.10),transparent 60%),
+  radial-gradient(800px 400px at 15% -10%,rgba(184,145,63,.14),transparent 60%),
+  linear-gradient(180deg,#FBF8F1 0%,#F1E9D9 100%);background-attachment:scroll;min-height:100vh}
+a{color:var(--cyan)}
+h1,h2{color:var(--navy)}
+.mut{color:var(--mut)}
+.tag{color:#8A6A25;border-color:rgba(184,145,63,.5);background:rgba(255,255,255,.6)}
+.logo{color:var(--navy);border-color:var(--gold)}
+.card{background:#fff;border:1px solid #E6DCC8;box-shadow:0 1px 2px rgba(20,35,58,.05),0 8px 28px rgba(20,35,58,.08)}
+.card h3{color:var(--navy)}
+.card h3::before{content:"";display:inline-block;width:5px;height:.95em;background:var(--tc);border-radius:3px;margin-right:.5em;vertical-align:-.08em}
+.btn{background:#fff;border-color:#D6CAB2;color:var(--navy)}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:linear-gradient(180deg,#D4B26E,#BF9A4C);color:#0E1A2B;border-color:#B08A3A;box-shadow:0 4px 14px rgba(184,145,63,.3)}
+.btn.red{background:var(--red);color:#fff;border-color:#9E2B35}
+.btn.ghost{background:transparent}
+input,textarea,select{background:#FFFDF8;border-color:#D6CAB2;color:var(--navy)}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(47,95,167,.15)}
+.note{background:#FFF8E6;color:#26313F;border-left-color:var(--gold);box-shadow:0 4px 16px rgba(20,35,58,.1)}
+.mission{border:1px solid var(--tc);border-left:6px solid var(--tc);background:#fff;box-shadow:0 4px 18px rgba(20,35,58,.07)}
+.mission summary{color:var(--cyan)}
+.abitag{color:#7A4FA0;border-color:rgba(122,79,160,.45);background:rgba(122,79,160,.07)}
+.hints .hint{background:#FFF8E6;color:var(--navy)}
+/* Team-Kopf: Navy-Band mit Teamfarbe */
+.gh{background:linear-gradient(90deg,#0E1A2B,#16263D)!important;border-bottom:3px solid var(--tc)!important;color:#EDE6D6}
+.gh .sub{color:#AFB8C6}
+.gh .hclock b{color:#E2C78E}
+.gh .hclock .mut{color:#AFB8C6}
+.gh .btn{background:transparent;color:#EDE6D6;border-color:#3A4D68}
+.sym{background:var(--tc);border:2px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.stepper{background:#fff;border-bottom:1px solid #E6DCC8}
+.stepper .sp{color:var(--mut)}
+.stepper .sp.now{color:var(--navy)}
+.stepper .sp.now span{background:var(--tc);color:#fff;border-color:var(--tc)}
+.stepper .sp.past{color:var(--green)}.stepper .sp.past span{background:var(--green);color:#fff;border-color:var(--green)}
+/* Startseite: farbige Kacheln */
+.bigbtn{background:#fff;border:1px solid #E6DCC8;color:var(--navy);box-shadow:0 6px 22px rgba(20,35,58,.08);border-left:6px solid var(--gold)}
+.bigbtn b{color:var(--navy)}
+.bigbtn small{color:var(--mut)}
+.bigbtn .bi{filter:none}
+.bigbtn.gold{background:linear-gradient(135deg,#FFFBF0,#FFF3D6);border-color:#E3CC95;border-left-color:var(--gold);box-shadow:0 8px 26px rgba(184,145,63,.22)}
+a.bigbtn[href="#qr"]{border-left-color:var(--cyan)}
+a.bigbtn[href="#beamer"]{border-left-color:var(--green)}
+.bigbtn:hover{transform:translateY(-2px)}
+/* Beamer */
+.clock{color:var(--navy)}
+.clock.warn{color:var(--red)}
+.feed .fm{background:#FFF8E6;color:var(--navy);border-left-color:var(--gold)}
+.vmbox{background:#fff;border:1px solid #E6DCC8;box-shadow:0 6px 22px rgba(20,35,58,.08)}
+.rk2{background:#fff;border:1px solid #E6DCC8;border-left:6px solid var(--tc);box-shadow:0 2px 8px rgba(20,35,58,.05)}
+.rk2 .rk-sym{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--tc);color:#fff}
+.rk2.done{background:#EAF6F0;border-color:#9FD0BC;border-left-color:var(--green)}
+.rk2.om{background:#FBECEE;border-color:#E3A9B0;border-left-color:var(--red);box-shadow:none}
+.rk2.om .rk-st{color:var(--red)}
+.rk-b,.tprog{background:#EDE5D4}
+.prog{background:#EDE5D4;border-color:#DDD2BD}
+.rk-s{color:var(--red)}
+.slot{background:#fff;color:var(--navy);border-color:#D6CAB2}
+.slot.fill{border-color:var(--gold);background:#FFF8E6;box-shadow:0 0 16px rgba(184,145,63,.3)}
+.drawer{background:#FBF8F1;border-left-color:#DDD2BD;box-shadow:-10px 0 40px rgba(20,35,58,.15)}
+.startov{background:radial-gradient(ellipse at center,rgba(251,248,241,.96),rgba(239,231,214,.98))}
+.tile{background:#fff}
+.tile.got{background:#EAF6F0}
+.flash{background:rgba(247,243,234,.94)}
+.flash .big{color:var(--navy)}
+.toast{background:#fff;color:var(--navy);box-shadow:0 10px 30px rgba(20,35,58,.18)}
+.toast span{color:#7A2530}
+.toast.good{background:#EAF6F0}.toast.good span{color:#245E4C}
+.qtrap{background:var(--red)}
+/* Probelauf */
+.pb-side{background:#fff;border-right:1px solid #E6DCC8}
+.pb-dots span{background:#E6DCC8}
+.pb-bwrap{border-color:#0E1A2B;box-shadow:0 10px 40px rgba(20,35,58,.25)}
+.pb-pwrap{border-color:#0E1A2B;box-shadow:0 10px 40px rgba(20,35,58,.25)}
+.probeskip{background:#fff;color:#7A4FA0;border:1px dashed #7A4FA0;box-shadow:0 6px 20px rgba(20,35,58,.15)}
+/* Dunkle "Terminals" bleiben dunkel: Charts, Chat, Chiffre, Tresor */
+.chartbox,.term,.cipher,.chat,.srv{color:#E7E2D6}
+.chartbox{background:#0E1A2B;border-color:#22324A}
+.chat .msg.me{color:#EDE6D6}
+.msg.ai{color:#E2C78E}
+table.vft th{background:#0E1A2B;color:#E2C78E}
+table.vft td{color:var(--navy)}
+.sp-letter{color:#E2C78E}
+.sp-pos{color:#f3e6c4}
+.sp-back{color:#E2C78E}
+/* Ω-Modus und Falle: dunkel-bordeaux bleibt bewusst als Bruch */
+body.omega{background:radial-gradient(900px 500px at 50% -10%,rgba(178,58,69,.16),transparent 60%),linear-gradient(180deg,#FBF1F1,#F3E4E2)}
+.omega-badge{text-shadow:none}
+body.omega .gh{border-bottom-color:var(--red)!important}
+
+/* ===== v7b: Startseite mit QR-Karten, Zahnrad ===== */
+.gear{position:fixed;top:16px;right:18px;z-index:30;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:1.6em;text-decoration:none;color:var(--navy);background:#fff;border:1px solid #E6DCC8;box-shadow:0 4px 16px rgba(20,35,58,.12);transition:transform .4s}
+.gear:hover{transform:rotate(90deg);border-color:var(--gold)}
+.sec-h{font-family:var(--serif);font-size:2em;font-weight:600;margin:34px 0 10px;color:var(--navy)}
+.sec-h::after{content:"";display:block;width:64px;height:2px;background:var(--gold);margin:8px auto 0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;text-align:left}
+.tcard{display:flex;flex-direction:column;background:#fff;border:1px solid #E6DCC8;border-top:6px solid var(--tc);border-radius:14px;padding:14px 16px 12px;text-decoration:none;color:var(--navy);box-shadow:0 6px 22px rgba(20,35,58,.08);transition:transform .15s,box-shadow .15s}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(20,35,58,.14)}
+.tc-top{display:flex;gap:12px;align-items:center}
+.tc-sym{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;font-size:1.5em;font-weight:700}
+.tc-txt b{display:block;font-family:var(--serif);font-size:1.25em;letter-spacing:.08em;font-weight:600}
+.tc-txt small{color:var(--mut);font-size:.88em}
+.tc-qr{margin:12px auto 6px;width:78%;max-width:200px}
+.tc-qr svg{display:block;width:100%;height:auto;border-radius:6px}
+.tc-go{text-align:center;font-weight:600;font-size:.9em;color:var(--tc);border-top:1px solid #EFE7D6;padding-top:9px;margin-top:4px}
+.set-h{font-family:var(--serif);font-weight:600;font-size:2.2em;margin:.2em 0}
+.sact{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.tchk{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #EFE7D6;border-radius:8px}
+.tc-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;font-size:.85em}
+.card label{display:block;font-size:.9em;color:var(--mut)}
+.card label.chk{color:var(--navy);margin:6px 0}
+.card label input:not([type=checkbox]),.card label select{margin-top:4px;color:var(--navy)}
+@media (max-width:560px){.tgrid{grid-template-columns:1fr 1fr;gap:12px}.tcard{padding:10px 10px 8px}.tc-sym{width:34px;height:34px;font-size:1.15em}.tc-txt b{font-size:1em}.tc-txt small{font-size:.75em}.tc-qr{width:92%}.gear{top:10px;right:10px;width:42px;height:42px}}
+.tc-go{margin-top:auto}
+.tc-qr{margin-bottom:10px}
+.card label.tchk{display:flex;color:var(--navy);margin:0}
+.card label.chk{display:flex;align-items:center;gap:8px}
+@media (max-width:560px){body.home .wrap{padding-top:64px!important}.tc-top{gap:8px}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3103,6 +3231,7 @@ const GROUPS = [
   { name: 'ETA', sym: 'η', title: 'Der Maulwurf', sub: 'Subsystem 7 · Personalakte', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpvWF1LWF5fRE1ZXU9YXg8YGk5PWA8YGmtfTU9EUEtCRg8YGk9DRE9ZDxgaTEtDWE9EDxgafQ9pGQ9oaVhMT0ZZDxgaR0NeDxgaTk9EDxgaeU9DXk9EDxgaGw8YaQ8YGhkPGGkPGBofDxhpDxgaHw8YaQ8YGh0PGGkPGBoT" },
   { name: 'THETA', sym: 'θ', title: 'Der Turing-Test', sub: 'Subsystem 8 · MIDAS-Kern', letter: "eQ==", pos: "ekVZQ15DRUQPGBoPGW4PGBp9T0ROT1leT0ZGTw8YGlxFRA8YGkwCUgMPGBoPGW4PGBpSD2kYD2gZDxgaD28YDxISDxMYDxgaE1IPaRgPaBgPGBoPGGgPGBoY" }
 ];
+const TCOL = ['#2F5FA7', '#2E8A6E', '#7A4FA0', '#1F8A99', '#C27A2C', '#B23A48', '#5B8C3A', '#3D4C9E'];
 const FINAL_HASH = "1414c166";
 const OVERRIDE_HASH = "768b2222";
 
@@ -3762,27 +3891,81 @@ function muteBtn() {
 }
 function bindMute() { const b = $('#mute'); if (b) b.onclick = () => { SFX.muted = !SFX.muted; store.set('muted', SFX.muted); b.textContent = SFX.muted ? '🔇' : '🔊'; }; }
 
-/* ---------- Startseite ---------- */
+/* ---------- Startseite (für Schüler) ---------- */
+function appBase() { const s = getSettings(); return s.base || location.href.split('#')[0].split('?')[0]; }
 function landing(err) {
-  document.body.className = ''; document.title = 'MIDAS · Escape Room';
-  app().innerHTML = `<div class="wrap center" style="padding-top:6vh;max-width:760px">
+  document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
+  ensureSid();
+  const s = getSettings(), base = appBase();
+  const cards = s.active.map(i => {
+    const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
+    return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
+      <div class="tc-top"><span class="tc-sym">${g.sym}</span><span class="tc-txt"><b>TEAM ${g.name}</b><small>${esc(g.title)}</small></span></div>
+      <div class="tc-qr">${qrSvg(base + '#' + tok)}</div>
+      <div class="tc-go">Aufgabe öffnen →</div></a>`;
+  }).join('');
+  app().innerHTML = `<a class="gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
+  <div class="wrap center" style="padding-top:5vh;max-width:1180px">
     <div class="tag">Neckar-Bank · Notfallprotokoll</div><br>
     <div class="logo glitch" data-t="MIDAS">MIDAS</div>
-    <p class="mut" style="margin:0 auto 26px">Der Mathe-Escape-Room. Was möchtest du tun?</p>
-    <div class="bigmenu">
-      <a class="bigbtn gold" href="#probe"><span class="bi">🧪</span><span><b>Probelauf</b><small>Alles allein durchklicken: Beamer und Team-Handy nebeneinander, Schritt für Schritt erklärt.</small></span></a>
-      <a class="bigbtn" href="#qr"><span class="bi">🖨</span><span><b>QR-Karten drucken</b><small>Vor dem Spieltag: eine Karte pro Team ausdrucken.</small></span></a>
-      <a class="bigbtn" href="#beamer"><span class="bi">🖥</span><span><b>Spiel leiten (Beamer)</b><small>Am Spieltag: Diese Ansicht am Beamer öffnen.</small></span></a>
-    </div>
-    <div class="card" style="max-width:460px;margin:26px auto 0;text-align:left">
-      <h3>Ich bin Schüler/in</h3>
-      <p class="mut" style="margin-top:0;font-size:.9em">Scannt den QR-Code eures Teams. Klappt das nicht, tippt hier den Code von der Karte ein.</p>
-      <div class="row"><input id="tok" class="grow mono" placeholder="z. B. ALPHA-47-XXXXX" autocapitalize="characters"><button class="btn gold" id="go">Los</button></div>
-      <div class="cb-msg bad" id="em">${err ? esc(err) : ''}</div>
-    </div>
+    <p class="mut" style="margin:0 auto 6px">Der Mathe-Escape-Room</p>
+    ${err ? `<div class="cb-msg bad" style="margin:10px 0">${esc(err)}</div>` : ''}
+    <h2 class="sec-h">QR-Codes</h2>
+    <p class="mut" style="margin:-6px auto 22px;font-size:.92em">Scannt den Code eures Teams oder tippt auf eure Karte.</p>
+    <div class="tgrid">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
   </div>`;
-  const go = () => { const t = $('#tok').value.trim().toUpperCase(); if (decodeToken(t) || decodeTrap(t)) location.hash = t.toLowerCase(); else { $('#em').textContent = 'Unbekannter Team-Code.'; SFX.bad(); } };
-  $('#go').onclick = go; $('#tok').addEventListener('keydown', e => e.key === 'Enter' && go());
+}
+
+/* ---------- Einstellungen (Spielleitung) ---------- */
+function settingsPage() {
+  document.body.className = 'home'; document.title = 'MIDAS · Einstellungen';
+  ensureSid();
+  const S = getSettings(), defBase = location.href.split('#')[0].split('?')[0];
+  const opts = sel => `<option value="-1">— keine —</option>` + GROUPS.map((g, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${g.sym} ${g.name}</option>`).join('');
+  const topts = sel => [1, 2, 3].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('');
+  app().innerHTML = `<div class="wrap" style="max-width:820px;padding-top:3vh">
+    <div class="row" style="margin-bottom:8px"><a class="btn small ghost" href="#">← Startseite</a></div>
+    <h1 class="set-h">⚙ Einstellungen</h1>
+    <p class="mut" style="margin-top:-4px">Für die Spielleitung. Die Schüler sehen nur die Startseite mit den QR-Codes.</p>
+    <div class="bigmenu" style="margin:18px 0 6px">
+      <a class="bigbtn gold" href="#beamer"><span class="bi">🖥</span><span><b>Spiel leiten (Beamer)</b><small>Am Spieltag am Beamer öffnen: Intro, Uhr, Rangliste, Angriffe.</small></span></a>
+      <a class="bigbtn" href="#qr" style="border-left-color:var(--cyan)"><span class="bi">🖨</span><span><b>QR-Karten drucken</b><small>Eine Karte pro Team, auf Wunsch mit Köder-Karten.</small></span></a>
+    </div>
+    <div class="card"><h3>⏱ Spiel</h3>
+      <div class="row"><label class="grow">Spielzeit in Minuten<input id="smin" type="number" min="5" max="120" value="${S.minutes}"></label></div>
+      <label class="chk"><input type="checkbox" id="sheist" ${S.heist ? 'checked' : ''}> Zeitraub-Hack: MIDAS stiehlt einmal 7 Minuten</label>
+      <label class="chk"><input type="checkbox" id="satk" ${S.autoAtk ? 'checked' : ''}> Automatische MIDAS-Angriffe auf die Handys</label>
+    </div>
+    <div class="card"><h3>👥 Teams heute</h3><div id="sact" class="sact"></div></div>
+    <div class="card"><h3>Ω Herr Lengle</h3>
+      <div class="row"><label class="grow">Ω-Team 1<select id="sa">${opts(S.abiA)}</select></label><label class="grow">bekommt<select id="ta">${topts(S.taskA)}</select></label></div>
+      <div class="row" style="margin-top:8px"><label class="grow">Ω-Team 2<select id="sb">${opts(S.abiB)}</select></label><label class="grow">bekommt<select id="tb">${topts(S.taskB)}</select></label></div>
+    </div>
+    <div class="card"><h3>🪤 Köder-Karten</h3><label class="chk"><input type="checkbox" id="strp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (kosten ${PEN.trap} s und sperren das Handy)</label></div>
+    <div class="card"><h3>🌐 Adresse der App</h3>
+      <div class="row"><input id="sbase" class="grow mono" value="${esc(S.base || defBase)}"><button class="btn small" id="sbdef">Diese Seite</button></div>
+      <p class="mut" style="font-size:.85em;margin-bottom:0">Spiel-ID: <b class="mono">${esc(S.sid)}</b> · verbindet Handys und Beamer live.</p></div>
+    <p class="mut center" id="ssaved" style="font-size:.85em">Änderungen werden sofort gespeichert.</p>
+  </div>`;
+  const upd = f => { const s = getSettings(); f(s); saveSettings(s); const m = $('#ssaved'); m.textContent = '✓ Gespeichert'; clearTimeout(m._t); m._t = setTimeout(() => m.textContent = 'Änderungen werden sofort gespeichert.', 1500); };
+  const drawAct = () => {
+    const s = getSettings();
+    $('#sact').innerHTML = GROUPS.map((g, i) => `<label class="chk tchk" style="--tc:${TCOL[i]}"><input type="checkbox" data-i="${i}" ${s.active.includes(i) ? 'checked' : ''}> <span class="tc-dot">${g.sym}</span> ${g.name}</label>`).join('');
+    $$('#sact input').forEach(c => c.onchange = () => upd(s2 => { const i = +c.dataset.i; s2.active = c.checked ? [...new Set([...s2.active, i])].sort() : s2.active.filter(x => x !== i); }));
+  };
+  $('#smin').onchange = () => upd(s => {
+    s.minutes = Math.max(5, Math.min(120, +$('#smin').value || 30));
+    const TK = 'timer@' + s.sid, T = store.get(TK, null);
+    if (!T || (!T.running && !T.started)) store.set(TK, { left: s.minutes * 60, running: false, at: 0, started: false });
+  });
+  $('#sheist').onchange = () => upd(s => s.heist = $('#sheist').checked);
+  $('#satk').onchange = () => upd(s => s.autoAtk = $('#satk').checked);
+  $('#strp').onchange = () => upd(s => s.traps = $('#strp').checked);
+  $('#sbase').onchange = () => upd(s => s.base = $('#sbase').value.trim());
+  $('#sbdef').onclick = () => { $('#sbase').value = defBase; $('#sbase').onchange(); };
+  const sel = () => upd(s => { s.abiA = +$('#sa').value; s.abiB = +$('#sb').value; s.taskA = +$('#ta').value; s.taskB = +$('#tb').value; if (s.abiA === s.abiB && s.abiA >= 0) { s.abiB = -1; $('#sb').value = -1; } });
+  ['#sa', '#sb', '#ta', '#tb'].forEach(x => $(x).onchange = sel);
+  drawAct();
 }
 
 const BEAMER_TAUNTS = [
@@ -3821,6 +4004,7 @@ function groupPage(tok) {
   const d = decodeToken(tok); if (!d) return landing('Unbekannter Team-Code: ' + tok);
   const G = GROUPS[d.i], P = PUZZLES[d.i], mode = d.m, sid = d.sid;
   const key = teamKey(d.i, sid);
+  document.documentElement.style.setProperty('--tc', TCOL[d.i]);
   const st = store.get(key, {}); st.sub = st.sub || {}; st.phase = st.phase || 'intro'; st.pen = st.pen || 0; st.atkDone = st.atkDone || [];
   store.set('myTeam', { tok: tok.toLowerCase(), i: d.i, sid, m: mode });
   document.title = `MIDAS · Team ${G.name}`;
@@ -4153,7 +4337,7 @@ function beamer(sidOverride) {
       const time = r.score != null ? r.score : L - r.pen;
       const om = !done && t && t.phase === 'omega';
       const status = done ? '✔ Splitter geborgen' : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
-      return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
+      return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}" style="--tc:${TCOL[r.i]}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
         <span class="rk-mid"><span class="rk-n">${g.name}</span><span class="rk-st">${esc(status)}</span><span class="rk-b"><span style="width:${Math.round((done ? 1 : r.prog) * 100)}%"></span></span></span>
         <span class="rk-right"><span class="rk-t mono ${time < 300 ? 'low' : ''}">${fmtDur(time)}</span><span class="rk-s mono">${r.pen > 0 ? 'Strafe −' + fmtDur(r.pen) : r.pen < 0 ? 'Bonus +' + fmtDur(-r.pen) : ''}${t && t.traps ? ' · 🍯' + t.traps : ''}</span></span></div>`;
     }).join('');
@@ -4270,7 +4454,7 @@ function qrPage() {
     <div class="card"><h3>4 · Köder-QR-Codes</h3><label class="chk"><input type="checkbox" id="trp" ${S.traps ? 'checked' : ''}> 3 Köder-Karten mitdrucken (sehen echt aus, kosten aber ${PEN.trap} s und sperren das Handy)</label>
       <p class="mut" style="font-size:.85em;margin:0">Im Raum gut sichtbar verteilen: an die Tafel, unter einen Tisch, an die Tür. Die Klasse weiß nur: „Vertraut nur eurem eigenen Team-Code.“</p></div>
     <div class="card"><h3>5 · Spiel-ID: <span class="mono" style="color:var(--gold2)">${esc(S.sid)}</span></h3><p class="mut" style="font-size:.85em;margin:0">Verbindet Handys und Beamer live. Gleicher Laptop für QR-Druck und Beamer verwenden (oder die ID dort gleich lassen). Eine neue ID gibt es in der Kommandozentrale.</p></div>
-    <div class="row" style="margin-bottom:16px"><button class="btn gold" id="prt">🖨 Drucken / als PDF speichern</button><a class="btn ghost" href="#beamer">→ Kommandozentrale</a></div></div>
+    <div class="row" style="margin-bottom:16px"><button class="btn gold" id="prt">🖨 Drucken / als PDF speichern</button><a class="btn ghost" href="#einstellungen">← Einstellungen</a><a class="btn ghost" href="#beamer">→ Kommandozentrale</a></div></div>
     <div class="card noprint" id="trapinfo"></div><div class="qrgrid" id="grid"></div></div>`;
   function topts(sel) { return [1, 2, 3].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ABI[k].name}</option>`).join(''); }
   function opts(sel) { return `<option value="-1">— keine —</option>` + GROUPS.map((g, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${g.sym} ${g.name}</option>`).join(''); }
@@ -4309,8 +4493,7 @@ function route() {
   Sync.reset();
   if (g) return groupPage(g);
   if (h === 'beamer') return beamer();
-  if (h === 'beamer-probe') return beamer('probe');
-  if (h === 'probe') return probePage();
+  if (h === 'einstellungen') return settingsPage();
   if (h === 'qr') return qrPage();
   landing();
 }
@@ -4362,96 +4545,6 @@ function qrSvg(text) {
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), m = 2;
   let p = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c + m},${r + m}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
-}
-
-/* =====================================================================
-   Probelauf: Beamer und ein Team-Handy nebeneinander in einer Seite.
-   Links führt eine Schritt-für-Schritt-Anleitung durch das ganze Spiel.
-   Beide Fenster reden über diese Seite miteinander (kein Internet nötig).
-   ===================================================================== */
-function probePage() {
-  document.body.className = 'probe'; document.title = 'MIDAS · Probelauf';
-  /* frischer Probelauf: alte Probelauf-Daten weg */
-  try { Object.keys(localStorage).filter(k => k.startsWith('midas:') && /probe/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
-  try { Object.keys(sessionStorage).filter(k => /probe/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch (e) { }
-  const my = store.get('myTeam', null); if (my && my.sid === 'probe') store.del('myTeam');
-
-  const base = location.href.split('#')[0];
-  const tok = (i, m) => (tokenFor(i, m) + '-probe').toLowerCase();
-  const ALPHA = tok(0, 1);
-  app().innerHTML = `<div class="pb">
-    <div class="pb-side">
-      <div class="row" style="justify-content:space-between"><a href="#" class="mut" style="font-size:.9em">← Startseite</a><span class="tag">🧪 Probelauf</span></div>
-      <div class="pb-dots" id="dots"></div>
-      <h2 id="ptitle"></h2><div id="ptext" class="pb-text"></div><div id="pact" class="pb-act"></div><div id="pnote" class="pb-note"></div>
-      <div class="pb-nav"><button class="btn ghost" id="pprev">← Zurück</button><span class="mut mono" id="pcount"></span><button class="btn gold" id="pnext">Weiter →</button></div>
-    </div>
-    <div class="pb-stage">
-      <div class="pb-beamer"><div class="pb-label">🖥 Beamer · das sieht die ganze Klasse</div><div class="pb-bwrap" id="bwrap"><iframe id="fb" title="Beamer"></iframe></div></div>
-      <div class="pb-phone"><div class="pb-label">📱 Handy von Team <b id="pteam">ALPHA</b></div><div class="pb-pwrap" id="pwrap"><iframe id="fp" title="Team-Handy"></iframe></div></div>
-    </div></div>`;
-  const fb = $('#fb'), fp = $('#fp');
-
-  /* Nachrichten-Verteiler zwischen Beamer und Handy */
-  const retained = {};
-  removeEventListener('message', window._pbMsg || (() => { }));
-  window._pbMsg = e => {
-    const d = e.data; if (!d || typeof d !== 'object') return;
-    if (d.midasBus === 1 && typeof d.topic === 'string') {
-      if (d.retain) retained[d.topic] = d.payload;
-      [fb, fp].forEach(f => { try { f.contentWindow && f.contentWindow.postMessage({ midasBus: 1, topic: d.topic, payload: d.payload }, '*'); } catch (x) { } });
-    } else if (d.midasBusSub && e.source) {
-      Object.entries(retained).forEach(([topic, payload]) => { try { e.source.postMessage({ midasBus: 1, topic, payload }, '*'); } catch (x) { } });
-    }
-  };
-  addEventListener('message', window._pbMsg);
-  const cmd = (f, c) => { try { f.contentWindow.postMessage({ midasCmd: c }, '*'); } catch (e) { } };
-  const phone = t => {
-    fp.src = base + '#' + t;
-    const d = decodeToken(t.toUpperCase());
-    $('#pteam').textContent = d ? GROUPS[d.i].sym + ' ' + GROUPS[d.i].name : 'ALPHA (Köder gescannt)';
-  };
-
-  const STEPS = [
-    { t: 'Willkommen zum Probelauf', x: `Hier klickst du den ganzen Escape Room einmal allein durch.<br><br><b>In der Mitte</b> siehst du den Beamer, so wie ihn die Klasse sieht. <b>Rechts</b> siehst du das Handy von Team ALPHA. In beiden Fenstern kannst du ganz normal klicken.<br><br>Hier links steht bei jedem Schritt, was passiert und was du tun sollst. Mit <b>Weiter</b> kommst du zum nächsten Schritt.` },
-    { t: 'Startbildschirm am Beamer', x: `So sieht der Beamer aus, wenn du ihn am Spieltag öffnest. Es gibt nur zwei große Knöpfe: <b>1 Intro-Film</b> und <b>2 Spiel starten</b>. Alle Einstellungen sind hinter dem Zahnrad ⚙ versteckt.<br><br>Schau dir den Intro-Film an. Er schaltet mit Klick in den Beamer weiter.`, a: [['▶ Intro-Film abspielen', () => cmd(fb, 'intro')]] },
-    { t: 'Spiel starten', x: `Am Spieltag drückst du das erst, wenn alle Teams ihre QR-Karte haben. Die Uhr startet bei 30:00 und läuft auf allen Handys mit.<br><br>Rechts am Beamer steht die <b>Live-Rangliste</b>. Sie füllt sich, sobald Teams scannen.`, a: [['▶ Spiel starten', () => cmd(fb, 'start')]] },
-    { t: 'Ein Team scannt seinen QR-Code', x: `Rechts siehst du, was Team ALPHA nach dem Scannen sieht: die Geschichte und eine kurze Anleitung. Oben stehen die Schritte <b>Auftrag → Rätsel → Herr Lengle → Splitter</b>, damit jedes Team weiß, wo es steht.<br><br><b>Tippe rechts auf „Mission starten“.</b> Falls der Knopf noch fehlt: kurz warten, bis die Geschichte fertig getippt ist, oder in den Text tippen.` },
-    { t: 'Das Rätsel', x: `Jetzt sieht das Team sein Rätsel. Ganz oben steht in einem Satz <b>„Eure Aufgabe“</b>. Darunter das Rätsel und das Code-Feld.<br><br>Probier einen <b>falschen Code</b>, zum Beispiel 10, 12, 14 und 5. Das kostet 10 Sekunden, MIDAS lästert, und auf dem Beamer erscheint die Strafe in der Rangliste.` },
-    { t: 'MIDAS greift an', x: `Zweimal pro Spiel greift MIDAS automatisch alle Handys gleichzeitig an. Das Team muss den Fehler finden, den MIDAS eingebaut hat. Wer es in 15 Sekunden schafft, bekommt 15 Sekunden Bonus. Wer falsch tippt, verliert 20 Sekunden.`, a: [['⚡ Angriff jetzt auslösen', () => cmd(fb, 'attack')]], n: 'Danach rechts auf dem Handy den Fehler antippen. Wichtig: Das Team muss gerade am Rätsel sein (Schritt „Rätsel“).' },
-    { t: 'Der Köder-QR-Code', x: `Im Raum hängen drei Köder-QR-Codes, die echt aussehen. Wer einen scannt, verliert 60 Sekunden und das Handy ist kurz gesperrt. Im Probelauf dauert die Sperre nur 10 Sekunden.`, a: [['🍯 Köder scannen', () => phone(trapToken(0) + '-probe')], ['↩ Zurück zu Team ALPHA', () => phone(ALPHA)]] },
-    { t: 'Der Zeitraub-Hack', x: `Etwa bei Minute 13 stiehlt MIDAS allen Teams 7 Minuten. Der Beamer zeigt einen roten Film, jedes Handy zeigt „−7:00“ und vibriert. Das passiert im echten Spiel automatisch und nur einmal.`, a: [['⏳ Zeitraub jetzt auslösen', () => cmd(fb, 'heist')]], n: 'Falls das Handy noch den Köder zeigt: erst „Zurück zu Team ALPHA“ im Schritt davor.' },
-    { t: 'Rätsel gelöst', x: `Im Probelauf musst du nicht selbst rätseln. Der Knopf markiert das Rätsel als gelöst. Alle Lösungen stehen im Handbuch.<br><br>ALPHA ist eines der zwei <b>Ω-Teams</b>. Statt des Splitters kommt deshalb jetzt die Sperre für Herrn Lengle.`, a: [['⏭ Rätsel als gelöst markieren', () => cmd(fp, 'skip')]] },
-    { t: 'Herr Lengle ist dran', x: `Diese rote Ω-Seite sehen zwei Teams nach ihrem Rätsel. Herr Lengle kommt an den Tisch, rechnet die Abiaufgabe und tippt die Ergebnisse ein. Am Beamer steht dann „Ω wartet auf Herrn Lengle“, und die Klasse darf zuschauen.<br><br>Für Notfälle gibt es ganz unten auf dem Handy den Override (PIN im Handbuch).`, a: [['⏭ Lengle-Aufgabe als gelöst markieren', () => cmd(fp, 'skip')]] },
-    { t: 'Der Splitter', x: `Geschafft! Das Team sieht jetzt seinen Splitter: einen Buchstaben und ein kleines Rätsel, an welche Stelle er gehört. Tippe rechts auf die Karte, um sie umzudrehen.<br><br>Am Beamer ist ALPHA jetzt grün und steht oben in der Rangliste.` },
-    { t: 'Die anderen Teams', x: `Jedes Team hat ein eigenes Rätsel. Klick auf ein Team, dann siehst du rechts sein Handy. Auch dort gibt es unten den Knopf zum Überspringen.`, a: GROUPS.map((g, i) => [g.sym + ' ' + g.name, () => phone(i === 0 ? ALPHA : tok(i, i === 1 ? 2 : 0))]), small: true },
-    { t: 'Das Finale', x: `Wenn alle Teams ihren Splitter haben, kommen sie nach vorne und stellen sich nach Position 1 bis 8 auf. Daraus ergibt sich der Notabschaltcode. Ein Schüler tippt ihn unten am Beamer ein, dann läuft der Abschluss-Film.`, a: [['🏁 Finale abspielen', () => cmd(fb, 'final')]] },
-    { t: 'Fertig! So läuft der Spieltag', x: `<ol class="howto"><li><b>Vorher:</b> Startseite → „QR-Karten drucken“, Karten ausschneiden.</li><li><b>Im Raum:</b> Laptop an den Beamer, Startseite → „Spiel leiten“.</li><li>Intro-Film abspielen, Karten verteilen, „Spiel starten“.</li><li>Den Rest macht die App: Angriffe, Zeitraub, Rangliste. Du läufst nur herum und holst Herrn Lengle, wenn ein Ω-Team ihn braucht.</li></ol>`, a: [['🖨 QR-Karten drucken', () => { location.hash = 'qr'; }], ['↺ Probelauf neu starten', () => location.reload()]] }
-  ];
-  let cur = 0;
-  function show(k) {
-    cur = Math.max(0, Math.min(STEPS.length - 1, k)); const S = STEPS[cur];
-    $('#ptitle').textContent = S.t; $('#ptext').innerHTML = S.x; $('#pnote').textContent = S.n || '';
-    $('#pact').className = 'pb-act' + (S.small ? ' small' : '');
-    $('#pact').innerHTML = (S.a || []).map((a, j) => `<button class="btn ${j === 0 && !S.small ? 'red' : ''}" data-j="${j}">${esc(a[0])}</button>`).join('');
-    $$('#pact button').forEach(b => b.onclick = () => { SFX.click(); S.a[+b.dataset.j][1](); });
-    $('#dots').innerHTML = STEPS.map((_, j) => `<span class="${j < cur ? 'past' : j === cur ? 'now' : ''}" data-j="${j}"></span>`).join('');
-    $$('#dots span').forEach(d => d.onclick = () => show(+d.dataset.j));
-    $('#pcount').textContent = `${cur + 1} / ${STEPS.length}`;
-    $('#pprev').disabled = cur === 0; $('#pnext').classList.toggle('hidden', cur === STEPS.length - 1);
-    S.enter && S.enter();
-  }
-  $('#pprev').onclick = () => show(cur - 1); $('#pnext').onclick = () => show(cur + 1);
-
-  const fit = () => {
-    if (!$('#bwrap')) return removeEventListener('resize', fit);
-    const bw = $('#bwrap'), sc = bw.clientWidth / 1600; fb.style.transform = `scale(${sc})`; bw.style.height = Math.round(900 * sc) + 'px';
-    const ps = Math.max(.5, Math.min(1, (innerHeight - 70) / 800)); fp.style.transform = `scale(${ps})`;
-    $('#pwrap').style.width = Math.round(390 * ps) + 'px'; $('#pwrap').style.height = Math.round(800 * ps) + 'px';
-  };
-  addEventListener('resize', fit);
-  fb.src = base + '#beamer-probe'; phone(ALPHA);
-  show(0); requestAnimationFrame(fit); setTimeout(fit, 300);
 }
 </script>
 </body></html>
