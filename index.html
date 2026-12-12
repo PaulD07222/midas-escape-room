@@ -3990,7 +3990,7 @@ function appBase() { const b = (getSettings().base || '').trim(); return b && !/
 function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
-  const s = getSettings(), base = appBase(), IK = 'introSeen@' + s.sid, seen = !!store.get(IK, 0);
+  const s = getSettings(), base = appBase(), IK = 'introLock11@' + s.sid, seen = !!store.get(IK, 0);
   const cardsHtml = () => s.active.map(i => {
     const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
     return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
@@ -4012,6 +4012,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 11</div>
       </div>
     </div>`;
     $('#esc').onclick = () => playIntro(() => { store.set(IK, 1); window._justUnlocked = 1; landing(); }, { strict: true });
@@ -4033,6 +4034,7 @@ function landing(err) {
         <button class="btn gold" id="clk0">⏱ Uhr starten · ${s.minutes} Minuten</button>
       </div>
       <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
+      <div class="mut mono" style="font-size:.7em;margin-top:18px;opacity:.6">Version 11 · 12.12.</div>
       <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button>
     </div>
   </div>`;
