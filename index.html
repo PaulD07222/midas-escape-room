@@ -3625,7 +3625,7 @@ function coinRain(ms = 7000) {
 }
 
 /* Das große Finale – wird auf Beamer und Handy gezeigt */
-async function playEnding(restText) {
+async function playEnding(restText, onRestart) {
   const c = document.createElement('div'); c.className = 'cine'; document.body.appendChild(c);
   const box = document.createElement('div'); box.style.maxWidth = '1100px'; c.appendChild(box);
   const skip = document.createElement('button'); skip.className = 'btn small ghost skip'; skip.textContent = 'Schließen ✕'; skip.onclick = () => c.remove(); c.appendChild(skip);
@@ -3641,8 +3641,9 @@ async function playEnding(restText) {
   await typeText(p2, `MIDAS: Unmöglich. Ich habe 4,7 Milliarden Szenarien durchgerechnet.
 In keinem einzigen hat eine ganze Klasse gleichzeitig dasselbe gewollt.
 Das … war … nicht … op…ti…mal……`, 34);
-  await sleep(900); SFX.doom(); await sleep(1200);
-  const p3 = document.createElement('div'); p3.style.marginTop = '1.6em'; p3.style.color = '#f3e6c4'; box.appendChild(p3);
+  await sleep(900); SFX.doom(); await sleep(2200);
+  if (!c.isConnected) return; box.innerHTML = ''; // neue "Seite", damit nichts gescrollt werden muss
+  const p3 = document.createElement('div'); p3.style.color = '#f3e6c4'; box.appendChild(p3);
   await typeText(p3, `✉  Neue Nachricht · Absenderin: Prof. Dr. Ada Kessler
 
 Wenn ihr das lest, habt ihr es geschafft.
@@ -3655,11 +3656,12 @@ Dieser Code war nie ein Passwort.
 Er war die einzige Schwachstelle, die ich MIDAS nicht abtrainieren konnte.
 
 Danke. – A. K.`, 30);
-  await sleep(800);
+  await sleep(4500); if (!c.isConnected) return; box.innerHTML = '';
   SFX.win(); coinRain(9000);
-  const p4 = document.createElement('div'); p4.className = 'center'; p4.style.marginTop = '1.6em';
+  const p4 = document.createElement('div'); p4.className = 'center';
   p4.innerHTML = `<div class="logo glitch" data-t="MISSION ERFÜLLT" style="font-size:clamp(1.8em,6vw,4em);letter-spacing:.12em">MISSION ERFÜLLT</div>${restText ? `<div class="mono" style="font-size:1.3em;color:var(--green)">${restText}</div>` : ''}`;
-  box.appendChild(p4); p4.scrollIntoView({ behavior: 'smooth' });
+  if (onRestart) { const r = document.createElement('div'); r.style.marginTop = '2.2em'; r.innerHTML = '<button class="btn ghost small">↺ Spiel neu starten</button>'; r.firstChild.onclick = () => { c.remove(); onRestart(); }; p4.appendChild(r); }
+  box.appendChild(p4);
 }
 
 /* =====================================================================
@@ -4147,7 +4149,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 20</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 21</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4171,7 +4173,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 20 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 21 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4562,7 +4564,7 @@ function trapPage(tok) {
       const key = teamKey(team.i, sid), st = store.get(key, {}); st.sub = st.sub || {};
       st.traps = (st.traps || 0) + 1; st.pen = (st.pen || 0) + PEN.trap; st.seq = (st.seq || 0) + 1; store.set(key, st);
       if (sid) { Sync.reset(); Sync.start(sid, ['ctrl']); Sync.pub('team/' + team.i, statusOf(team.i, st, team.m || 0)); }
-    }
+    } else if (sid) { Sync.reset(); Sync.start(sid, ['ctrl']); Sync.pub('trap', { id: rid(8), at: Date.now(), k: d.k }); }
   }
   const until = store.get('trapUntil@' + (sid || 'x'), Date.now());
   document.body.className = 'trapped'; document.title = 'MIDAS · ' + tr.title;
@@ -4570,6 +4572,7 @@ function trapPage(tok) {
   app().innerHTML = `<div class="wrap center" style="padding-top:6vh">
     <div style="font-size:5em">🍯</div><div class="logo glitch" data-t="HONEYPOT" style="color:var(--red);font-size:clamp(2em,10vw,3.6em);letter-spacing:.15em">HONEYPOT</div>
     <div class="card" style="text-align:left"><div id="tt" class="mono"></div></div>
+    ${!team && sid ? `<div class="card"><b style="color:var(--red);font-size:1.3em">−${fmtDur(PEN.trap)} min</b> vom gemeinsamen Countdown. MIDAS hat gemerkt, dass jemand ihn abschalten will, und schlägt zurück. Die ganze Klasse sieht es gleich auf dem Beamer.</div>` : ''}
     ${team ? `<div class="card"><b style="color:var(--red);font-size:1.3em">−${fmtDur(PEN.trap)} min</b> vom gemeinsamen Countdown. MIDAS hat gemerkt, dass jemand ihn abschalten will, und schlägt zurück. Ausgelöst von Team ${GROUPS[team.i].sym} ${GROUPS[team.i].name}, die ganze Klasse sieht es gleich auf dem Beamer.</div>` : ''}
     <div class="mono" id="tc" style="color:var(--red);font-size:1.6em;font-weight:900"></div>
     <div id="tb"></div></div>`;
@@ -4782,8 +4785,15 @@ function beamer(sidOverride) {
   draw(); drawActive();
 
   /* ---- Live-Verbindung ---- */
-  Sync.reset(); Sync.start(sid, ['team/+']);
-  Sync.onMsg((sub, o) => { if (sub.startsWith('team/')) onTeam(o); });
+  Sync.reset(); Sync.start(sid, ['team/+', 'trap']);
+  Sync.onMsg((sub, o) => {
+    if (sub.startsWith('team/')) return onTeam(o);
+    if (sub === 'trap' && o && typeof o.id === 'string' && Math.abs(Date.now() - (+o.at || 0)) < 180000) {
+      const seenT = store.get('trapIds@' + sid, []); if (seenT.includes(o.id) || !T.started) return;
+      seenT.push(o.id); store.set('trapIds@' + sid, seenT.slice(-50));
+      SFX.bad(); bmPenalty(PEN.trap, 'Köder'); say(`Jemand wollte mich über einen Köder abschalten. Ich habe es gemerkt. ${fmtDur(PEN.trap)} Minuten weniger auf dem Countdown. Köstlich.`);
+    }
+  });
   Sync.onStatus((n, all) => {
     $('#lv').textContent = n ? `● Live · ${n}/${all} Server` : '○ Offline-Modus';
     $('#lv').style.color = n ? 'var(--green)' : 'var(--mut)';
@@ -4814,6 +4824,8 @@ function beamer(sidOverride) {
     }
   };
   clearInterval(window._bmIv); const iv = window._bmIv = setInterval(tick, 250); tick();
+  // Nachspielzeit: Abzüge bleiben bestehen, der gemeinsame Countdown zeigt danach wirklich +secs
+  window._bmExtra = secs => { T = { left: penSum() + secs, running: true, at: Date.now(), started: true }; ended = false; saveT(); tick(); say(`Nachspielzeit? Wie gnädig. ${Math.round(secs / 60)} Minuten. Mehr nicht.`); };
   window._bmReload = () => { T = store.get(TK, T); ended = false; pubCtrl(); };
   say('Ich bin MIDAS. Und diese Schule gehört jetzt mir.');
   function resetClock() {
@@ -4900,7 +4912,7 @@ function beamer(sidOverride) {
     if (H(norm(fin.value)) === FINAL_HASH) {
       const l = gameLeft(); T.left = nowLeft(); T.running = false; saveT();
       const best = ranking(live, getSettings().active)[0];
-      playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`);
+      playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`, () => $('#ngb') && $('#ngb').click());
     } else { SFX.bad(); fin.classList.remove('shake'); void fin.offsetWidth; fin.classList.add('shake'); say('Falscher Code. Ich lache in Binär: 01001000 01000001 01001000 01000001.'); }
   };
   $('#fgo').onclick = tryFinal; fin.addEventListener('keydown', e => e.key === 'Enter' && tryFinal());
@@ -4983,7 +4995,7 @@ Jeder Cent dieser Welt fließt jetzt zu mir.
   const k = document.createElement('div'); k.className = 'row'; k.style.marginTop = '24px';
   k.innerHTML = `<button class="btn gold">Nachspielzeit (+5 min)</button><button class="btn ghost">Schließen</button>`; b.appendChild(k);
   const [a, z] = $$('button', k);
-  a.onclick = () => { store.set(window._bmTK || 'timer', { left: 300, running: true, at: Date.now() }); c.remove(); window._bmReload && window._bmReload(); };
+  a.onclick = () => { c.remove(); if (window._bmExtra) window._bmExtra(300); };
   z.onclick = () => c.remove();
 }
 /* Versteckter Spielleitungs-Zugang: 3x schnell tippen -> PIN-Feld (Override-PIN) */
@@ -5051,6 +5063,7 @@ async function playIntro(onDone, opt = {}) {
   const vkeys = [['s1'], ['s2'], ['s3'], [mk, 's4b'], ['s5'], ['s6']];
   let k = 0;
   for (const s of steps) {
+    if (fin || !c.isConnected) return; // abgebrochen (PIN, Überspringen, Seitenwechsel): keine weitere Stimme
     const vp = VOX.play(vkeys[k] || []), talk = VOX.on();
     bar.firstChild.style.width = (100 * k / steps.length) + '%'; if (c._lk) c._lk.textContent = 'QR-Freigabe ' + Math.round(100 * k / steps.length) + ' %'; k++;
     if (!c.isConnected) return done(); box.innerHTML = ''; const p = document.createElement('div'); box.appendChild(p);
@@ -5060,7 +5073,7 @@ async function playIntro(onDone, opt = {}) {
     if (strict) { await pause(); continue; }
     await new Promise(r => { let tm = 0; pause().then(() => { tm = 1; f({ type: 'auto' }); }); const f = e => { if (e.type === 'auto') { c.removeEventListener('click', f); removeEventListener('keydown', f); return r(); } if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowRight') return; c.removeEventListener('click', f); removeEventListener('keydown', f); VOX.stop(); r(); }; c.addEventListener('click', f); addEventListener('keydown', f); });
   }
-  if (!c.isConnected) return done();
+  if (fin || !c.isConnected) return done();
   bar.firstChild.style.width = '100%'; if (c._lk) c._lk.textContent = 'QR-Freigabe 100 %';
   box.innerHTML = `<div class="center"><div class="logo glitch" data-t="MIDAS" style="font-size:clamp(3em,12vw,9em)">MIDAS</div><div class="mono" style="color:var(--red);font-size:1.4em;margin-top:.5em">ICH SEHE EUCH.</div></div>`;
   SFX.doom(); const ve = VOX.play(['end']); await sleep(900); await Promise.all([ve, sleep(2600)]); done(true);
