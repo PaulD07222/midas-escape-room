@@ -670,6 +670,78 @@ body.beamer .rk-s{font-size:clamp(.66em,1.5vh,.85em)}
 body.beamer .rk-p{font-size:clamp(.95em,2.2vh,1.2em)}
 body.beamer .rk-mid{gap:clamp(1px,.35vh,3px)}
 @media (max-height:780px){body.beamer .rk2 .rk-b{height:4px}}
+
+/* v15 Startseite/QR ohne Scrollen */
+.qhome{height:100vh;height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;padding:12px 22px 8px;max-width:1700px;margin:0 auto}
+.qh-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(176,138,58,.35);margin-bottom:12px}
+.qh-l{display:flex;align-items:center;gap:18px;min-width:0}
+.qh-logo{font-size:2.1em!important;margin:0!important;padding:.05em .3em!important}
+.qh-tt h2{font-family:var(--serif);font-size:1.7em;margin:0;color:var(--navy);line-height:1.05}
+.qh-tt small{color:var(--mut);font-size:.85em}
+.qh-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.introbtn.small{font-size:1em;padding:.45em 1.1em;margin:0}
+.qh-gear{position:static!important;display:grid;place-items:center}
+.tgrid.fit{flex:1 1 auto;min-height:0;gap:12px;align-content:center;justify-content:center}
+.tgrid.fit .tcard{padding:8px 12px 6px;min-width:0}
+.tgrid.fit .tc-qr{width:var(--qr,160px);max-width:none;margin:6px auto 6px}
+.tgrid.fit .tc-sym{width:34px;height:34px;font-size:1.15em}
+.tgrid.fit .tc-txt b{font-size:1.05em}
+.tgrid.fit .tc-txt small{font-size:.78em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgrid.fit .tc-txt{min-width:0}
+.tgrid.fit .tc-go{padding-top:5px;font-size:.82em}
+.tgrid.fit.scroll{overflow:auto;grid-template-columns:1fr 1fr}
+.tgrid.fit.scroll .tc-qr{width:88%}
+.qh-f{display:flex;justify-content:center;align-items:center;gap:18px;font-size:.72em;color:var(--mut);padding-top:6px}
+.qh-f .relock{margin:0;font-size:1em}
+.qrov{display:flex;flex-direction:column;overflow:hidden;padding:12px 22px}
+.qrov .qrov-bar{margin-bottom:12px;padding:4px 4px 10px}
+.qrov .tgrid.fit .tc-go{display:none}
+
+/* v15 QR-Zoom */
+.tgrid .tcard{cursor:default}
+.tc-qr{display:block;border:0;background:none;padding:0;cursor:zoom-in;font:inherit}
+.tc-qr:focus-visible{outline:3px solid var(--tc);outline-offset:3px;border-radius:8px}
+a.tc-go{text-decoration:none;display:block;cursor:pointer;border-radius:0 0 10px 10px}
+a.tc-go:hover{background:#FBF7EE}
+.qrzoom{position:fixed;inset:0;z-index:90;background:rgba(14,26,43,.86);display:grid;place-items:center;cursor:zoom-out;animation:fadein .2s ease}
+.qz-in{background:#fff;border-radius:18px;border-top:10px solid var(--tc);padding:2vh 3vh 1.5vh;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.qz-h{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:1vh;color:var(--navy)}
+.qz-h .tc-sym{width:48px;height:48px;font-size:1.6em}
+.qz-h b{font-family:var(--serif);font-size:2em;letter-spacing:.08em}
+.qz-h small{color:var(--mut);font-size:1em}
+.qz-qr svg{display:block;width:min(78vh,86vw);height:min(78vh,86vw);margin:0 auto}
+.qz-x{color:var(--mut);font-size:.8em;margin-top:.8vh}
+/* v15 Einstellungen als Übersicht (kein Scrollen am Laptop) */
+.setpg{max-width:820px}
+.set-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.set-top .set-h{margin:0}
+.set-top p{margin:0}
+.setpg .bigmenu{margin:10px 0 6px}
+@media (min-width:1000px){
+  .setpg{max-width:1500px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;padding-bottom:6px}
+  .setpg>.set-top{grid-column:1/-1;margin:0}
+  .setpg>.bigmenu{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+  .setpg>.bigmenu .bigbtn{margin:0;padding:12px 18px}
+  .setpg>.card{margin:0;padding:14px 16px}
+  .setpg>.card h3{margin-top:0}
+  .setpg>.card:nth-child(3){grid-column:1;grid-row:3/span 2}
+  .setpg>.card:nth-child(4){grid-column:2;grid-row:3}
+  .setpg>.card:nth-child(5){grid-column:3;grid-row:3/span 2}
+  .setpg>.card:nth-child(6){grid-column:2;grid-row:4}
+  .setpg>.card:nth-child(7){grid-column:1/-1;grid-row:5}
+  .setpg>#ssaved{grid-column:1/-1;margin:0}
+  .setpg .sact{grid-template-columns:1fr 1fr!important}
+  .setpg .chk{margin:6px 0}
+}
+@media (min-width:1000px){
+  .setpg{padding-top:10px!important;gap:10px}
+  .setpg>.bigmenu .bigbtn{padding:8px 16px}
+  .setpg>.bigmenu .bigbtn small{font-size:.8em}
+  .setpg>.card{padding:12px 14px}
+  .setpg .set-h{font-size:1.7em}
+  .setpg label{font-size:.92em}
+}
+@media (min-width:1000px){.setpg>.card:nth-child(5) .row{flex-direction:column;gap:4px}.setpg>.card:nth-child(5) .row label{width:100%}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4033,7 +4105,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 14</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 15</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
@@ -4042,26 +4114,22 @@ function landing(err) {
     return;
   }
   const cards = cardsHtml(), fresh = window._justUnlocked; window._justUnlocked = 0;
-  app().innerHTML = `${fresh ? '<div class="unlockfx"><div class="mono">🔓 ZUGRIFF GEWÄHRT · TEAM-CODES ENTSCHLÜSSELT</div></div>' : ''}<a class="gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
-  <div class="wrap center" style="padding-top:5vh;max-width:1180px">
-    <div class="tag">Neckar-Bank · Notfallprotokoll</div><br>
-    <div class="logo glitch" data-t="MIDAS">MIDAS</div>
-    <p class="mut" style="margin:0 auto 6px">Der Mathe-Escape-Room</p>
-    ${err ? `<div class="cb-msg bad" style="margin:10px 0">${esc(err)}</div>` : ''}
-    <div id="qrs">
-      <button class="introbtn" id="rei">▶ Intro-Video abspielen</button>
-      <h2 class="sec-h">QR-Codes</h2>
-      <p class="mut" style="margin:-6px auto 22px;font-size:.92em">Scannt den Code eures Teams oder tippt auf eure Karte.</p>
-      <div class="tgrid">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
-      <div class="row" style="justify-content:center;margin-top:26px;gap:12px">
-        ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
-        <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
+  app().innerHTML = `${fresh ? '<div class="unlockfx"><div class="mono">🔓 ZUGRIFF GEWÄHRT · TEAM-CODES ENTSCHLÜSSELT</div></div>' : ''}
+  <div class="qhome" id="qrs">
+    <header class="qh-bar">
+      <div class="qh-l"><div class="logo glitch qh-logo" data-t="MIDAS">MIDAS</div><div class="qh-tt"><h2>QR-Codes</h2><small>Scannt den Code eures Teams. Klick auf einen Code zeigt ihn groß.</small></div></div>
+      <div class="qh-r">
+        <button class="introbtn small" id="rei">▶ Intro</button>
+        ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · <span class="mono" id="lclk"></span></button>` : ''}
+        <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0" title="Öffnet die Kommandozentrale und startet den Countdown auf allen Handys">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} min`}</button>
+        <a class="gear qh-gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
       </div>
-      <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
-      <div class="mut mono" style="font-size:.7em;margin-top:18px;opacity:.6">Version 14 · 12.12.</div>
-      <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button>
-    </div>
+    </header>
+    ${err ? `<div class="cb-msg bad" style="margin:4px 0">${esc(err)}</div>` : ''}
+    <div class="tgrid fit" id="tg">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
+    <footer class="qh-f"><span class="mono">Version 15</span><button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></footer>
   </div>`;
+  fitCards($('#tg'));
   if (fresh) {
     $$('.tcard').forEach((el, k) => { el.classList.add('pop'); el.style.animationDelay = (300 + k * 110) + 'ms'; });
     try { SFX.ok(); } catch (e) { }
@@ -4084,14 +4152,51 @@ function landing(err) {
   };
 }
 
+/* Klick auf einen QR-Code: groß in der Mitte, damit die Klasse ihn vom Beamer scannen kann */
+function zoomQr(card) {
+  const i = +card.dataset.i, g = GROUPS[i], svg = $('.tc-qr svg', card); if (!svg) return;
+  const ov = document.createElement('div'); ov.className = 'qrzoom'; ov.style.setProperty('--tc', TCOL[i]);
+  ov.innerHTML = `<div class="qz-in"><div class="qz-h"><span class="tc-sym">${g.sym}</span><b>TEAM ${g.name}</b><small>${esc(g.title)}</small></div><div class="qz-qr">${svg.outerHTML}</div><div class="qz-x">Klicken oder Esc zum Schließen</div></div>`;
+  document.body.appendChild(ov);
+  const close = () => { removeEventListener('keydown', key, true); ov.remove(); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  ov.onclick = close; addEventListener('keydown', key, true);
+}
+function bindCards(root) { $$('.tcard .tc-qr', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); zoomQr(b.closest('.tcard')); }); }
+/* QR-Karten so groß wie möglich, aber alle ohne Scrollen auf dem Bildschirm */
+function fitCards(grid) {
+  if (!grid) return; bindCards(grid);
+  const run = () => {
+    if (!grid.isConnected) { removeEventListener('resize', run); return; }
+    const cards = $$('.tcard', grid), n = cards.length; if (!n) return;
+    const W = grid.clientWidth, H = grid.clientHeight, gap = parseFloat(getComputedStyle(grid).rowGap) || 12;
+    grid.style.setProperty('--qr', '100px'); grid.style.gridTemplateColumns = `repeat(${Math.min(n, 4)},1fr)`;
+    const c0 = cards[0], svg = $('.tc-qr svg', c0); if (!svg) return;
+    const chromeH = c0.offsetHeight - svg.getBoundingClientRect().height, cs = getComputedStyle(c0), chromeW = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 8;
+    let best = null;
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols), cw = (W - (cols - 1) * gap) / cols, ch = (H - (rows - 1) * gap) / rows;
+      const q = Math.floor(Math.min(cw - chromeW, ch - chromeH));
+      if (!best || q > best.q) best = { cols, q };
+    }
+    const tiny = best.q < 70; // sehr kleines Handy: lieber scrollen als unlesbar
+    grid.classList.toggle('scroll', tiny);
+    grid.style.gridTemplateColumns = tiny ? '' : `repeat(${best.cols},1fr)`;
+    grid.style.setProperty('--qr', tiny ? '' : Math.min(best.q, 420) + 'px');
+    if (!tiny) { let q = Math.min(best.q, 420); while (q > 60 && grid.scrollHeight > grid.clientHeight + 1) { q -= 6; grid.style.setProperty('--qr', q + 'px'); } if (grid.scrollHeight > grid.clientHeight + 1) grid.classList.add('scroll'); }
+  };
+  run(); requestAnimationFrame(run); setTimeout(run, 300);
+  addEventListener('resize', run);
+}
+
 /* QR-Karten aller aktiven Teams (Startseite und Beamer-Einblendung) */
 function teamCardsHtml(s, base) {
   return s.active.map(i => {
     const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
-    return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
+    return `<div class="tcard" data-i="${i}" style="--tc:${TCOL[i]}">
       <div class="tc-top"><span class="tc-sym">${g.sym}</span><span class="tc-txt"><b>TEAM ${g.name}</b><small>${esc(g.title)}</small></span></div>
-      <div class="tc-qr">${qrSvg(base + '#' + tok)}</div>
-      <div class="tc-go">Aufgabe öffnen →</div></a>`;
+      <button class="tc-qr" type="button" title="QR-Code groß anzeigen" aria-label="QR-Code von Team ${g.name} groß anzeigen">${qrSvg(base + '#' + tok)}</button>
+      <a class="tc-go" href="#${tok}">Aufgabe anzeigen →</a></div>`;
   }).join('');
 }
 
@@ -4102,11 +4207,10 @@ function settingsPage() {
   const S = getSettings(), defBase = PUBLIC_BASE;
   const opts = sel => `<option value="-1">— keine —</option>` + GROUPS.map((g, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${g.sym} ${g.name}</option>`).join('');
   const topts = sel => [1, 2, 3].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${ABI[k].name}</option>`).join('');
-  app().innerHTML = `<div class="wrap" style="max-width:820px;padding-top:3vh">
-    <div class="row" style="margin-bottom:8px"><a class="btn small ghost" href="#">← Startseite</a></div>
-    <h1 class="set-h">⚙ Einstellungen</h1>
-    <p class="mut" style="margin-top:-4px">Für die Spielleitung. Die Schüler sehen nur die Startseite mit den QR-Codes.</p>
-    <div class="bigmenu" style="margin:18px 0 6px">
+  app().innerHTML = `<div class="wrap setpg" style="padding-top:2vh">
+    <div class="set-top"><a class="btn small ghost" href="#">← Startseite</a><h1 class="set-h">⚙ Einstellungen</h1>
+    <p class="mut">Für die Spielleitung. Die Schüler sehen nur die Startseite mit den QR-Codes.</p></div>
+    <div class="bigmenu">
       <a class="bigbtn gold" href="#beamer"><span class="bi">🖥</span><span><b>Spiel leiten (Beamer)</b><small>Am Spieltag am Beamer öffnen: Intro, Uhr, Rangliste, Angriffe.</small></span></a>
       <a class="bigbtn" href="#qr" style="border-left-color:var(--cyan)"><span class="bi">🖨</span><span><b>QR-Karten drucken</b><small>Eine Karte pro Team, auf Wunsch mit Köder-Karten.</small></span></a>
     </div>
@@ -4681,13 +4785,12 @@ function beamer(sidOverride) {
     if ($('.qrov')) return;
     const s = getSettings(), ov = document.createElement('div'); ov.className = 'qrov';
     ov.innerHTML = `<div class="qrov-bar"><span class="qrov-t">QR-Codes</span><span class="qrov-clk mono" id="qrclk"></span><button class="btn gold" id="qrback">← Zurück zum Spielbildschirm</button></div>
-      <div class="tgrid">${teamCardsHtml(s, appBase()) || '<p class="mut">Keine Teams aktiv.</p>'}</div>`;
-    document.body.appendChild(ov);
-    $$('.tcard', ov).forEach(a => a.addEventListener('click', e => e.preventDefault()));
+      <div class="tgrid fit">${teamCardsHtml(s, appBase()) || '<p class="mut">Keine Teams aktiv.</p>'}</div>`;
+    document.body.appendChild(ov); fitCards($('.tgrid', ov));
     const upd = () => { const el = $('#qrclk', ov); if (!el) return; el.textContent = '⏱ ' + fmt(Math.ceil(gameLeft())) + (T.running ? '' : ' · pausiert'); };
     upd(); const iv = setInterval(upd, 500);
     const close = () => { clearInterval(iv); removeEventListener('keydown', key); ov.remove(); };
-    const key = e => { if (e.key === 'Escape') close(); };
+    const key = e => { if (e.key === 'Escape' && !$('.qrzoom')) close(); };
     addEventListener('keydown', key); $('#qrback', ov).onclick = close;
     window.addEventListener('hashchange', close, { once: true });
   }
