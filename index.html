@@ -742,6 +742,20 @@ a.tc-go:hover{background:#FBF7EE}
   .setpg label{font-size:.92em}
 }
 @media (min-width:1000px){.setpg>.card:nth-child(5) .row{flex-direction:column;gap:4px}.setpg>.card:nth-child(5) .row label{width:100%}}
+
+/* v16 Startseite wieder im alten Aufbau (v14), aber passend auf den Bildschirm */
+.home14{height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;padding:2.2vh 22px 1vh!important}
+.home14>.tag{align-self:center}
+.home14 .logo{align-self:center;font-size:clamp(2em,6.5vh,3.6em);margin:.6vh auto .2vh}
+.home14 .h14-sub{margin:0 auto .6vh}
+.home14 .introbtn{align-self:center;margin:.4vh auto 0;font-size:clamp(.95em,2.2vh,1.25em);padding:.4em 1.3em}
+.home14 .sec-h{margin:1.2vh 0 .4vh;font-size:clamp(1.4em,3.6vh,2em)}
+.home14 .sec-h::after{margin-top:.6vh}
+.home14 .h14-hint{margin:0 auto 1vh;font-size:.88em}
+.home14 .tgrid.fit{flex:1 1 auto;min-height:0}
+.home14 .h14-btns{justify-content:center;margin-top:1.2vh;gap:12px}
+.home14 .h14-note{font-size:.76em;margin:.6vh 0 0}
+.home14 .relock{display:inline;margin:0;font-size:1em}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4105,7 +4119,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 15</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 16</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
@@ -4114,20 +4128,21 @@ function landing(err) {
     return;
   }
   const cards = cardsHtml(), fresh = window._justUnlocked; window._justUnlocked = 0;
-  app().innerHTML = `${fresh ? '<div class="unlockfx"><div class="mono">🔓 ZUGRIFF GEWÄHRT · TEAM-CODES ENTSCHLÜSSELT</div></div>' : ''}
-  <div class="qhome" id="qrs">
-    <header class="qh-bar">
-      <div class="qh-l"><div class="logo glitch qh-logo" data-t="MIDAS">MIDAS</div><div class="qh-tt"><h2>QR-Codes</h2><small>Scannt den Code eures Teams. Klick auf einen Code zeigt ihn groß.</small></div></div>
-      <div class="qh-r">
-        <button class="introbtn small" id="rei">▶ Intro</button>
-        ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · <span class="mono" id="lclk"></span></button>` : ''}
-        <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0" title="Öffnet die Kommandozentrale und startet den Countdown auf allen Handys">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} min`}</button>
-        <a class="gear qh-gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
-      </div>
-    </header>
-    ${err ? `<div class="cb-msg bad" style="margin:4px 0">${esc(err)}</div>` : ''}
+  app().innerHTML = `${fresh ? '<div class="unlockfx"><div class="mono">🔓 ZUGRIFF GEWÄHRT · TEAM-CODES ENTSCHLÜSSELT</div></div>' : ''}<a class="gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
+  <div class="wrap center home14" id="qrs" style="max-width:1180px">
+    <div class="tag">Neckar-Bank · Notfallprotokoll</div>
+    <div class="logo glitch" data-t="MIDAS">MIDAS</div>
+    <p class="mut h14-sub">Der Mathe-Escape-Room</p>
+    ${err ? `<div class="cb-msg bad" style="margin:6px 0">${esc(err)}</div>` : ''}
+    <button class="introbtn" id="rei">▶ Intro-Video abspielen</button>
+    <h2 class="sec-h">QR-Codes</h2>
+    <p class="mut h14-hint">Scannt den Code eures Teams. Klick auf einen Code zeigt ihn groß.</p>
     <div class="tgrid fit" id="tg">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
-    <footer class="qh-f"><span class="mono">Version 15</span><button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></footer>
+    <div class="row h14-btns">
+      ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
+      <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
+    </div>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 16 ·</span> <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
