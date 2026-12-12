@@ -774,6 +774,11 @@ a.tc-go:hover{background:#FBF7EE}
   .home14 .tgrid.fit .tc-go{padding-top:5px;font-size:.82em}
 }
 .lockov .card p,.lockov .card label{color:var(--navy,#0E1A2B)}
+.lk-q{color:#EDE6D6;margin:0 auto 18px;line-height:1.5}
+.lk-q b{color:#E2C78E;font-family:var(--serif);font-size:1.35em}
+.lk-yn{display:flex;flex-direction:column;align-items:center;gap:14px}
+.lk-no{color:#EDE6D6!important;border-color:rgba(226,199,142,.5)!important;background:transparent!important}
+.lk-no:hover{background:rgba(226,199,142,.12)!important}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4123,7 +4128,10 @@ function landing(err) {
   const s = getSettings(), base = appBase(), IK = 'introLock11@' + s.sid, seen = !!store.get(IK, 0);
   const T0s = store.get('timer@' + s.sid, null), runT = !!(T0s && (T0s.running || T0s.started));
   const cardsHtml = () => teamCardsHtml(s, base);
-  if (!seen) {
+  // Sperrbildschirm bei jedem Öffnen des Links und nach "Spiel neu starten".
+  // Ausnahme: ein Spiel läuft gerade (Uhr läuft), dann direkt zu den QR-Codes.
+  const gameOn = !!(T0s && T0s.running);
+  if (!window._passLock && !gameOn) {
     document.body.className = 'home locked';
     app().innerHTML = `<a class="gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
     <div class="lockscr">
@@ -4135,12 +4143,14 @@ function landing(err) {
         <p class="lk-t">Zugriff gesperrt.</p>
         <p class="lk-s">Die Team-Codes werden erst freigegeben, wenn ihr das Einsatz-Briefing <b>komplett</b> gesehen habt.<br>Kein Vorspulen. Kein Überspringen.</p>
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
-        <button class="startbtn" id="esc">▶ Escape Room starten</button>
-        <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 18</div>
+        ${seen ? `<p class="lk-q">Das Intro wurde auf diesem Gerät schon angesehen.<br><b>Intro nochmal ansehen?</b></p>
+        <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
+        <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${seen ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 19</div>
       </div>
     </div>`;
-    const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
+    const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._justUnlocked = 1; landing(); };
+    if ($('#lkno')) $('#lkno').onclick = unlockNow;
     $('#esc').onclick = () => playIntro(unlockNow, { strict: true });
     secretPin($('.lk-pad'), $('.lk-in'), unlockNow);
     return;
@@ -4160,7 +4170,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 18 ·</span> <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 19 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4168,7 +4178,7 @@ function landing(err) {
     try { SFX.ok(); } catch (e) { }
   }
   $('#rei').onclick = () => playIntro();
-  $('#relock').onclick = () => { store.set(IK, 0); landing(); };
+  $('#relock').onclick = () => { window._passLock = false; landing(); };
   if (runT) {
     const lu = () => { const el = $('#lclk'); if (!el) return clearInterval(window._lclk); const T1 = store.get('timer@' + s.sid, null) || {}; el.textContent = T1.running ? fmtDur(Math.max(0, T1.left - (Date.now() - T1.at) / 1000)) : 'pausiert'; };
     clearInterval(window._lclk); window._lclk = setInterval(lu, 500); lu();
@@ -4833,14 +4843,13 @@ function beamer(sidOverride) {
   $('#ngb').onclick = () => {
     if ($('.lockov.ngov')) return;
     const m = getSettings().minutes, ov = document.createElement('div'); ov.className = 'lockov ngov';
-    ov.innerHTML = `<div class="card" style="max-width:460px;text-align:center"><h3 style="margin-top:0">↺ Spiel neu starten?</h3><p>Die Uhr geht zurück auf <b>${m}:00</b> und alle Spielstände werden gelöscht: Abzüge, Splitter, Buchstaben, Zeitraub und der Fortschritt aller Teams. Offene Handys springen zurück an den Anfang. Danach bist du wieder auf der Startseite.</p>
-      <label class="chk" style="justify-content:center;margin:6px 0 14px"><input type="checkbox" id="ngl"> Intro-Sperrbildschirm auch wieder aktivieren</label>
+    ov.innerHTML = `<div class="card" style="max-width:460px;text-align:center"><h3 style="margin-top:0">↺ Spiel neu starten?</h3><p>Die Uhr geht zurück auf <b>${m}:00</b> und alle Spielstände werden gelöscht: Abzüge, Splitter, Buchstaben, Zeitraub und der Fortschritt aller Teams. Offene Handys springen zurück an den Anfang. Danach bist du wieder auf dem Sperrbildschirm und kannst wählen, ob das Intro nochmal läuft.</p>
       <div class="row" style="justify-content:center;gap:10px"><button class="btn gold" id="ngy">↺ Ja, neu starten</button><button class="btn ghost" id="ngn">Abbrechen</button></div></div>`;
     document.body.appendChild(ov); ov.onclick = e => { if (e.target === ov) ov.remove(); };
     $('#ngn', ov).onclick = () => ov.remove();
     $('#ngy', ov).onclick = () => {
       resetClock(); store.set('bmAutostart@' + sid, 0);
-      if ($('#ngl', ov).checked) store.set('introLock11@' + sid, 0);
+      window._passLock = false;
       ov.remove(); setTimeout(() => { location.hash = ''; }, 400);
     };
   };
