@@ -773,6 +773,7 @@ a.tc-go:hover{background:#FBF7EE}
   .home14 .tgrid.fit .tc-qr{margin:6px auto 6px}
   .home14 .tgrid.fit .tc-go{padding-top:5px;font-size:.82em}
 }
+.lockov .card p,.lockov .card label{color:var(--navy,#0E1A2B)}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4136,7 +4137,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 17</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 18</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
@@ -4159,7 +4160,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 17 ·</span> <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 18 ·</span> <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4598,7 +4599,7 @@ function beamer(sidOverride) {
   const gameLeft = () => Math.max(0, nowLeft() - penSum());
   app().innerHTML = `<div class="bm bm2">
     <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
-      <button class="btn small ghost" id="qrb" title="QR-Codes einblenden, die Uhr läuft weiter">▦ QR-Codes</button><button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
+      <button class="btn small ghost" id="qrb" title="QR-Codes einblenden, die Uhr läuft weiter">▦ QR-Codes</button><button class="btn small ghost" id="ngb" title="Uhr und alle Spielstände zurücksetzen, zurück zur Startseite">↺ Spiel neu starten</button><button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
     <div class="bm-left"><div class="mut mono">Goldene Transaktion in</div><div class="clkwrap"><div class="clock" id="clk">--:--</div><div id="penpop"></div></div>
       <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div>
       <div class="atkbar hidden" id="atk"></div><div class="feed" id="feed"></div></div>
@@ -4829,6 +4830,20 @@ function beamer(sidOverride) {
     window.addEventListener('hashchange', close, { once: true });
   }
   $('#qrb').onclick = showQr;
+  $('#ngb').onclick = () => {
+    if ($('.lockov.ngov')) return;
+    const m = getSettings().minutes, ov = document.createElement('div'); ov.className = 'lockov ngov';
+    ov.innerHTML = `<div class="card" style="max-width:460px;text-align:center"><h3 style="margin-top:0">↺ Spiel neu starten?</h3><p>Die Uhr geht zurück auf <b>${m}:00</b> und alle Spielstände werden gelöscht: Abzüge, Splitter, Buchstaben, Zeitraub und der Fortschritt aller Teams. Offene Handys springen zurück an den Anfang. Danach bist du wieder auf der Startseite.</p>
+      <label class="chk" style="justify-content:center;margin:6px 0 14px"><input type="checkbox" id="ngl"> Intro-Sperrbildschirm auch wieder aktivieren</label>
+      <div class="row" style="justify-content:center;gap:10px"><button class="btn gold" id="ngy">↺ Ja, neu starten</button><button class="btn ghost" id="ngn">Abbrechen</button></div></div>`;
+    document.body.appendChild(ov); ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    $('#ngn', ov).onclick = () => ov.remove();
+    $('#ngy', ov).onclick = () => {
+      resetClock(); store.set('bmAutostart@' + sid, 0);
+      if ($('#ngl', ov).checked) store.set('introLock11@' + sid, 0);
+      ov.remove(); setTimeout(() => { location.hash = ''; }, 400);
+    };
+  };
   const startGame = () => { if (!T.running) { T.at = Date.now(); T.running = true; T.started = true; ended = false; saveT(); say(T.left < getSettings().minutes * 60 ? 'Weiter geht\'s. Ich habe die Pause genutzt, um reicher zu werden.' : 'Oh, ihr wollt spielen? Bitte. Die Uhr läuft. Und jeder Fehler gehört mir.'); SFX.alarm(); } drawStart(); };
   const pauseGame = () => { if (T.running) { T.left = nowLeft(); T.running = false; saveT(); } drawStart(); };
   function drawStart() {
