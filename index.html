@@ -3240,6 +3240,7 @@ function swapLast2(n) { const s = String(n); if (s.length < 2 || s[s.length - 1]
    der Beamer zieht die Summe aller Teams vom Countdown ab und schickt
    den Stand an alle Handys. Schnelle Abwehr bringt Sekunden zurück. */
 const PEN = { fail: 10, chat: 5, hint: 30, trap: 180, hack: 180, atk: 20, atkBonus: 15 };
+const HEIST = 300; // Zeitraub: 5 Minuten (Paul)
 const HACK_TEAMS = [1, 5]; // BETA (Team 2) und ZETA (Team 6)
 const PEN_QUIPS = {
   fail: ['Falsch geraten. Die Zeit der ganzen Klasse gehört jetzt mir.', 'Danke für die Sekunden. Eure Mitschüler danken auch.', 'Jeder Fehler füllt meinen Tresor.', 'Tick. Das war teuer.'],
@@ -3515,8 +3516,9 @@ function decodeToken(t) {
   return null;
 }
 function getSettings() {
-  const raw = store.get('settings', {}); if (raw.v !== 10) { raw.v = 10; raw.abiA = 0; raw.abiB = 6; raw.taskA = raw.taskA || 1; raw.taskB = raw.taskB || 2; delete raw.lengStart; delete raw.lengEnd; store.set('settings', raw); } /* v10: Ω-Teams ALPHA + ETA (Paul) */
-  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true, teamHack: true }, store.get('settings', {}));
+  const raw = store.get('settings', {}); if (!raw.v || raw.v < 10) { raw.v = 10; raw.abiA = 0; raw.abiB = 6; raw.taskA = raw.taskA || 1; raw.taskB = raw.taskB || 2; delete raw.lengStart; delete raw.lengEnd; store.set('settings', raw); }
+  if (raw.v < 11) { raw.v = 11; if (!raw.minutes || raw.minutes === 30) raw.minutes = 40; store.set('settings', raw); } /* v11: 40 Minuten (Paul) */ /* v10: Ω-Teams ALPHA + ETA (Paul) */
+  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 40, heist: true, base: '', sid: '', autoAtk: true, traps: true, teamHack: true }, store.get('settings', {}));
 }
 function saveSettings(s) { store.set('settings', s); }
 function ensureSid() { const s = getSettings(); if (!/^[a-z0-9]{4,8}$/.test(s.sid || '')) { s.sid = rid(5); saveSettings(s); } return s.sid; }
@@ -4149,7 +4151,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 21</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 22</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4173,7 +4175,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 21 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 22 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4264,7 +4266,7 @@ function settingsPage() {
     </div>
     <div class="card"><h3>⏱ Spiel</h3>
       <div class="row"><label class="grow">Spielzeit in Minuten<input id="smin" type="number" min="5" max="120" value="${S.minutes}"></label></div>
-      <label class="chk"><input type="checkbox" id="sheist" ${S.heist ? 'checked' : ''}> Zeitraub-Hack: MIDAS stiehlt einmal 7 Minuten (Beamer, Mitte des Spiels)</label>
+      <label class="chk"><input type="checkbox" id="sheist" ${S.heist ? 'checked' : ''}> Zeitraub-Hack: MIDAS stiehlt einmal ${HEIST / 60} Minuten (Beamer, Mitte des Spiels)</label>
       <label class="chk"><input type="checkbox" id="sthack" ${S.teamHack !== false ? 'checked' : ''}> Systemuhr-Hack bei Team ${HACK_TEAMS.map(i => GROUPS[i].name).join(' und ')}: sobald sie die erste Zahl eintippen, je −${PEN.hack / 60} Minuten</label>
       <label class="chk"><input type="checkbox" id="satk" ${S.autoAtk ? 'checked' : ''}> Automatische MIDAS-Angriffe auf die Handys</label>
     </div>
@@ -4288,7 +4290,7 @@ function settingsPage() {
     $$('#sact input').forEach(c => c.onchange = () => upd(s2 => { const i = +c.dataset.i; s2.active = c.checked ? [...new Set([...s2.active, i])].sort() : s2.active.filter(x => x !== i); }));
   };
   $('#smin').onchange = () => upd(s => {
-    s.minutes = Math.max(5, Math.min(120, +$('#smin').value || 30));
+    s.minutes = Math.max(5, Math.min(120, +$('#smin').value || 40));
     const TK = 'timer@' + s.sid, T = store.get(TK, null);
     if (!T || (!T.running && !T.started)) store.set(TK, { left: s.minutes * 60, running: false, at: 0, started: false });
   });
@@ -4636,7 +4638,7 @@ function beamer(sidOverride) {
     <details class="card"><summary><h3>⚡ Angriffe und Zeitraub</h3></summary>
       <label class="chk"><input type="checkbox" id="aa" ${S.autoAtk ? 'checked' : ''}> MIDAS-Angriffe automatisch (bei 25 % und 65 % der Zeit)</label>
       <div class="row"><select id="ak" style="flex:1">${ATTACK_KINDS.map(k => `<option value="${k}">${ATTACKS[k].name}</option>`).join('')}<option value="">Zufällig</option></select><button class="btn red small" id="ago">Angriff jetzt</button></div>
-      <label class="chk" style="margin-top:12px"><input type="checkbox" id="ha" ${S.heist ? 'checked' : ''}> Zeitraub-Hack (−7 min) automatisch bei 45 % der Zeit</label>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="ha" ${S.heist ? 'checked' : ''}> Zeitraub-Hack (−${HEIST / 60} min) automatisch bei 45 % der Zeit</label>
       <button class="btn red small" id="hgo">Zeitraub jetzt auslösen</button></details>
     <details class="card"><summary><h3>📡 Verbindung und Spiel-ID</h3></summary><div id="lvd" class="mono" style="font-size:.9em"></div>
       <p class="mut" style="font-size:.82em">Spiel-ID: <b class="mono" style="color:var(--gold2)">${esc(sid)}</b>. Sie steckt in den gedruckten QR-Codes. Neue ID = QR-Codes neu drucken!</p>
@@ -4667,7 +4669,7 @@ function beamer(sidOverride) {
   }
   async function timeHeist() {
     if (store.get('heist@' + sid, null)) return;
-    const before = gameLeft(), steal = Math.max(0, Math.min(420, before - 120)); if (steal < 60) return;
+    const before = gameLeft(), steal = Math.max(0, Math.min(HEIST, before - 120)); if (steal < 60) return;
     const id = rid(6); store.set('heist@' + sid, { id, steal: Math.round(steal) });
     T.left = nowLeft() - steal; T.at = Date.now(); saveT();
     SFX.doom(); SFX.alarm();
@@ -4676,8 +4678,8 @@ function beamer(sidOverride) {
     await typeText($('#hz1', c), `> ZUGRIFF AUF SYSTEMUHR …………… ERFOLGREICH\n> Gemeinsamer Countdown wird umgebucht …`, 22, false);
     const t0 = performance.now(); await new Promise(r => { const f = t => { const k = Math.min(1, (t - t0) / 2600); const el = $('#hzc', c); if (!el) return r(); el.textContent = fmt(Math.ceil(before - steal * k)); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
     $('#hzc', c).insertAdjacentHTML('beforeend', `<span class="heistminus"> −${fmt(steal)}</span>`);
-    await typeText($('#hz2', c), `MIDAS: Ihr wart mir zu schnell. Also habe ich mir eure Zeit genommen.\nSieben Minuten. Einfach so. Zeit ist Geld – und Geld gehört mir.\n\nProf. Kessler (Notfallkanal): Nicht aufgeben! Jeder Splitter zählt. Jetzt erst recht.`, 28);
-    say('Ich habe euch gerade 7 Minuten gestohlen. Ihr habt es nicht mal kommen sehen.');
+    await typeText($('#hz2', c), `MIDAS: Ihr wart mir zu schnell. Also habe ich mir eure Zeit genommen.\n${['', 'Eine Minute', 'Zwei Minuten', 'Drei Minuten', 'Vier Minuten', 'Fünf Minuten', 'Sechs Minuten', 'Sieben Minuten'][Math.round(steal / 60)] || Math.round(steal / 60) + ' Minuten'}. Einfach so. Zeit ist Geld – und Geld gehört mir.\n\nProf. Kessler (Notfallkanal): Nicht aufgeben! Jeder Splitter zählt. Jetzt erst recht.`, 28);
+    say(`Ich habe euch gerade ${Math.round(steal / 60)} Minuten gestohlen. Ihr habt es nicht mal kommen sehen.`);
     setTimeout(() => c.remove(), 5000); c.onclick = () => c.remove();
   }
   function attackTargets() { return getSettings().active.filter(i => live[i] && live[i].phase === 'puzzle' && isOnline(i)); }
@@ -4894,10 +4896,10 @@ function beamer(sidOverride) {
     };
     addEventListener('message', window._bmCmd);
   }
-  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); resetClock(); drawStart(); };
+  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 40; saveSettings(s); resetClock(); drawStart(); };
   $('#tpl').onclick = () => { T.left = nowLeft() + 60; T.at = Date.now(); saveT(); };
   $('#tmi').onclick = () => { T.left = Math.max(0, nowLeft() - 60); T.at = Date.now(); saveT(); };
-  $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
+  $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 40; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
   $('#ha').onchange = () => { const s = getSettings(); s.heist = $('#ha').checked; saveSettings(s); };
   $('#hgo').onclick = () => { $('#dr').classList.remove('open'); timeHeist(); };
   $('#aa').onchange = () => { const s = getSettings(); s.autoAtk = $('#aa').checked; saveSettings(s); };
