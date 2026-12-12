@@ -650,6 +650,15 @@ body.locked .gear{opacity:.35;color:#EDE6D6}
 .spin input{max-width:120px;text-align:center;letter-spacing:.3em;background:rgba(255,255,255,.08);color:#EDE6D6;border:1px solid rgba(226,199,142,.4)}
 .film-lock{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .film-lock .spin{margin-top:8px}
+
+/* v12 QR-Einblendung am Beamer */
+.qrov{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#F7F3EA);padding:18px 26px 30px;animation:fadein .25s ease}
+.qrov-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:18px;padding:10px 4px 14px;background:inherit;border-bottom:1px solid rgba(176,138,58,.35);margin-bottom:18px}
+.qrov-t{font-family:var(--serif);font-size:1.8em;color:var(--navy,#0E1A2B);flex:1}
+.qrov-clk{font-size:1.9em;font-weight:700;color:var(--red,#9E2B35)}
+.qrov .tcard{cursor:default}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.qrov .tc-go{display:none}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3997,13 +4006,7 @@ function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
   const s = getSettings(), base = appBase(), IK = 'introLock11@' + s.sid, seen = !!store.get(IK, 0);
-  const cardsHtml = () => s.active.map(i => {
-    const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
-    return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
-      <div class="tc-top"><span class="tc-sym">${g.sym}</span><span class="tc-txt"><b>TEAM ${g.name}</b><small>${esc(g.title)}</small></span></div>
-      <div class="tc-qr">${qrSvg(base + '#' + tok)}</div>
-      <div class="tc-go">Aufgabe öffnen →</div></a>`;
-  }).join('');
+  const cardsHtml = () => teamCardsHtml(s, base);
   if (!seen) {
     document.body.className = 'home locked';
     app().innerHTML = `<a class="gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
@@ -4018,7 +4021,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 12</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 13</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
@@ -4042,7 +4045,7 @@ function landing(err) {
         <button class="btn gold" id="clk0">⏱ Uhr starten · ${s.minutes} Minuten</button>
       </div>
       <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
-      <div class="mut mono" style="font-size:.7em;margin-top:18px;opacity:.6">Version 12 · 12.12.</div>
+      <div class="mut mono" style="font-size:.7em;margin-top:18px;opacity:.6">Version 13 · 12.12.</div>
       <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button>
     </div>
   </div>`;
@@ -4052,7 +4055,26 @@ function landing(err) {
   }
   $('#rei').onclick = () => playIntro();
   $('#relock').onclick = () => { store.set(IK, 0); landing(); };
-  $('#clk0').onclick = () => { store.set('bmAutostart@' + s.sid, 1); location.hash = 'beamer'; };
+  $('#clk0').onclick = () => {
+    const T0 = store.get('timer@' + s.sid, null), go = () => { store.set('bmAutostart@' + s.sid, 'restart'); location.hash = 'beamer'; };
+    if (!T0 || !(T0.running || T0.started)) return go();
+    const l = T0.running ? Math.max(0, T0.left - (Date.now() - T0.at) / 1000) : T0.left;
+    const ov = document.createElement('div'); ov.className = 'lockov'; ov.innerHTML = `<div class="card" style="max-width:420px;text-align:center"><h3 style="margin-top:0">⏱ Uhr neu starten?</h3><p>Die Uhr ${T0.running ? 'läuft gerade' : 'steht'} bei <b>${fmtDur(Math.ceil(l))}</b>. Neu starten setzt den Countdown auf <b>${s.minutes}:00</b> zurück und löscht alle bisherigen Abzüge.</p><div class="row" style="justify-content:center;gap:10px"><button class="btn gold" id="rsy">↺ Neu starten</button><button class="btn ghost" id="rsn">Nur Kommandozentrale öffnen</button></div></div>`;
+    document.body.appendChild(ov); ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    $('#rsy', ov).onclick = () => { ov.remove(); go(); };
+    $('#rsn', ov).onclick = () => { ov.remove(); location.hash = 'beamer'; };
+  };
+}
+
+/* QR-Karten aller aktiven Teams (Startseite und Beamer-Einblendung) */
+function teamCardsHtml(s, base) {
+  return s.active.map(i => {
+    const g = GROUPS[i], m = modeFor(i, s), tok = (tokenFor(i, m) + '-' + s.sid.toUpperCase()).toLowerCase();
+    return `<a class="tcard" href="#${tok}" style="--tc:${TCOL[i]}">
+      <div class="tc-top"><span class="tc-sym">${g.sym}</span><span class="tc-txt"><b>TEAM ${g.name}</b><small>${esc(g.title)}</small></span></div>
+      <div class="tc-qr">${qrSvg(base + '#' + tok)}</div>
+      <div class="tc-go">Aufgabe öffnen →</div></a>`;
+  }).join('');
 }
 
 /* ---------- Einstellungen (Spielleitung) ---------- */
@@ -4404,12 +4426,13 @@ function beamer(sidOverride) {
   let ctrlSeq = store.get('ctrlSeq@' + sid, 0);
   let dis = store.get('dis@' + sid, null);
   const nowLeft = () => T.running ? Math.max(0, T.left - (Date.now() - T.at) / 1000) : T.left;
-  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]), 0) + lenglePen(sid) + store.get('bmPen@' + sid, 0);
+  let penBase = store.get('penBase@' + sid, {});
+  const penSum = () => getSettings().active.reduce((a, i) => a + penaltyOf(live[i]) - (penBase[i] || 0), 0) + lenglePen(sid) + store.get('bmPen@' + sid, 0);
   const bmPenalty = (secs, label) => { store.set('bmPen@' + sid, store.get('bmPen@' + sid, 0) + secs); penPop(secs, label); pubCtrl(); };
   const gameLeft = () => Math.max(0, nowLeft() - penSum());
   app().innerHTML = `<div class="bm bm2">
     <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
-      <button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
+      <button class="btn small ghost" id="qrb" title="QR-Codes einblenden, die Uhr läuft weiter">▦ QR-Codes</button><button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
     <div class="bm-left"><div class="mut mono">Goldene Transaktion in</div><div class="clkwrap"><div class="clock" id="clk">--:--</div><div id="penpop"></div></div>
       <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div>
       <div class="atkbar hidden" id="atk"></div><div class="feed" id="feed"></div></div>
@@ -4563,6 +4586,7 @@ function beamer(sidOverride) {
     $('#rank').innerHTML = rows.map((r, k) => {
       const g = GROUPS[r.i], t = r.t, done = isDone(r);
       const doneAt = r.score;
+      r.pen = (r.pen || 0) - (penBase[r.i] || 0);
       const om = !done && t && t.phase === 'omega';
       const status = done ? '✔ Splitter geborgen' : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
       return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}" style="--tc:${TCOL[r.i]}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
@@ -4613,6 +4637,32 @@ function beamer(sidOverride) {
   clearInterval(window._bmIv); const iv = window._bmIv = setInterval(tick, 250); tick();
   window._bmReload = () => { T = store.get(TK, T); ended = false; pubCtrl(); };
   say('Ich bin MIDAS. Und diese Schule gehört jetzt mir.');
+  function resetClock() {
+    const m = getSettings().minutes;
+    T = { left: m * 60, running: false, at: 0, started: false };
+    penBase = {}; Object.keys(live).forEach(i => { penBase[i] = penaltyOf(live[i]); if (live[i]) { live[i].doneLeft = undefined; } });
+    store.set('penBase@' + sid, penBase); saveLive();
+    store.set('bmPen@' + sid, 0); store.set('heist@' + sid, null);
+    warned = {}; store.set('warned@' + sid, warned); ended = false;
+    got = []; store.set('got@' + sid, got); store.set('slots@' + sid, {});
+    if ($('#fin')) $('#fin').value = '';
+    saveT(); tick(); try { draw(); } catch (e) { }
+  }
+  function showQr() {
+    if ($('.qrov')) return;
+    const s = getSettings(), ov = document.createElement('div'); ov.className = 'qrov';
+    ov.innerHTML = `<div class="qrov-bar"><span class="qrov-t">QR-Codes</span><span class="qrov-clk mono" id="qrclk"></span><button class="btn gold" id="qrback">← Zurück zum Spielbildschirm</button></div>
+      <div class="tgrid">${teamCardsHtml(s, appBase()) || '<p class="mut">Keine Teams aktiv.</p>'}</div>`;
+    document.body.appendChild(ov);
+    $$('.tcard', ov).forEach(a => a.addEventListener('click', e => e.preventDefault()));
+    const upd = () => { const el = $('#qrclk', ov); if (!el) return; el.textContent = '⏱ ' + fmt(Math.ceil(gameLeft())) + (T.running ? '' : ' · pausiert'); };
+    upd(); const iv = setInterval(upd, 500);
+    const close = () => { clearInterval(iv); removeEventListener('keydown', key); ov.remove(); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    addEventListener('keydown', key); $('#qrback', ov).onclick = close;
+    window.addEventListener('hashchange', close, { once: true });
+  }
+  $('#qrb').onclick = showQr;
   const startGame = () => { if (!T.running) { T.at = Date.now(); T.running = true; T.started = true; ended = false; saveT(); say(T.left < getSettings().minutes * 60 ? 'Weiter geht\'s. Ich habe die Pause genutzt, um reicher zu werden.' : 'Oh, ihr wollt spielen? Bitte. Die Uhr läuft. Und jeder Fehler gehört mir.'); SFX.alarm(); } drawStart(); };
   const pauseGame = () => { if (T.running) { T.left = nowLeft(); T.running = false; saveT(); } drawStart(); };
   function drawStart() {
@@ -4628,7 +4678,7 @@ function beamer(sidOverride) {
   $('#sovi').onclick = () => playIntro();
   $('#sovg').onclick = () => $('#dr').classList.add('open');
   drawStart();
-  if (!probe && store.get('bmAutostart@' + sid, 0)) { store.set('bmAutostart@' + sid, 0); startGame(); }
+  if (!probe && store.get('bmAutostart@' + sid, 0)) { const how = store.get('bmAutostart@' + sid, 0); store.set('bmAutostart@' + sid, 0); if (how === 'restart') resetClock(); startGame(); }
   /* Probelauf: die Anleitung links steuert den Beamer */
   if (probe) {
     removeEventListener('message', window._bmCmd || (() => { }));
@@ -4641,7 +4691,7 @@ function beamer(sidOverride) {
     };
     addEventListener('message', window._bmCmd);
   }
-  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); T = { left: s.minutes * 60, running: false, at: 0, started: false }; store.set('heist@' + sid, null); warned = {}; store.set('warned@' + sid, warned); ended = false; saveT(); tick(); drawStart(); };
+  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); resetClock(); drawStart(); };
   $('#tpl').onclick = () => { T.left = nowLeft() + 60; T.at = Date.now(); saveT(); };
   $('#tmi').onclick = () => { T.left = Math.max(0, nowLeft() - 60); T.at = Date.now(); saveT(); };
   $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 30; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
