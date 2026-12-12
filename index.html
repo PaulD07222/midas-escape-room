@@ -659,6 +659,17 @@ body.locked .gear{opacity:.35;color:#EDE6D6}
 .qrov .tcard{cursor:default}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .qrov .tc-go{display:none}
+/* v14 Rangliste: alle 8 Teams passen immer auf den Beamer (Zeilen teilen sich die Höhe) */
+body.beamer .rank{flex:1 1 auto;gap:clamp(3px,.6vh,6px)}
+body.beamer .rk2{flex:1 1 0;min-height:0;padding:clamp(2px,.5vh,7px) 12px;gap:10px;overflow:hidden}
+body.beamer .rk2 .rk-sym{width:clamp(26px,4.6vh,38px);height:clamp(26px,4.6vh,38px);font-size:clamp(1.05em,2.6vh,1.9em)}
+body.beamer .rk2 .rk-n{font-size:clamp(.95em,2.3vh,1.25em);line-height:1.1}
+body.beamer .rk-st{font-size:clamp(.7em,1.6vh,.8em)}
+body.beamer .rk2 .rk-t{font-size:clamp(1em,2.4vh,1.3em);line-height:1.1}
+body.beamer .rk-s{font-size:clamp(.66em,1.5vh,.85em)}
+body.beamer .rk-p{font-size:clamp(.95em,2.2vh,1.2em)}
+body.beamer .rk-mid{gap:clamp(1px,.35vh,3px)}
+@media (max-height:780px){body.beamer .rk2 .rk-b{height:4px}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4006,6 +4017,7 @@ function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
   const s = getSettings(), base = appBase(), IK = 'introLock11@' + s.sid, seen = !!store.get(IK, 0);
+  const T0s = store.get('timer@' + s.sid, null), runT = !!(T0s && (T0s.running || T0s.started));
   const cardsHtml = () => teamCardsHtml(s, base);
   if (!seen) {
     document.body.className = 'home locked';
@@ -4021,7 +4033,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 13</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 14</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
@@ -4042,10 +4054,11 @@ function landing(err) {
       <p class="mut" style="margin:-6px auto 22px;font-size:.92em">Scannt den Code eures Teams oder tippt auf eure Karte.</p>
       <div class="tgrid">${cards || '<p class="mut">Keine Teams aktiv. Über das Zahnrad oben rechts einstellen.</p>'}</div>
       <div class="row" style="justify-content:center;margin-top:26px;gap:12px">
-        <button class="btn gold" id="clk0">⏱ Uhr starten · ${s.minutes} Minuten</button>
+        ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
+        <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
       </div>
       <p class="mut" style="font-size:.8em;margin-top:8px">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys.</p>
-      <div class="mut mono" style="font-size:.7em;margin-top:18px;opacity:.6">Version 13 · 12.12.</div>
+      <div class="mut mono" style="font-size:.7em;margin-top:18px;opacity:.6">Version 14 · 12.12.</div>
       <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button>
     </div>
   </div>`;
@@ -4055,6 +4068,11 @@ function landing(err) {
   }
   $('#rei').onclick = () => playIntro();
   $('#relock').onclick = () => { store.set(IK, 0); landing(); };
+  if (runT) {
+    const lu = () => { const el = $('#lclk'); if (!el) return clearInterval(window._lclk); const T1 = store.get('timer@' + s.sid, null) || {}; el.textContent = T1.running ? fmtDur(Math.max(0, T1.left - (Date.now() - T1.at) / 1000)) : 'pausiert'; };
+    clearInterval(window._lclk); window._lclk = setInterval(lu, 500); lu();
+    $('#back0').onclick = () => { location.hash = 'beamer'; };
+  }
   $('#clk0').onclick = () => {
     const T0 = store.get('timer@' + s.sid, null), go = () => { store.set('bmAutostart@' + s.sid, 'restart'); location.hash = 'beamer'; };
     if (!T0 || !(T0.running || T0.started)) return go();
@@ -4153,7 +4171,7 @@ function teamKey(i, sid) { return sid ? `g${i}@${sid}` : 'g' + i; }
 function statusOf(i, st, mode) {
   return {
     i, seq: st.seq || 0, phase: st.phase || 'intro', prog: Math.round(progressOf(i, st) * 100) / 100,
-    pen: Math.round(st.pen || 0), hints: st.hintsUsed || 0, fails: st.fails || 0, traps: st.traps || 0, hacks: st.hack ? 1 : 0,
+    pen: Math.round(st.pen || 0), hints: st.hintsUsed || 0, fails: st.fails || 0, traps: st.traps || 0, hacks: st.hack ? 1 : 0, round: st.round || '',
     atkOk: st.atkOk || 0, atkFails: st.atkFails || 0, lastAtk: st.lastAtk || null, omega: mode > 0
   };
 }
@@ -4299,6 +4317,13 @@ function groupPage(tok) {
     Sync.onMsg((sub, o) => {
       if (sub !== 'ctrl' || typeof o.seq !== 'number' || (ctrl && o.seq <= ctrl.seq)) return;
       const hadCtrl = !!ctrl;
+      if (typeof o.round === 'string' && o.round && st.round !== o.round) {
+        if (st.round) { // neue Runde am Beamer: Team-Fortschritt auf diesem Handy löschen
+          store.set(key, { round: o.round }); store.set('trapUntil@' + (sid || 'x'), 0); store.set('traps@' + (sid || 'x'), 0);
+          location.reload(); return;
+        }
+        st.round = o.round; save();
+      }
       ctrl = { seq: o.seq, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null };
       ctrlAt = Date.now(); penAtCtrl = st.pen || 0; drawClock();
       if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; store.set(key, st); if (hadCtrl) drawClock(true); }
@@ -4422,7 +4447,10 @@ function beamer(sidOverride) {
   const TK = 'timer@' + sid; window._bmTK = TK;
   let T = store.get(TK, { left: S.minutes * 60, running: false, at: 0 });
   let got = store.get('got@' + sid, []);
+  let round = store.get('round@' + sid, '');
+  if (!round) { round = rid(8); store.set('round@' + sid, round); got = []; store.set('got@' + sid, got); store.set('slots@' + sid, {}); store.set('penBase@' + sid, {}); }
   let live = store.get('live@' + sid, {});
+  Object.keys(live).forEach(k => { if (!live[k] || live[k].round !== round) delete live[k]; });
   let ctrlSeq = store.get('ctrlSeq@' + sid, 0);
   let dis = store.get('dis@' + sid, null);
   const nowLeft = () => T.running ? Math.max(0, T.left - (Date.now() - T.at) / 1000) : T.left;
@@ -4470,7 +4498,7 @@ function beamer(sidOverride) {
   const isOnline = i => live[i] && Date.now() - (live[i].seen || 0) < 60000;
 
   /* ---- Steuersignal an alle Handys (Uhr + Angriff) ---- */
-  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, left: Math.round(gameLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, heist: store.get('heist@' + sid, null) }); };
+  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, round, left: Math.round(gameLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, heist: store.get('heist@' + sid, null) }); };
   function startAttack(kind) {
     if (dis) return;
     kind = kind || ATTACK_KINDS[Math.floor(Math.random() * ATTACK_KINDS.length)];
@@ -4513,12 +4541,13 @@ function beamer(sidOverride) {
   /* ---- Nachrichten der Teams ---- */
   function onTeam(o) {
     const i = o.i; if (!Number.isInteger(i) || i < 0 || i >= GROUPS.length || typeof o.seq !== 'number') return;
+    if (o.round !== round) return;
     const old = live[i] || {}; if (old.seq != null && o.seq <= old.seq && old.seen && Date.now() - old.seen < 120000) { live[i].seen = Date.now(); return; }
     const t = {
       seq: o.seq, phase: ['intro', 'puzzle', 'omega', 'done'].includes(o.phase) ? o.phase : 'intro', prog: Math.max(0, Math.min(1, +o.prog || 0)),
       pen: Math.max(-600, Math.min(36000, Math.round(+o.pen || 0))), hints: o.hints | 0, fails: o.fails | 0, traps: o.traps | 0, hacks: o.hacks ? 1 : 0, atkOk: o.atkOk | 0, atkFails: o.atkFails | 0,
       lastAtk: o.lastAtk && typeof o.lastAtk.id === 'string' ? { id: o.lastAtk.id, secs: o.lastAtk.secs | 0 } : null,
-      seen: Date.now(), doneLeft: old.doneLeft, omegaShown: old.omegaShown
+      seen: Date.now(), doneLeft: old.doneLeft, omegaShown: old.omegaShown, round
     };
     const g = GROUPS[i];
     if (t.phase === 'done' && old.phase !== 'done' && t.doneLeft == null) {
@@ -4640,8 +4669,8 @@ function beamer(sidOverride) {
   function resetClock() {
     const m = getSettings().minutes;
     T = { left: m * 60, running: false, at: 0, started: false };
-    penBase = {}; Object.keys(live).forEach(i => { penBase[i] = penaltyOf(live[i]); if (live[i]) { live[i].doneLeft = undefined; } });
-    store.set('penBase@' + sid, penBase); saveLive();
+    round = rid(8); store.set('round@' + sid, round);
+    penBase = {}; store.set('penBase@' + sid, penBase); live = {}; saveLive();
     store.set('bmPen@' + sid, 0); store.set('heist@' + sid, null);
     warned = {}; store.set('warned@' + sid, warned); ended = false;
     got = []; store.set('got@' + sid, got); store.set('slots@' + sid, {});
