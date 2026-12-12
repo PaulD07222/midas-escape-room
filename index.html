@@ -756,6 +756,23 @@ a.tc-go:hover{background:#FBF7EE}
 .home14 .h14-btns{justify-content:center;margin-top:1.2vh;gap:12px}
 .home14 .h14-note{font-size:.76em;margin:.6vh 0 0}
 .home14 .relock{display:inline;margin:0;font-size:1em}
+/* v17 Karten wieder in der alten Optik (wie v14) */
+.home14 .tgrid.fit{gap:18px;max-width:1180px;width:100%;margin:0 auto}
+.home14 .tgrid.fit .tcard{padding:14px 16px 12px}
+.home14 .tgrid.fit .tc-sym{width:44px;height:44px;font-size:1.5em}
+.home14 .tgrid.fit .tc-txt b{font-size:1.25em}
+.home14 .tgrid.fit .tc-txt small{font-size:.88em}
+.home14 .tgrid.fit .tc-qr{margin:12px auto 10px}
+.home14 .tgrid.fit .tc-go{padding-top:9px;font-size:.9em}
+@media (max-height:899px){
+  .home14 .tgrid.fit{gap:12px}
+  .home14 .tgrid.fit .tcard{padding:8px 12px 6px}
+  .home14 .tgrid.fit .tc-sym{width:34px;height:34px;font-size:1.15em}
+  .home14 .tgrid.fit .tc-txt b{font-size:1.05em}
+  .home14 .tgrid.fit .tc-txt small{font-size:.78em}
+  .home14 .tgrid.fit .tc-qr{margin:6px auto 6px}
+  .home14 .tgrid.fit .tc-go{padding-top:5px;font-size:.82em}
+}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -4119,7 +4136,7 @@ function landing(err) {
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
         <button class="startbtn" id="esc">▶ Escape Room starten</button>
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING AUSSTEHEND · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 16</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 17</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._justUnlocked = 1; landing(); };
@@ -4142,7 +4159,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 16 ·</span> <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 17 ·</span> <button class="relock" id="relock" title="Für die nächste Runde: QR-Codes wieder hinter dem Video sperren">🔒 Sperrbildschirm wieder aktivieren</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4189,16 +4206,18 @@ function fitCards(grid) {
     const c0 = cards[0], svg = $('.tc-qr svg', c0); if (!svg) return;
     const chromeH = c0.offsetHeight - svg.getBoundingClientRect().height, cs = getComputedStyle(c0), chromeW = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 8;
     let best = null;
-    for (let cols = 1; cols <= n; cols++) {
+    const fixed = W >= 700 ? (n > 4 ? Math.ceil(n / 2) : n) : 0; // Laptop/Beamer: immer 2 Reihen (8 Teams = 2 × 4)
+    for (let cols = fixed || 1; cols <= (fixed || n); cols++) {
       const rows = Math.ceil(n / cols), cw = (W - (cols - 1) * gap) / cols, ch = (H - (rows - 1) * gap) / rows;
       const q = Math.floor(Math.min(cw - chromeW, ch - chromeH));
       if (!best || q > best.q) best = { cols, q };
     }
-    const tiny = best.q < 70; // sehr kleines Handy: lieber scrollen als unlesbar
+    const tiny = !fixed && best.q < 70; // sehr kleines Handy: lieber scrollen als unlesbar
     grid.classList.toggle('scroll', tiny);
     grid.style.gridTemplateColumns = tiny ? '' : `repeat(${best.cols},1fr)`;
-    grid.style.setProperty('--qr', tiny ? '' : Math.min(best.q, 420) + 'px');
-    if (!tiny) { let q = Math.min(best.q, 420); while (q > 60 && grid.scrollHeight > grid.clientHeight + 1) { q -= 6; grid.style.setProperty('--qr', q + 'px'); } if (grid.scrollHeight > grid.clientHeight + 1) grid.classList.add('scroll'); }
+    const qmax = grid.closest('.home14') ? 200 : 420; // Startseite: höchstens so groß wie früher
+    grid.style.setProperty('--qr', tiny ? '' : Math.min(best.q, qmax) + 'px');
+    if (!tiny) { let q = Math.min(best.q, qmax); while (q > 60 && grid.scrollHeight > grid.clientHeight + 1) { q -= 6; grid.style.setProperty('--qr', q + 'px'); } if (grid.scrollHeight > grid.clientHeight + 1) grid.classList.add('scroll'); }
   };
   run(); requestAnimationFrame(run); setTimeout(run, 300);
   addEventListener('resize', run);
