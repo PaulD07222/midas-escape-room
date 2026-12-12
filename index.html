@@ -4132,6 +4132,7 @@ function landing(err) {
   // Ausnahme: ein Spiel läuft gerade (Uhr läuft), dann direkt zu den QR-Codes.
   const gameOn = !!(T0s && T0s.running);
   if (!window._passLock && !gameOn) {
+    const ask = !!window._askIntro && seen; // Frage nur direkt nach "Spiel neu starten"
     document.body.className = 'home locked';
     app().innerHTML = `<a class="gear" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen">⚙</a>
     <div class="lockscr">
@@ -4143,13 +4144,13 @@ function landing(err) {
         <p class="lk-t">Zugriff gesperrt.</p>
         <p class="lk-s">Die Team-Codes werden erst freigegeben, wenn ihr das Einsatz-Briefing <b>komplett</b> gesehen habt.<br>Kein Vorspulen. Kein Überspringen.</p>
         ${err ? `<div class="cb-msg bad" style="margin:10px auto;max-width:520px">${esc(err)}</div>` : ''}
-        ${seen ? `<p class="lk-q">Das Intro wurde auf diesem Gerät schon angesehen.<br><b>Intro nochmal ansehen?</b></p>
+        ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
-        <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${seen ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 19</div>
+        <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 20</div>
       </div>
     </div>`;
-    const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._justUnlocked = 1; landing(); };
+    const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
     if ($('#lkno')) $('#lkno').onclick = unlockNow;
     $('#esc').onclick = () => playIntro(unlockNow, { strict: true });
     secretPin($('.lk-pad'), $('.lk-in'), unlockNow);
@@ -4170,7 +4171,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 19 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 20 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4849,7 +4850,7 @@ function beamer(sidOverride) {
     $('#ngn', ov).onclick = () => ov.remove();
     $('#ngy', ov).onclick = () => {
       resetClock(); store.set('bmAutostart@' + sid, 0);
-      window._passLock = false;
+      window._passLock = false; window._askIntro = true;
       ov.remove(); setTimeout(() => { location.hash = ''; }, 400);
     };
   };
