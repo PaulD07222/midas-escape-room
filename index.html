@@ -3104,7 +3104,8 @@ function swapLast2(n) { const s = String(n); if (s.length < 2 || s[s.length - 1]
    Es gibt nur eine Uhr (Beamer). Jedes Team sammelt Strafsekunden (pen),
    der Beamer zieht die Summe aller Teams vom Countdown ab und schickt
    den Stand an alle Handys. Schnelle Abwehr bringt Sekunden zurück. */
-const PEN = { fail: 10, chat: 5, hint: 30, trap: 180, atk: 20, atkBonus: 15 };
+const PEN = { fail: 10, chat: 5, hint: 30, trap: 180, hack: 180, atk: 20, atkBonus: 15 };
+const HACK_TEAMS = [1, 5]; // BETA (Team 2) und ZETA (Team 6)
 const PEN_QUIPS = {
   fail: ['Falsch geraten. Die Zeit der ganzen Klasse gehört jetzt mir.', 'Danke für die Sekunden. Eure Mitschüler danken auch.', 'Jeder Fehler füllt meinen Tresor.', 'Tick. Das war teuer.'],
   chat: ['Falsche Antwort. Ich nehme mir 5 Sekunden als Trinkgeld.', 'Hmm. Das kostet.'],
@@ -3380,7 +3381,7 @@ function decodeToken(t) {
 }
 function getSettings() {
   const raw = store.get('settings', {}); if (raw.v !== 10) { raw.v = 10; raw.abiA = 0; raw.abiB = 6; raw.taskA = raw.taskA || 1; raw.taskB = raw.taskB || 2; delete raw.lengStart; delete raw.lengEnd; store.set('settings', raw); } /* v10: Ω-Teams ALPHA + ETA (Paul) */
-  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true }, store.get('settings', {}));
+  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 30, heist: true, base: '', sid: '', autoAtk: true, traps: true, teamHack: true }, store.get('settings', {}));
 }
 function saveSettings(s) { store.set('settings', s); }
 function ensureSid() { const s = getSettings(); if (!/^[a-z0-9]{4,8}$/.test(s.sid || '')) { s.sid = rid(5); saveSettings(s); } return s.sid; }
@@ -4061,7 +4062,8 @@ function settingsPage() {
     </div>
     <div class="card"><h3>⏱ Spiel</h3>
       <div class="row"><label class="grow">Spielzeit in Minuten<input id="smin" type="number" min="5" max="120" value="${S.minutes}"></label></div>
-      <label class="chk"><input type="checkbox" id="sheist" ${S.heist ? 'checked' : ''}> Zeitraub-Hack: MIDAS stiehlt einmal 7 Minuten</label>
+      <label class="chk"><input type="checkbox" id="sheist" ${S.heist ? 'checked' : ''}> Zeitraub-Hack: MIDAS stiehlt einmal 7 Minuten (Beamer, Mitte des Spiels)</label>
+      <label class="chk"><input type="checkbox" id="sthack" ${S.teamHack !== false ? 'checked' : ''}> Systemuhr-Hack bei Team ${HACK_TEAMS.map(i => GROUPS[i].name).join(' und ')}: sobald sie die erste Zahl eintippen, je −${PEN.hack / 60} Minuten</label>
       <label class="chk"><input type="checkbox" id="satk" ${S.autoAtk ? 'checked' : ''}> Automatische MIDAS-Angriffe auf die Handys</label>
     </div>
     <div class="card"><h3>👥 Teams heute</h3><div id="sact" class="sact"></div></div>
@@ -4089,6 +4091,7 @@ function settingsPage() {
     if (!T || (!T.running && !T.started)) store.set(TK, { left: s.minutes * 60, running: false, at: 0, started: false });
   });
   $('#sheist').onchange = () => upd(s => s.heist = $('#sheist').checked);
+  $('#sthack').onchange = () => upd(s => s.teamHack = $('#sthack').checked);
   $('#satk').onchange = () => upd(s => s.autoAtk = $('#satk').checked);
   $('#strp').onchange = () => upd(s => s.traps = $('#strp').checked);
   $('#sbase').onchange = () => upd(s => s.base = $('#sbase').value.trim());
@@ -4118,7 +4121,7 @@ function teamKey(i, sid) { return sid ? `g${i}@${sid}` : 'g' + i; }
 function statusOf(i, st, mode) {
   return {
     i, seq: st.seq || 0, phase: st.phase || 'intro', prog: Math.round(progressOf(i, st) * 100) / 100,
-    pen: Math.round(st.pen || 0), hints: st.hintsUsed || 0, fails: st.fails || 0, traps: st.traps || 0,
+    pen: Math.round(st.pen || 0), hints: st.hintsUsed || 0, fails: st.fails || 0, traps: st.traps || 0, hacks: st.hack ? 1 : 0,
     atkOk: st.atkOk || 0, atkFails: st.atkFails || 0, lastAtk: st.lastAtk || null, omega: mode > 0
   };
 }
@@ -4231,14 +4234,22 @@ function groupPage(tok) {
     const iv2 = setInterval(upd, 500); upd();
   }
 
-  function phoneHeist(steal) {
+  function phoneHeist(steal, team) {
     document.body.classList.add('hacked'); setTimeout(() => document.body.classList.remove('hacked'), 1400);
     try { navigator.vibrate && navigator.vibrate([600, 150, 600]); } catch (e) { }
     SFX.doom();
     const ov = document.createElement('div'); ov.className = 'lockov heistov';
-    ov.innerHTML = `<div><div class="mono" style="letter-spacing:.2em;color:var(--red)">⚠ SYSTEMUHR GEHACKT</div><div class="heistclock mono">−${fmtDur(steal)}</div><p>MIDAS hat ${Math.round(steal / 60)} Minuten vom gemeinsamen Countdown gestohlen.<br>Prof. Kessler: Jetzt erst recht!</p></div>`;
-    document.body.appendChild(ov); setTimeout(() => ov.remove(), 4500); ov.onclick = () => ov.remove(); drawClock(true);
+    ov.innerHTML = `<div><div class="mono" style="letter-spacing:.2em;color:var(--red)">⚠ SYSTEMUHR GEHACKT</div><div class="heistclock mono">−${fmtDur(steal)}</div><p>${team ? 'MIDAS hat bemerkt, dass ihr anfangt zu rechnen. Er hat die Systemuhr gehackt und ' + Math.round(steal / 60) + ' Minuten vom gemeinsamen Countdown gestohlen.' : 'MIDAS hat ' + Math.round(steal / 60) + ' Minuten vom gemeinsamen Countdown gestohlen.'}<br>Prof. Kessler: Jetzt erst recht!</p></div>`;
+    document.body.appendChild(ov); setTimeout(() => ov.remove(), team ? 6500 : 4500); ov.onclick = () => ov.remove(); drawClock(true);
   }
+  /* Systemuhr-Hack: nur bei den HACK_TEAMS, ausgelöst durch die erste eingetippte Zahl */
+  if (window._hackL) document.removeEventListener('input', window._hackL, true);
+  window._hackL = e => {
+    if (!HACK_TEAMS.includes(d.i) || getSettings().teamHack === false || st.hack || st.phase !== 'puzzle') return;
+    const el = e.target; if (!el || el.tagName !== 'INPUT' || !['text', 'number', 'tel', 'search'].includes(el.type) || !$('#main') || !$('#main').contains(el) || !/[0-9]/.test(el.value || '')) return;
+    st.hack = 1; st.pen = (st.pen || 0) + PEN.hack; save(); phoneHeist(PEN.hack, true);
+  };
+  document.addEventListener('input', window._hackL, true);
   /* MIDAS-Angriffe kommen live vom Beamer */
   async function maybeAttack() {
     const dis = ctrl && ctrl.dis;
@@ -4255,9 +4266,10 @@ function groupPage(tok) {
     Sync.onStatus(n => { dotN = n; drawDot(); if (n) publish(); });
     Sync.onMsg((sub, o) => {
       if (sub !== 'ctrl' || typeof o.seq !== 'number' || (ctrl && o.seq <= ctrl.seq)) return;
+      const hadCtrl = !!ctrl;
       ctrl = { seq: o.seq, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null };
       ctrlAt = Date.now(); penAtCtrl = st.pen || 0; drawClock();
-      if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; save(); phoneHeist(Math.round(+o.heist.steal || 420)); }
+      if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; store.set(key, st); if (hadCtrl) drawClock(true); }
       if (!ctrl.dis && attacking && runAttack.cancel) runAttack.cancel();
       maybeAttack();
     });
@@ -4471,7 +4483,7 @@ function beamer(sidOverride) {
     const old = live[i] || {}; if (old.seq != null && o.seq <= old.seq && old.seen && Date.now() - old.seen < 120000) { live[i].seen = Date.now(); return; }
     const t = {
       seq: o.seq, phase: ['intro', 'puzzle', 'omega', 'done'].includes(o.phase) ? o.phase : 'intro', prog: Math.max(0, Math.min(1, +o.prog || 0)),
-      pen: Math.max(-600, Math.min(36000, Math.round(+o.pen || 0))), hints: o.hints | 0, fails: o.fails | 0, traps: o.traps | 0, atkOk: o.atkOk | 0, atkFails: o.atkFails | 0,
+      pen: Math.max(-600, Math.min(36000, Math.round(+o.pen || 0))), hints: o.hints | 0, fails: o.fails | 0, traps: o.traps | 0, hacks: o.hacks ? 1 : 0, atkOk: o.atkOk | 0, atkFails: o.atkFails | 0,
       lastAtk: o.lastAtk && typeof o.lastAtk.id === 'string' ? { id: o.lastAtk.id, secs: o.lastAtk.secs | 0 } : null,
       seen: Date.now(), doneLeft: old.doneLeft, omegaShown: old.omegaShown
     };
@@ -4480,6 +4492,7 @@ function beamer(sidOverride) {
       t.doneLeft = gameLeft(); if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
       SFX.ok(); say(`Team ${g.name} hat einen Splitter. Restzeit ${fmtDur(t.doneLeft)}. ${pick(Math.random, ['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.'])}`);
     } else if (t.phase === 'omega' && !old.omegaShown) { t.omegaShown = 1; SFX.alarm(); say(`Team ${g.name} steht vor Sicherheitsstufe Ω. Herr Lengle, Ihr Auftritt. Die Klasse schaut zu.`); }
+    if (t.hacks && !old.hacks) { SFX.alarm(); say(`Team ${g.name} tippt die erste Zahl ein. Wie vorhersehbar. Ich habe die Systemuhr gehackt: ${fmtDur(PEN.hack)} Minuten weniger auf dem Countdown.`); }
     if (t.traps > (old.traps || 0)) { SFX.bad(); say(`Team ${g.name} wollte mich über einen Köder abschalten. Ich habe es gemerkt. ${fmtDur(PEN.trap)} Minuten weniger auf dem Countdown. Köstlich.`); }
     else if (old.seq != null && t.pen - (old.pen || 0) >= 30 && t.hints > (old.hints || 0)) say(`Team ${g.name} kauft sich einen Tipp. Danke für die ${PEN.hint} Sekunden. Bezahlt hat die ganze Klasse.`);
     if (dis && t.lastAtk && t.lastAtk.id === dis.id && !(old.lastAtk && old.lastAtk.id === dis.id)) say(`Team ${g.name} hat meinen Angriff in ${t.lastAtk.secs} s abgewehrt. Hm.`);
@@ -4544,7 +4557,7 @@ function beamer(sidOverride) {
       const status = done ? '✔ Splitter geborgen' : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
       return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}" style="--tc:${TCOL[r.i]}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
         <span class="rk-mid"><span class="rk-n">${g.name}</span><span class="rk-st">${esc(status)}</span><span class="rk-b"><span style="width:${Math.round((done ? 1 : r.prog) * 100)}%"></span></span></span>
-        <span class="rk-right">${done && doneAt != null ? `<span class="rk-t mono">✔ ${fmtDur(doneAt)}</span><span class="rk-s mono ok">fertig bei</span>` : `<span class="rk-t mono ${r.pen > 0 ? 'neg' : ''}">${r.pen > 0 ? '−' + fmtDur(r.pen) : r.pen < 0 ? '+' + fmtDur(-r.pen) : '±0:00'}</span><span class="rk-s mono">vom Countdown${t && t.traps ? ' · 🍯' + t.traps : ''}</span>`}</span></div>`;
+        <span class="rk-right">${done && doneAt != null ? `<span class="rk-t mono">✔ ${fmtDur(doneAt)}</span><span class="rk-s mono ok">fertig bei</span>` : `<span class="rk-t mono ${r.pen > 0 ? 'neg' : ''}">${r.pen > 0 ? '−' + fmtDur(r.pen) : r.pen < 0 ? '+' + fmtDur(-r.pen) : '±0:00'}</span><span class="rk-s mono">vom Countdown${t && t.hacks ? ' · ⚡Hack' : ''}${t && t.traps ? ' · 🍯' + t.traps : ''}</span>`}</span></div>`;
     }).join('');
     $$('.rk2', $('#rank')).forEach(el => el.onclick = () => toggleGot(+el.dataset.i));
   }
