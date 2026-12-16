@@ -4239,7 +4239,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 26</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 27</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4263,7 +4263,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 26 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 27 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4607,7 +4607,9 @@ function groupPage(tok) {
       if (typeof o.round === 'string' && o.round && st.round !== o.round) {
         if (st.round) { // neue Runde am Beamer: Team-Fortschritt auf diesem Handy löschen
           store.set(key, { round: o.round }); store.set('trapUntil@' + (sid || 'x'), 0); store.set('traps@' + (sid || 'x'), 0);
-          location.reload(); return;
+          st.round = o.round; Sync.reset();
+          const r = document.createElement('div'); r.className = 'ovl'; r.innerHTML = '<div class="ovl-card"><div class="ovl-tag">↺ NEUSTART</div><div class="ovl-big">Das Spiel wurde neu gestartet.</div><p>Die Spielleitung hat alles zurückgesetzt. Euer Team fängt gleich wieder von vorne an.</p></div>';
+          document.body.appendChild(r); setTimeout(() => location.reload(), 2500); return;
         }
         st.round = o.round; save();
       }
@@ -5091,7 +5093,10 @@ function beamer(sidOverride) {
     $('#ngy', ov).onclick = () => {
       resetClock(); store.set('bmAutostart@' + sid, 0);
       window._passLock = false; window._askIntro = true;
-      ov.remove(); setTimeout(() => { location.hash = ''; }, 400);
+      // Neustart mehrfach senden, damit wirklich alle Handys ihn mitbekommen (auch bei langsamen Servern)
+      $('.card', ov).innerHTML = '<h3 style="margin-top:0">↺ Neustart läuft …</h3><p id="ngp">Alle Team-Handys werden zurückgesetzt.</p>';
+      let k = 0; const rp = setInterval(() => { pubCtrl(); if (++k >= 6) clearInterval(rp); }, 400);
+      setTimeout(() => { clearInterval(rp); ov.remove(); location.hash = ''; }, 2800);
     };
   };
   const startGame = () => { if (!T.running) { T.at = Date.now(); T.running = true; T.started = true; ended = false; saveT(); say(T.left < getSettings().minutes * 60 ? 'Weiter geht\'s. Ich habe die Pause genutzt, um reicher zu werden.' : 'Oh, ihr wollt spielen? Bitte. Die Uhr läuft. Und jeder Fehler gehört mir.'); SFX.alarm(); } drawStart(); };
