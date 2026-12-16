@@ -851,6 +851,22 @@ a.tc-go:hover{background:#FBF7EE}
 .rad-big.red{color:#FF7A86}.rad-big.gold{color:#E2C78E}.rad-big.green{color:#7FE0B0}
 .radar.shake{animation:shake .45s}
 @media(max-width:480px){.toast{flex-direction:column;align-items:flex-start;gap:2px}.toast b{font-size:1.15em}}
+/* v28.1 Vektor-Eingabe */
+.vecin{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.vlab{font:700 1.25em var(--mono);color:var(--navy);white-space:nowrap}
+.vcol{flex:1;position:relative;padding:6px 16px;max-width:260px}
+.vcol::before,.vcol::after{content:"";position:absolute;top:0;bottom:0;width:14px;border:2.5px solid var(--navy)}
+.vcol::before{left:0;border-right:0;border-radius:16px 0 0 16px}
+.vcol::after{right:0;border-left:0;border-radius:0 16px 16px 0}
+.cb-fields.vf{grid-template-columns:1fr;gap:6px;margin:0}
+.cb-fields.vf .fld{display:flex;align-items:center;gap:8px}
+.cb-fields.vf .fld>span:first-child{margin:0;width:22px;flex:none;font-family:var(--mono);font-size:.85em}
+.cb-fields.vf .numwrap{flex:1}
+.cb-fields.vf input{text-align:center;padding:8px 6px}
+.ov{position:relative;display:inline-block}
+.ov::before{content:"";position:absolute;left:5%;right:5%;top:-.12em;border-top:1.5px solid currentColor}
+.ov::after{content:"";position:absolute;right:2%;top:-.3em;width:.32em;height:.32em;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
+.vlab .ov{padding-top:.15em}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3654,10 +3670,11 @@ const TAUNTS_WRONG = [
 function codeBox(api, o) {
   const el = document.createElement('div'); el.className = 'codebox';
   el.innerHTML = `${o.title ? `<div class="cb-title">${o.title}</div>` : ''}
-  <div class="cb-fields">${o.fields.map((f, i) => `<label class="fld"><span>${f.label}</span>${f.num != null ? '<span class="numwrap"><button type="button" class="pm" data-pm="' + i + '" title="Vorzeichen wechseln">±</button>' : ''}<input data-i="${i}" ${f.num != null ? 'inputmode="decimal"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${f.ph || ''}">${f.num != null ? '</span>' : ''}</label>`).join('')}</div>
+  ${o.vec ? '<div class="vecin"><div class="vlab"><span class="ov">' + o.vec + '</span> =</div><div class="vcol">' : ''}<div class="cb-fields${o.vec ? ' vf' : ''}">${o.fields.map((f, i) => `<label class="fld"><span>${f.label}</span>${f.num != null ? '<span class="numwrap"><button type="button" class="pm" data-pm="' + i + '" title="Vorzeichen wechseln">±</button>' : ''}<input data-i="${i}" ${f.num != null ? 'inputmode="decimal"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${f.ph || ''}">${f.num != null ? '</span>' : ''}</label>`).join('')}</div>${o.vec ? '</div></div>' : ''}
   <button class="btn gold cb-go">${o.btn || 'Code prüfen'}</button><div class="cb-msg"></div>`;
   const ins = $$('input', el), msg = $('.cb-msg', el), go = $('.cb-go', el);
   $$('.pm', el).forEach(b => b.onclick = e => { e.preventDefault(); const x = ins[+b.dataset.pm]; if (x.disabled) return; const v = x.value.trim(); x.value = /^[-−–‒—]/.test(v) ? v.replace(/^[-−–‒—]\s*/, '') : '−' + v; x.focus(); SFX.click && SFX.click(); });
+  if (o.vec) ins.forEach((x, i) => x.addEventListener('input', () => { if (/[()]/.test(x.value)) x.value = x.value.replace(/[()]/g, ''); const v = x.value; if (!/[|;\/]/.test(v)) return; const p = v.split(/[|;\/]/).map(t => t.trim()).filter(Boolean); p.forEach((t, k) => { if (ins[i + k]) ins[i + k].value = t; }); const nx = ins[Math.min(ins.length - 1, i + p.length)]; nx && nx.focus(); }));
   const canon = () => ins.map((x, i) => { const f = o.fields[i]; return f.num != null ? numCanon(x.value, f.num) : norm(x.value); }).join('|');
   let t = null;
   function tickLock() {
@@ -3970,10 +3987,12 @@ Eine Längeneinheit entspricht 100 km, die Zeit t zählt in Minuten. Fangt den S
 Kontakt 1   T+0 min   A(<span class="g">2 | 1 | 3</span>)
 Kontakt 2   T+1 min   B(<span class="g">4 | 3 | 4</span>)
 <span class="c">Satellit fliegt geradlinig mit konstanter Geschwindigkeit.</span>`;
-      if (stage >= 2) t += `\n\n<span class="r">Kessler-Abfangdrohne</span> (startet bei T+0)
-h: x⃗ = (<span class="g">11 | 1 | 0</span>) + s · (<span class="g">−1 | 2 | 2</span>),  s in Minuten`;
-      if (stage >= 3) t += `\n\n<span class="r">Warnung:</span> Datenkern fliegt auf g weiter!
-MIDAS-Schutzschild  E: <span class="g">x₁ + 2x₂ + 2x₃ = 50</span>`;
+      if (stage >= 2) t += `\n\n<span class="r">Abfangdrohne</span> (Start bei T+0)
+h: <span class="ov">x</span> = (<span class="g">11|1|0</span>) + s·(<span class="g">−1|2|2</span>)
+<span class="c">s in Minuten</span>`;
+      if (stage >= 3) t += `\n\n<span class="r">Warnung:</span> Kern fliegt auf g weiter!
+MIDAS-Schutzschild
+E: <span class="g">x₁ + 2x₂ + 2x₃ = 50</span>`;
       if (stage >= 4) t += `\n\n<span class="c">Fangnetz bereit.</span> Es muss exakt im Eintrittswinkel
 zwischen Flugbahn und Schild stehen.`;
       log.innerHTML = t;
@@ -3987,14 +4006,14 @@ zwischen Flugbahn und Schild stehen.`;
     function show() {
       stg.innerHTML = '';
       if (stage === 1) stg.appendChild(codeBox(api, {
-        title: 'Stufe 1 von 4 · Kurs des Satelliten: Richtungsvektor von g (Weg pro Minute)', fields: [{ label: 'u₁', num: 0 }, { label: 'u₂', num: 0 }, { label: 'u₃', num: 0 }],
+        title: 'Stufe 1 von 4 · Kurs des Satelliten: Richtungsvektor von g (Weg pro Minute)', vec: 'u', fields: [{ label: 'u₁', num: 0 }, { label: 'u₂', num: 0 }, { label: 'u₃', num: 0 }],
         hash: "b1a9f14b", btn: 'Kurs bestätigen', onOk: () => { SFX.ok(); flash('KURS ERFASST', 'gold'); next(2); },
         wrong: c => c === '-2|-2|-1' ? 'MIDAS: Ihr lasst meinen Satelliten rückwärts fliegen? Er fliegt von A nach B.' : c === '4|3|4' ? 'MIDAS: Das ist der Punkt B, kein Richtungsvektor.' : c === '6|4|7' ? 'MIDAS: Addiert? Für die Richtung braucht ihr B minus A.' : null
       }));
       if (stage === 2) {
-        stg.innerHTML = okMsg('✔ Kurs erfasst: g: x⃗ = (2|1|3) + t·(2|2|1). Die Abfangdrohne ist gestartet.');
+        stg.innerHTML = okMsg('✔ Kurs erfasst: g: <span class="ov">x</span> = (2|1|3) + t·(2|2|1). Die Abfangdrohne ist gestartet.');
         stg.appendChild(codeBox(api, {
-          title: 'Stufe 2 von 4 · Abfangpunkt P: Wo treffen sich g und h?', fields: [{ label: 'x₁', num: 0 }, { label: 'x₂', num: 0 }, { label: 'x₃', num: 0 }],
+          title: 'Stufe 2 von 4 · Abfangpunkt P: Wo treffen sich g und h? (Ortsvektor von P)', vec: 'OP', fields: [{ label: 'x₁', num: 0 }, { label: 'x₂', num: 0 }, { label: 'x₃', num: 0 }],
           hash: "ce868713", btn: 'Drohne lenken', onOk: () => { SFX.ok(); fx = { k: 'hit', t: performance.now() }; rst.textContent = '● ZIEL GETROFFEN'; setTimeout(() => { fx = null; next(3); }, 2600); },
           wrong: c => { const p = pt(c); fx = { k: 'miss', t: performance.now() }; flash('VERFEHLT', 'red', 1400); setTimeout(() => { if (fx && fx.k === 'miss') fx = null; }, 2000);
             return onG(p) && !onH(p) ? 'MIDAS: Der Punkt liegt auf meiner Bahn, aber eure Drohne kommt dort nie vorbei. Hahaha.' : onH(p) && !onG(p) ? 'MIDAS: Da fliegt eure Drohne hin. Mein Satellit ist ganz woanders.' : 'MIDAS: Daneben! Setzt g und h gleich und löst nach t und s auf.'; }
@@ -4003,7 +4022,7 @@ zwischen Flugbahn und Schild stehen.`;
       if (stage === 3) {
         stg.innerHTML = okMsg('✔ Treffer bei P(8|7|6). Aber der Datenkern fliegt auf g weiter!');
         stg.appendChild(codeBox(api, {
-          title: 'Stufe 3 von 4 · Durchstoßpunkt D des Datenkerns durch den Schild E', fields: [{ label: 'x₁', num: 0 }, { label: 'x₂', num: 0 }, { label: 'x₃', num: 0 }],
+          title: 'Stufe 3 von 4 · Durchstoßpunkt D des Datenkerns durch den Schild E (Ortsvektor von D)', vec: 'OD', fields: [{ label: 'x₁', num: 0 }, { label: 'x₂', num: 0 }, { label: 'x₃', num: 0 }],
           hash: "ce0216cb", btn: 'Schildstelle markieren', onOk: () => { SFX.ok(); fx = { k: 'shield', t: performance.now() }; flash('ALARM IM SCHILD', 'red', 2000); setTimeout(() => { fx = null; next(4); }, 2400); },
           wrong: c => { const p = pt(c), e = p[0] + 2 * p[1] + 2 * p[2];
             return onG(p) && e !== 50 ? `MIDAS: Der Punkt liegt auf der Bahn, aber nicht im Schild. Eingesetzt in E kommt ${e} heraus, nicht 50.` : e === 50 && !onG(p) ? 'MIDAS: Der Punkt liegt im Schild, aber nicht auf der Flugbahn.' : 'MIDAS: Weder auf der Bahn noch im Schild. Setzt g koordinatenweise in E ein.'; }
@@ -4022,7 +4041,7 @@ zwischen Flugbahn und Schild stehen.`;
     box.appendChild(hintBox(api, 'c', [
       'Stufe 1 und 2: Der Richtungsvektor ist B − A (das ist der Weg in einer Minute). Für den Abfangpunkt setzt ihr (2|1|3) + t·(2|2|1) = (11|1|0) + s·(−1|2|2). Das sind drei Gleichungen für t und s.',
       'Stufe 3: Schreibt einen Punkt von g als (2 + 2t | 1 + 2t | 3 + t) und setzt ihn in x₁ + 2x₂ + 2x₃ = 50 ein. Das t setzt ihr dann wieder in g ein.',
-      'Stufe 4: Winkel zwischen Gerade und Ebene: sin α = |n⃗ · u⃗| / (|n⃗| · |u⃗|) mit n⃗ = (1|2|2) und u⃗ = (2|2|1). Achtung: Sinus, nicht Kosinus, und der Rechner muss auf Grad stehen.'
+      'Stufe 4: Winkel zwischen Gerade und Ebene: sin α = |<span class="ov">n</span> · <span class="ov">u</span>| / (|<span class="ov">n</span>| · |<span class="ov">u</span>|) mit <span class="ov">n</span> = (1|2|2) und <span class="ov">u</span> = (2|2|1). Achtung: Sinus, nicht Kosinus, und der Rechner muss auf Grad stehen.'
     ]));
   }
 };
