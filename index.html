@@ -3278,7 +3278,7 @@ const ATTACKS = {
         let a, d;
         if (geo) { a = 2 + Math.floor(R() * 5); d = 2 + Math.floor(R() * 2); for (let k = 0; k < 6; k++) arr.push(a * d ** k); }
         else { a = 12 + Math.floor(R() * 40); d = 7 + Math.floor(R() * 19); for (let k = 0; k < 6; k++) arr.push(a + d * k); }
-        const cand = arr.map((v, k) => k).filter(k => k > 0 && swapLast2(arr[k]) != null);
+        const cand = arr.map((v, k) => k).filter(k => k > 0 && swapLast2(arr[k]) != null && !arr.includes(swapLast2(arr[k])));
         if (!cand.length) continue;
         const w = pick(R, cand), items = arr.map(String); items[w] = String(swapLast2(arr[w]));
         return { q: 'MIDAS hat in dieser Zahlenfolge zwei Ziffern vertauscht. Tippt auf die manipulierte Zahl!', items, w, cols: 3 };
@@ -4171,7 +4171,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 23</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 24</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4195,7 +4195,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 23 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 24 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4789,7 +4789,9 @@ function beamer(sidOverride) {
     const s = getSettings();
     const act = s.active.filter(i => !got.includes(i)).length, all = GROUPS.length;
     $('#pg').style.width = ((all - act) / all * 100) + '%';
-    const fi = $('.finalin'); if (fi) { const r = act === 0 && s.active.length > 0; if (r && !fi.classList.contains('ready')) { say('Alle Splitter sind geborgen. Spielleitung, tragen Sie den Code ein. Wenn Sie sich trauen.'); setTimeout(() => $('#fin') && $('#fin').focus(), 300); } fi.classList.toggle('ready', r); }
+    const fi = $('.finalin'); if (fi) { const r = act === 0 && s.active.length > 0; if (r && !fi.classList.contains('ready')) { say('Alle Splitter sind geborgen. Jetzt müssen nur noch alle Teams ihre Position finden.'); setTimeout(() => $('#fin') && $('#fin').focus(), 300); } fi.classList.toggle('ready', r);
+      const allPos = r && s.active.every(i => got.includes(i) && (!live[i] || live[i].posOk || !live[i].seq));
+      if (allPos && !fi.dataset.pos) { fi.dataset.pos = 1; setTimeout(() => say('Alle Teams kennen ihre Position. Spielleitung, tragen Sie den Code ein. Wenn Sie sich trauen.'), 2500); } else if (!r) delete fi.dataset.pos; }
     const auto = GROUPS.map((g, i) => !s.active.includes(i) ? { L: dec(g.letter), p: posNum(i) } : null).filter(Boolean);
     const SL = store.get('slots@' + sid, {}), foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
     slots.innerHTML = Array.from({ length: 8 }, (_, k) => {
@@ -4826,7 +4828,7 @@ function beamer(sidOverride) {
       const doneAt = r.score;
       r.pen = (r.pen || 0) - (penBase[r.i] || 0);
       const om = !done && t && t.phase === 'omega';
-      const status = done ? '✔ Splitter geborgen' : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
+      const status = done ? (t && t.posOk ? '✔ Teil geschafft · feuert an' : t && t.seq ? '✔ Splitter · sucht Position' : '✔ Splitter geborgen') : !t ? 'noch nicht gescannt' : om ? 'Ω wartet auf Herrn Lengle' : phaseText(t);
       return `<div class="rk2 ${done ? 'done' : ''} ${om ? 'om' : ''}" data-i="${r.i}" style="--tc:${TCOL[r.i]}"><span class="rk-p">${k + 1}</span><span class="rk-sym">${g.sym}</span>
         <span class="rk-mid"><span class="rk-n">${g.name}</span><span class="rk-st">${esc(status)}</span><span class="rk-b"><span style="width:${Math.round((done ? 1 : r.prog) * 100)}%"></span></span></span>
         <span class="rk-right">${done && doneAt != null ? `<span class="rk-t mono">✔ ${fmtDur(doneAt)}</span><span class="rk-s mono ok">fertig bei</span>` : `<span class="rk-t mono ${r.pen > 0 ? 'neg' : ''}">${r.pen > 0 ? '−' + fmtDur(r.pen) : r.pen < 0 ? '+' + fmtDur(-r.pen) : '±0:00'}</span><span class="rk-s mono">vom Countdown${t && t.hacks ? ' · ⚡Hack' : ''}${t && t.traps ? ' · 🍯' + t.traps : ''}</span>`}</span></div>`;
