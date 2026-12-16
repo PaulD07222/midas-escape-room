@@ -867,6 +867,23 @@ a.tc-go:hover{background:#FBF7EE}
 .ov::before{content:"";position:absolute;left:5%;right:5%;top:-.12em;border-top:1.5px solid currentColor}
 .ov::after{content:"";position:absolute;right:2%;top:-.3em;width:.32em;height:.32em;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg)}
 .vlab .ov{padding-top:.15em}
+/* v28.2 Bestenliste */
+.brd{width:min(1150px,94vw);text-align:center}
+.brd .aw-h{margin-bottom:12px}
+.brd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.brd-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}
+.brd-list li{display:grid;grid-template-columns:2.4em 1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.06);border-left:5px solid var(--tc);opacity:0;animation:awin .5s ease var(--d) forwards}
+.brd-p{font:800 1.15em var(--mono);color:#E2C78E;font-size:1.35em}
+.brd-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.35em;font-weight:700;color:#fff}
+.brd-s{font:.85em var(--mono);color:#c9c2b2}
+.brd-l{font:700 .9em var(--mono);color:#E8A0A8;min-width:4.2em;text-align:right}
+.brd-aw{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.brd-aw .aw{padding:10px 8px}.brd-aw .aw-ic{font-size:1.7em}.brd-aw .aw-n{font-size:1.25em}.brd-aw .aw-d{font-size:.8em}
+.brd-f{margin-top:14px;font-size:.8em;color:#8d97a6}
+@media(max-width:900px){.brd-cols{grid-template-columns:1fr}}
+.brd-cols.one{grid-template-columns:minmax(0,720px);justify-content:center}
+.brd-n,.brd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brd-list li{grid-template-columns:2.4em minmax(0,1fr) auto auto}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3739,7 +3756,7 @@ function coinRain(ms = 7000) {
 }
 
 /* Das große Finale – wird auf Beamer und Handy gezeigt */
-async function playEnding(restText, onRestart, awards) {
+async function playEnding(restText, onRestart, awards, onBoard) {
   const c = document.createElement('div'); c.className = 'cine'; document.body.appendChild(c);
   const box = document.createElement('div'); box.style.maxWidth = '1100px'; c.appendChild(box);
   const skip = document.createElement('button'); skip.className = 'btn small ghost skip'; skip.textContent = 'Schließen ✕'; skip.onclick = () => c.remove(); c.appendChild(skip);
@@ -3780,7 +3797,7 @@ Danke. – A. K.`, 30);
   SFX.win(); coinRain(9000);
   const p4 = document.createElement('div'); p4.className = 'center';
   p4.innerHTML = `<div class="logo glitch" data-t="MISSION ERFÜLLT" style="font-size:clamp(1.8em,6vw,4em);letter-spacing:.12em">MISSION ERFÜLLT</div>${restText ? `<div class="mono" style="font-size:1.3em;color:var(--green)">${restText}</div>` : ''}`;
-  if (onRestart) { const r = document.createElement('div'); r.style.marginTop = '2.2em'; r.innerHTML = '<button class="btn ghost small">↺ Spiel neu starten</button>'; r.firstChild.onclick = () => { c.remove(); onRestart(); }; p4.appendChild(r); }
+  if (onBoard || onRestart) { const r = document.createElement('div'); r.className = 'row'; r.style.cssText = 'margin-top:2.2em;justify-content:center;gap:14px'; if (onBoard) { const bb = document.createElement('button'); bb.className = 'btn gold'; bb.textContent = '🏆 Bestenliste ansehen'; bb.onclick = () => onBoard(); r.appendChild(bb); } if (onRestart) { const rb = document.createElement('button'); rb.className = 'btn ghost small'; rb.textContent = '↺ Spiel neu starten'; rb.onclick = () => { c.remove(); onRestart(); }; r.appendChild(rb); } p4.appendChild(r); }
   box.appendChild(p4);
 }
 
@@ -4916,7 +4933,7 @@ function beamer(sidOverride) {
   const gameLeft = () => Math.max(0, nowLeft() - penSum());
   app().innerHTML = `<div class="bm bm2">
     <div class="bm-top"><div class="logo glitch" data-t="MIDAS">MIDAS</div><div class="grow"><div class="row" style="gap:8px"><div class="tag">Kommandozentrale${probe ? ' · PROBELAUF' : ''}</div><div class="tag" id="lv">Live: …</div></div><div class="prog" style="margin-top:10px"><div id="pg"></div></div></div>
-      <button class="btn small ghost" id="qrb" title="QR-Codes einblenden, die Uhr läuft weiter">▦ QR-Codes</button><button class="btn small ghost" id="ngb" title="Uhr und alle Spielstände zurücksetzen, zurück zur Startseite">↺ Spiel neu starten</button><button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
+      <button class="btn small ghost" id="qrb" title="QR-Codes einblenden, die Uhr läuft weiter">▦ QR-Codes</button><button class="btn small gold" id="bstb" style="display:none" title="Bestenliste und Auszeichnungen">🏆 Bestenliste</button><button class="btn small ghost" id="ngb" title="Uhr und alle Spielstände zurücksetzen, zurück zur Startseite">↺ Spiel neu starten</button><button class="btn small ghost" id="pp" title="Pause / Weiter">⏸ Pause</button>${muteBtn()}<button class="iconbtn" id="fs" title="Vollbild">⛶</button><button class="iconbtn" id="gear" title="Einstellungen">⚙</button></div>
     <div class="bm-left"><div class="mut mono">Goldene Transaktion in</div><div class="clkwrap"><div class="clock" id="clk">--:--</div><div id="penpop"></div></div>
       <div class="vmbox"><div class="mut mono" style="font-size:.75em;letter-spacing:.1em">MIDAS-VERMÖGEN · V(t) = V₀ · e<sup>kt</sup></div><div class="mono" id="vm">0 €</div></div>
       <div class="atkbar hidden" id="atk"></div><div class="feed" id="feed"></div></div>
@@ -5296,11 +5313,27 @@ function beamer(sidOverride) {
     r = best(T2, x => x.t.cheer ? x.t.cheer.n : null, 1); if (r) A.push({ ic: '📣', t: 'Fankurve', i: r.i, d: `${r.v}× angefeuert` });
     return A.map(a => ({ ...a, sym: GROUPS[a.i].sym, name: GROUPS[a.i].name, col: TCOL[a.i] }));
   }
+  /* Bestenliste: Platzierung aller Teams + Auszeichnungen (nach Spielende jederzeit aufrufbar) */
+  function showBoard() {
+    const old = $('.cine.board'); if (old) old.remove();
+    const S = getSettings(), rows = ranking(live, S.active), A = awards();
+    const c = document.createElement('div'); c.className = 'cine board'; document.body.appendChild(c);
+    const x = document.createElement('button'); x.className = 'btn small ghost skip'; x.textContent = 'Schließen ✕'; x.onclick = () => c.remove(); c.appendChild(x);
+    const medal = ['🥇', '🥈', '🥉'];
+    c.insertAdjacentHTML('beforeend', `<div class="brd"><div class="aw-h">Bestenliste</div><div class="brd-cols${A.length ? "" : " one"}"><ol class="brd-list">${rows.map((r, k) => { const g = GROUPS[r.i], t = r.t; const lost = t ? penaltyOf(t) - (penBase[r.i] || 0) : 0;
+      return `<li style="--tc:${TCOL[r.i]};--d:${k * .18}s"><span class="brd-p">${r.score != null && k < 3 ? medal[k] : (k + 1) + '.'}</span><span class="brd-n">${g.sym} ${esc(g.name)}</span><span class="brd-s">${r.score != null ? 'Splitter bei ' + fmt(Math.ceil(r.score)) : 'nicht fertig · ' + Math.round(r.prog * 100) + ' %'}</span><span class="brd-l">${lost > 0 ? '−' + fmtDur(lost) : lost < 0 ? '+' + fmtDur(-lost) : '±0:00'}</span></li>`; }).join('')}</ol>
+      ${A.length ? `<div class="aw-grid brd-aw">${A.map((a, k) => `<div class="aw" style="--tc:${a.col};--d:${.6 + k * .25}s"><div class="aw-ic">${a.ic}</div><div class="aw-t">${esc(a.t)}</div><div class="aw-n">${a.sym} ${esc(a.name)}</div><div class="aw-d">${esc(a.d)}</div></div>`).join('')}</div>` : ''}</div>
+      <div class="brd-f">Reihenfolge: wer seinen Splitter am frühesten geborgen hat. Rechts: wie viel Zeit das Team den Countdown gekostet hat.</div></div>`);
+    SFX.ok();
+  }
+  const showBst = () => { if ($('#bstb')) $('#bstb').style.display = ''; };
+  window._bmBoard = () => { showBst(); showBoard(); };
+  if ($('#bstb')) $('#bstb').onclick = showBoard;
   const tryFinal = async () => {
     if (H(norm(fin.value)) === FINAL_HASH) {
       const l = gameLeft(); T.left = nowLeft(); T.running = false; saveT();
       const best = ranking(live, getSettings().active)[0];
-      playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`, () => $('#ngb') && $('#ngb').click(), awards());
+      playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`, () => $('#ngb') && $('#ngb').click(), awards(), showBoard); showBst();
     } else { SFX.bad(); fin.classList.remove('shake'); void fin.offsetWidth; fin.classList.add('shake'); say('Falscher Code. Ich lache in Binär: 01001000 01000001 01001000 01000001.'); }
   };
   $('#fgo').onclick = tryFinal; fin.addEventListener('keydown', e => e.key === 'Enter' && tryFinal());
@@ -5381,8 +5414,9 @@ Jeder Cent dieser Welt fließt jetzt zu mir.
 
 … es sei denn, eure Spielleitung ist gnädig und gibt euch Nachspielzeit.`, 30);
   const k = document.createElement('div'); k.className = 'row'; k.style.marginTop = '24px';
-  k.innerHTML = `<button class="btn gold">Nachspielzeit (+5 min)</button><button class="btn ghost">Schließen</button>`; b.appendChild(k);
-  const [a, z] = $$('button', k);
+  k.innerHTML = `<button class="btn gold">Nachspielzeit (+5 min)</button><button class="btn ghost">🏆 Bestenliste</button><button class="btn ghost">Schließen</button>`; b.appendChild(k);
+  const [a, bl, z] = $$('button', k);
+  bl.onclick = () => { c.remove(); if (window._bmBoard) window._bmBoard(); };
   a.onclick = () => { c.remove(); if (window._bmExtra) window._bmExtra(300); };
   z.onclick = () => c.remove();
 }
