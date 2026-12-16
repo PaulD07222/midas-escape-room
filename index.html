@@ -779,6 +779,25 @@ a.tc-go:hover{background:#FBF7EE}
 .lk-yn{display:flex;flex-direction:column;align-items:center;gap:14px}
 .lk-no{color:#EDE6D6!important;border-color:rgba(226,199,142,.5)!important;background:transparent!important}
 .lk-no:hover{background:rgba(226,199,142,.12)!important}
+/* v23: Positionsfeld, Team-Endbildschirm, Anfeuern */
+.finx{position:relative;overflow:hidden;padding-top:6px}
+.fin-h{margin:.35em 0 .1em;font-size:clamp(1.4em,6vw,2em)}
+.fin-tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:130px;height:150px;margin:0 auto 16px;border-radius:16px;background:linear-gradient(160deg,#fff,#f6ecd2);border:2px solid var(--gold);box-shadow:0 10px 30px rgba(201,164,92,.35);animation:finpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.ftile-l{font-family:'Cormorant Garamond',Georgia,serif;font-size:4.2em;font-weight:700;line-height:1;color:var(--navy,#0E1A2B)}
+.ftile-p{font-size:.85em;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2,#a8843c);margin-top:6px}
+@keyframes finpop{from{transform:scale(.3) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.fin-burst{position:absolute;left:50%;top:150px;width:0;height:0;pointer-events:none}
+.fin-burst i{position:absolute;width:10px;height:10px;border-radius:2px;background:var(--gold);opacity:0;animation:finb 1.6s ease-out .25s forwards;transform:rotate(calc(var(--k)*25.7deg)) translateY(0)}
+.fin-burst i:nth-child(3n){background:var(--green)}.fin-burst i:nth-child(4n){background:#2c5d8f}
+@keyframes finb{0%{opacity:1;transform:rotate(calc(var(--k)*25.7deg)) translateY(0)}100%{opacity:0;transform:rotate(calc(var(--k)*25.7deg)) translateY(-170px)}}
+.cheers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cheer{font-size:.95em;padding:12px 8px;white-space:normal}
+.cheer.pop{animation:finpop .45s ease both}
+.cheerfx{position:fixed;left:50%;top:22%;z-index:9000;transform:translateX(-50%);background:#fff;border:3px solid var(--tc);border-radius:18px;padding:18px 34px;text-align:center;box-shadow:0 20px 60px rgba(14,26,43,.35);animation:cheerin .6s cubic-bezier(.2,1.5,.4,1) both;transition:opacity .6s,transform .6s}
+.cheerfx small{display:block;font-size:1.1em;letter-spacing:.08em;color:var(--tc);font-weight:700}
+.cheerfx b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2em,4.5vw,3.6em);color:#0E1A2B}
+.cheerfx.out{opacity:0;transform:translateX(-50%) translateY(-30px)}
+@keyframes cheerin{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3449,16 +3468,17 @@ const SFX = {
 
 /* ---------------- Daten ---------------- */
 const GROUPS = [
-  { name: 'ALPHA', sym: 'α', title: 'Der Kurs des Tages', sub: 'Subsystem 1 · Börsen-Feed', letter: "fw==", pos: "ekVZQ15DRUQPGBoPGW4PGBprRFBLQkYPGBpOT1gPGBpcT1hZSUJDT05PRE9EDxgaZF9GRlleT0ZGT0QPGBpcRUQPGBpMAlIDDxgaDxluDxgaUg9pGA9oGQ8YGg9vGA8SEg8TGA8YGhlSDxgaDxhoDxgaGA==" },
-  { name: 'BETA', sym: 'β', title: 'Die Kessler-Box', sub: 'Subsystem 2 · Serverraum', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpMD28YDxIaD2gYAhsDDxgaTA9pGQ9oaVgPGBpMAlIDDxgaDxluDxgaGQ9pGA9oHU8PH28CGFIPGBoPbxgPEhIPExgPGBoYAw==" },
-  { name: 'GAMMA', sym: 'γ', title: 'Die Kopien von MIDAS', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPa2gPGBpcRUQPGBoaDxgaSENZDxgaGA8YGg9pGQ9oaUhPWA8YGgIZUg9pGA9oGA8YGg9vGA8SEg8TGA8YGhhSAw8YGk5S" },
-  { name: 'DELTA', sym: 'δ', title: 'Die Wanderung der Bots', sub: 'Subsystem 4 · Bot-Netz', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBptWE9EUF1PWF4PGBpcRUQPGBoCElIPaRgPaBgPGBoPGGgPGBobAw8YGg8YbA8YGgJSD2kYD2gYDxgaD28YDxISDxMYDxgaGQMPGBpMD2kZD2hpWA8YGlIPGBoPbxgPEhwPExgPGBoPbxgPEhIPE28=" },
-  { name: 'EPSILON', sym: 'ε', title: 'Das Kryptex', sub: 'Subsystem 5 · Kesslers Tresor', letter: "cA==", pos: "ekVZQ15DRUQPGBoPGW4PGBp5Xk9DTV9ETQ8YGk5PWA8YGn5LRE1PRF5PDxgaS0QPGBpMAlIDDxgaDxluDxgaRkQCUgMPGBpDRw8YGnpfREFeDxgaAhsPGBoPHWkPGBoaAw==" },
-  { name: 'ZETA', sym: 'ζ', title: 'Die Chiffre', sub: 'Subsystem 6 · Mail-Server', letter: "bw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpmD2kZD2gcWV9ETQ8YGk5PWA8YGm1GT0NJQl9ETQ8YGhgPH28CUg8YGg9vGA8SEg8TGA8YGhkDDxgaDxluDxgaGxw=" },
-  { name: 'ETA', sym: 'η', title: 'Der Maulwurf', sub: 'Subsystem 7 · Personalakte', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpvWF1LWF5fRE1ZXU9YXg8YGk5PWA8YGmtfTU9EUEtCRg8YGk9DRE9ZDxgaTEtDWE9EDxgafQ9pGQ9oaVhMT0ZZDxgaR0NeDxgaTk9EDxgaeU9DXk9EDxgaGw8YaQ8YGhkPGGkPGBofDxhpDxgaHw8YaQ8YGh0PGGkPGBoT" },
-  { name: 'THETA', sym: 'θ', title: 'Der Turing-Test', sub: 'Subsystem 8 · MIDAS-Kern', letter: "eQ==", pos: "ekVZQ15DRUQPGBoPGW4PGBp9T0ROT1leT0ZGTw8YGlxFRA8YGkwCUgMPGBoPGW4PGBpSD2kYD2gZDxgaD28YDxISDxMYDxgaE1IPaRgPaBgPGBoPGGgPGBoY" }
+  { name: 'ALPHA', sym: 'α', title: 'Der Kurs des Tages', sub: 'Subsystem 1 · Börsen-Feed', letter: "fw==", pos: "ekVZQ15DRUQPGBoPGW4PGBprRFBLQkYPGBpOT1gPGBpcT1hZSUJDT05PRE9EDxgaZF9GRlleT0ZGT0QPGBpcRUQPGBpMAlIDDxgaDxluDxgaUg9pGA9oGQ8YGg9vGA8SEg8TGA8YGhlSDxgaDxhoDxgaGA==", posH: "3d8f2a5e" },
+  { name: 'BETA', sym: 'β', title: 'Die Kessler-Box', sub: 'Subsystem 2 · Serverraum', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpMD28YDxIaD2gYAhsDDxgaTA9pGQ9oaVgPGBpMAlIDDxgaDxluDxgaGQ9pGA9oHU8PH28CGFIPGBoPbxgPEhIPExgPGBoYAw==", posH: "a5da451a" },
+  { name: 'GAMMA', sym: 'γ', title: 'Die Kopien von MIDAS', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPa2gPGBpcRUQPGBoaDxgaSENZDxgaGA8YGg9pGQ9oaUhPWA8YGgIZUg9pGA9oGA8YGg9vGA8SEg8TGA8YGhhSAw8YGk5S", posH: "6081c1a8" },
+  { name: 'DELTA', sym: 'δ', title: 'Die Wanderung der Bots', sub: 'Subsystem 4 · Bot-Netz', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBptWE9EUF1PWF4PGBpcRUQPGBoCElIPaRgPaBgPGBoPGGgPGBobAw8YGg8YbA8YGgJSD2kYD2gYDxgaD28YDxISDxMYDxgaGQMPGBpMD2kZD2hpWA8YGlIPGBoPbxgPEhwPExgPGBoPbxgPEhIPE28=", posH: "bd3f1694" },
+  { name: 'EPSILON', sym: 'ε', title: 'Das Kryptex', sub: 'Subsystem 5 · Kesslers Tresor', letter: "cA==", pos: "ekVZQ15DRUQPGBoPGW4PGBp5Xk9DTV9ETQ8YGk5PWA8YGn5LRE1PRF5PDxgaS0QPGBpMAlIDDxgaDxluDxgaRkQCUgMPGBpDRw8YGnpfREFeDxgaAhsPGBoPHWkPGBoaAw==", posH: "7554684b" },
+  { name: 'ZETA', sym: 'ζ', title: 'Die Chiffre', sub: 'Subsystem 6 · Mail-Server', letter: "bw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpmD2kZD2gcWV9ETQ8YGk5PWA8YGm1GT0NJQl9ETQ8YGhgPH28CUg8YGg9vGA8SEg8TGA8YGhkDDxgaDxluDxgaGxw=", posH: "28f54571" },
+  { name: 'ETA', sym: 'η', title: 'Der Maulwurf', sub: 'Subsystem 7 · Personalakte', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpvWF1LWF5fRE1ZXU9YXg8YGk5PWA8YGmtfTU9EUEtCRg8YGk9DRE9ZDxgaTEtDWE9EDxgafQ9pGQ9oaVhMT0ZZDxgaR0NeDxgaTk9EDxgaeU9DXk9EDxgaGw8YaQ8YGhkPGGkPGBofDxhpDxgaHw8YaQ8YGh0PGGkPGBoT", posH: "fb474517" },
+  { name: 'THETA', sym: 'θ', title: 'Der Turing-Test', sub: 'Subsystem 8 · MIDAS-Kern', letter: "eQ==", pos: "ekVZQ15DRUQPGBoPGW4PGBp9T0ROT1leT0ZGTw8YGlxFRA8YGkwCUgMPGBoPGW4PGBpSD2kYD2gZDxgaD28YDxISDxMYDxgaE1IPaRgPaBgPGBoPGGgPGBoY", posH: "682634b5" }
 ];
 const TCOL = ['#2F5FA7', '#2E8A6E', '#7A4FA0', '#1F8A99', '#C27A2C', '#B23A48', '#5B8C3A', '#3D4C9E'];
+const CHEERS = ['Los, ihr schafft das!', 'Nicht aufgeben!', 'MIDAS hat keine Chance!', 'Wir glauben an euch!'];
 const FINAL_HASH = "1414c166";
 const OVERRIDE_HASH = "768b2222";
 
@@ -4151,7 +4171,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 22</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 23</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4175,7 +4195,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 22 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 23 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4325,7 +4345,7 @@ function teamKey(i, sid) { return sid ? `g${i}@${sid}` : 'g' + i; }
 function statusOf(i, st, mode) {
   return {
     i, seq: st.seq || 0, phase: st.phase || 'intro', prog: Math.round(progressOf(i, st) * 100) / 100,
-    pen: Math.round(st.pen || 0), hints: st.hintsUsed || 0, fails: st.fails || 0, traps: st.traps || 0, hacks: st.hack ? 1 : 0, round: st.round || '',
+    pen: Math.round(st.pen || 0), hints: st.hintsUsed || 0, fails: st.fails || 0, traps: st.traps || 0, hacks: st.hack ? 1 : 0, round: st.round || '', posOk: st.posOk ? 1 : 0, cheer: st.cheer || null,
     atkOk: st.atkOk || 0, atkFails: st.atkFails || 0, lastAtk: st.lastAtk || null, omega: mode > 0
   };
 }
@@ -4410,8 +4430,8 @@ function groupPage(tok) {
   }
   const probe = sid === 'probe';
   function stepper() {
-    const steps = [['intro', 'Auftrag'], ['puzzle', 'Rätsel'], ...(mode ? [['omega', 'Herr Lengle']] : []), ['done', 'Splitter']];
-    const cur = steps.findIndex(x => x[0] === st.phase);
+    const steps = [['intro', 'Auftrag'], ['puzzle', 'Rätsel'], ...(mode ? [['omega', 'Herr Lengle']] : []), ['done', 'Splitter'], ['fin', 'Geschafft']];
+    const cur = st.phase === 'done' && st.posOk ? steps.length - 1 : steps.findIndex(x => x[0] === st.phase);
     return `<div class="stepper">${steps.map((x, k) => `<div class="sp ${k < cur ? 'past' : k === cur ? 'now' : ''}"><span>${k < cur ? '✓' : k + 1}</span>${x[1]}</div>`).join('')}</div>`;
   }
   function shell(inner, cls = '') {
@@ -4537,14 +4557,39 @@ function groupPage(tok) {
         <div class="sp-face sp-back"><div style="font-size:4em">${G.sym}</div><div>KESSLER<br>SPLITTER</div><div style="margin-top:20px;font-size:.8em;opacity:.7">▸ antippen ◂</div></div>
         <div class="sp-face sp-front"><div class="mut mono" style="letter-spacing:.2em">${G.sym} ${G.name}</div><div class="sp-letter">${esc(L)}</div><div class="sp-pos">${esc(Pz)}</div></div>
       </div></div>
-      <div class="card"><h3>📊 Eure Bilanz</h3><div class="mono" style="line-height:1.8">Vom gemeinsamen Countdown abgezogen: <b style="color:var(--red)">${fmtDur(st.pen || 0)}</b> · Tipps: ${st.hintsUsed || 0} · Fehlversuche: ${st.fails || 0} · Köder: ${st.traps || 0} · Angriffe abgewehrt: ${st.atkOk || 0}</div></div>
-      <div class="card"><h3>📡 Nachricht an Team ${G.name}</h3>
-      <p style="margin:0">Bringt diesen Splitter zur <b>Kommandozentrale</b> (Beamer). Der Notabschaltcode besteht aus <b>allen acht</b> Splittern. Die Position verrät euch, an welche Stelle euer Buchstabe gehört. Stellt euch mit den anderen Teams in die richtige Reihenfolge!</p></div>
-      <div class="card"><h3>☢ Notabschaltcode</h3><p style="margin:0">Habt ihr das Wort aus allen acht Splittern? Dann <b>sagt es eurer Spielleitung</b>. Nur sie kann MIDAS in der Kommandozentrale am Beamer abschalten.</p></div>`);
+      <div class="card"><h3>📍 Wohin gehört euer Buchstabe?</h3><p style="margin:0 0 6px">Löst das Rätsel auf dem Splitter. Es verrät euch, an welcher <b>Stelle</b> euer Buchstabe im Notabschaltcode steht (1 bis 8).</p><div id="pcb"></div></div>`);
+    $('#pcb', m).appendChild(codeBox(api, {
+      fields: [{ label: 'Stelle im Lösungswort', num: 0 }], hashes: [G.posH], btn: 'Position bestätigen',
+      onOk: async () => { SFX.win(); await flash('POSITION<br>BESTÄTIGT', 'ok', 1500); st.posOk = Date.now(); save(); publish(); render(); },
+      wrong: () => ['MIDAS: Falsche Stelle. Damit schaltet ihr höchstens einen Toaster ab.', 'MIDAS: Nein. Rechnet nochmal nach.', 'MIDAS: So wird das nie ein Wort.', 'MIDAS: Ich liebe es, wenn ihr euch verrechnet.'][st.fails % 4]
+    }));
     const sp = $('#sp', m); sp.onclick = () => { sp.classList.toggle('flip'); SFX.click(); };
     if (!st.seenCard) { setTimeout(() => { sp.classList.add('flip'); SFX.win(); }, 900); st.seenCard = true; save(); } else sp.classList.add('flip');
   }
-  function render() { ({ intro: renderIntro, puzzle: renderPuzzle, omega: renderOmega, done: renderDone })[st.phase](); }
+  function renderFin() {
+    const L = dec(G.letter), P = ['', 'EPSILON', 'ALPHA', 'THETA', 'GAMMA', 'ETA', 'BETA', 'ZETA', 'DELTA'].indexOf(G.name);
+    const m = shell(`<div class="finx center">
+      <div class="fin-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>
+      <div class="tag" style="border-color:var(--green);color:var(--green)">Teil erfüllt</div>
+      <h2 class="fin-h">Team ${G.name}: Euer Teil ist geschafft!</h2>
+      <p class="mut" style="margin:.2em 0 14px">Euer Splitter ist gesichert. MIDAS fehlt jetzt ein Stück seines Codes.</p>
+      <div class="fin-tile"><div class="ftile-l">${esc(L)}</div><div class="ftile-p">Stelle ${P}</div></div>
+      <div class="card" style="text-align:left"><h3>📣 Jetzt seid ihr die Fans</h3><p style="margin:0 0 10px">Die anderen Teams kämpfen noch. Feuert sie an! Jeder Knopf erscheint groß am Beamer.</p>
+        <div class="cheers">${CHEERS.map((t, k) => `<button class="btn ghost cheer" data-k="${k}">${esc(t)}</button>`).join('')}</div><div class="cb-msg" id="chm"></div></div>
+      <div class="card" style="text-align:left"><h3>🏁 Fürs Finale</h3><p style="margin:0">Wenn alle Teams fertig sind, kommt ihr nach vorne und stellt euch an <b>Stelle ${P}</b> auf. Sagt dann der Spielleitung euren Buchstaben <b>${esc(L)}</b>.</p></div>
+      <div class="card" style="text-align:left"><h3>📊 Eure Bilanz</h3><div class="mono" style="line-height:1.8">Vom gemeinsamen Countdown abgezogen: <b style="color:var(--red)">${fmtDur(st.pen || 0)}</b> · Tipps: ${st.hintsUsed || 0} · Fehlversuche: ${st.fails || 0} · Köder: ${st.traps || 0} · Angriffe abgewehrt: ${st.atkOk || 0}</div></div>
+    </div>`);
+    let last = 0;
+    $$('.cheer', m).forEach(b => b.onclick = () => {
+      const now = Date.now(), msg = $('#chm', m);
+      if (now - last < 5000) { msg.className = 'cb-msg bad'; msg.textContent = 'Kurz durchatmen, gleich wieder.'; return; }
+      last = now; SFX.click(); st.cheer = { n: ((st.cheer && st.cheer.n) || 0) + 1, k: +b.dataset.k }; save(); publish();
+      msg.className = 'cb-msg ok'; msg.textContent = '✔ Am Beamer angezeigt';
+      b.classList.add('pop'); setTimeout(() => b.classList.toggle('pop', false), 500);
+    });
+    if (!st.finSeen) { st.finSeen = 1; save(); SFX.win(); }
+  }
+  function render() { if (st.phase === 'done' && st.posOk) return renderFin(); ({ intro: renderIntro, puzzle: renderPuzzle, omega: renderOmega, done: renderDone })[st.phase](); }
   render(); publish();
 }
 
@@ -4648,6 +4693,12 @@ function beamer(sidOverride) {
   </div>`;
   bindMute();
   const feed = $('#feed'), slots = $('#slots');
+  const cheerFx = (g, text) => {
+    const d = document.createElement('div'); d.className = 'cheerfx';
+    d.style.setProperty('--tc', (TCOL && TCOL[g.i != null ? g.i : GROUPS.indexOf(g)]) || 'var(--gold)');
+    d.innerHTML = '<small></small><b></b>'; d.firstChild.textContent = '📣 Team ' + g.name; d.lastChild.textContent = text;
+    document.body.appendChild(d); SFX.click(); setTimeout(() => d.classList.add('out'), 3800); setTimeout(() => d.remove(), 4500);
+  };
   const say = (t, cls = '') => { $$('.fm', feed).forEach(x => x.classList.add('old')); const d = document.createElement('div'); d.className = 'fm ' + cls; feed.appendChild(d); typeText(d, 'MIDAS: ' + t, 26, false); while (feed.children.length > 3) feed.firstChild.remove(); };
   const saveLive = () => store.set('live@' + sid, live);
   const isOnline = i => live[i] && Date.now() - (live[i].seen || 0) < 60000;
@@ -4702,13 +4753,16 @@ function beamer(sidOverride) {
       seq: o.seq, phase: ['intro', 'puzzle', 'omega', 'done'].includes(o.phase) ? o.phase : 'intro', prog: Math.max(0, Math.min(1, +o.prog || 0)),
       pen: Math.max(-600, Math.min(36000, Math.round(+o.pen || 0))), hints: o.hints | 0, fails: o.fails | 0, traps: o.traps | 0, hacks: o.hacks ? 1 : 0, atkOk: o.atkOk | 0, atkFails: o.atkFails | 0,
       lastAtk: o.lastAtk && typeof o.lastAtk.id === 'string' ? { id: o.lastAtk.id, secs: o.lastAtk.secs | 0 } : null,
-      seen: Date.now(), doneLeft: old.doneLeft, omegaShown: old.omegaShown, round
+      seen: Date.now(), doneLeft: old.doneLeft, omegaShown: old.omegaShown, round,
+      posOk: o.posOk ? 1 : 0, cheer: o.cheer && Number.isInteger(o.cheer.n) && Number.isInteger(o.cheer.k) && o.cheer.k >= 0 && o.cheer.k < CHEERS.length ? { n: o.cheer.n, k: o.cheer.k } : null
     };
     const g = GROUPS[i];
     if (t.phase === 'done' && old.phase !== 'done' && t.doneLeft == null) {
       t.doneLeft = gameLeft(); if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
       SFX.ok(); say(`Team ${g.name} hat einen Splitter. Restzeit ${fmtDur(t.doneLeft)}. ${pick(Math.random, ['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.'])}`);
     } else if (t.phase === 'omega' && !old.omegaShown) { t.omegaShown = 1; SFX.alarm(); say(`Team ${g.name} steht vor Sicherheitsstufe Ω. Herr Lengle, Ihr Auftritt. Die Klasse schaut zu.`); }
+    if (t.posOk && !old.posOk && old.seq != null) say(`Team ${g.name} kennt seine Position. Ihr glaubt also, ihr könnt mich zusammensetzen?`);
+    if (t.cheer && (!old.cheer || t.cheer.n > old.cheer.n) && old.seq != null) cheerFx(g, CHEERS[t.cheer.k]);
     if (t.hacks && !old.hacks) { SFX.alarm(); say(`Team ${g.name} tippt die erste Zahl ein. Wie vorhersehbar. Ich habe die Systemuhr gehackt: ${fmtDur(PEN.hack)} Minuten weniger auf dem Countdown.`); }
     if (t.traps > (old.traps || 0)) { SFX.bad(); say(`Team ${g.name} wollte mich über einen Köder abschalten. Ich habe es gemerkt. ${fmtDur(PEN.trap)} Minuten weniger auf dem Countdown. Köstlich.`); }
     else if (old.seq != null && t.pen - (old.pen || 0) >= 30 && t.hints > (old.hints || 0)) say(`Team ${g.name} kauft sich einen Tipp. Danke für die ${PEN.hint} Sekunden. Bezahlt hat die ganze Klasse.`);
