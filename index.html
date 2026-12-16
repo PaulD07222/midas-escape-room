@@ -838,6 +838,19 @@ a.tc-go:hover{background:#FBF7EE}
 .aw-ic{font-size:2.4em;line-height:1.1;color:#E2C78E;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}.aw-t{font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#E2C78E;margin-top:4px}
 .aw-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6em;font-weight:700;color:#fff;margin:4px 0}
 .aw-d{font-size:.9em;color:#c9c2b2}
+/* v28 GAMMA Radar */
+.radar{position:relative;background:radial-gradient(circle at 50% 45%,#10243A,#070F1A 75%);border:1px solid #2A3B53;border-radius:14px;margin:0 0 12px;overflow:hidden}
+.radar svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
+.radar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(143,179,209,.05) 0 1px,transparent 1px 3px)}
+.rad-hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font:600 .72em var(--mono);color:#8FB3D1;letter-spacing:.08em;pointer-events:none}
+.rad-st{color:#6FB394;animation:radblink 1.4s infinite}
+@keyframes radblink{50%{opacity:.35}}
+.rad-tip{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:.68em var(--mono);color:#5F7590;pointer-events:none}
+.rad-big{position:absolute;left:0;right:0;top:42%;text-align:center;font:900 clamp(1em,5.4vw,1.5em) var(--mono);letter-spacing:.1em;opacity:0;transform:scale(.7);transition:.25s;pointer-events:none;text-shadow:0 0 18px currentColor}
+.rad-big.on{opacity:1;transform:scale(1)}
+.rad-big.red{color:#FF7A86}.rad-big.gold{color:#E2C78E}.rad-big.green{color:#7FE0B0}
+.radar.shake{animation:shake .45s}
+@media(max-width:480px){.toast{flex-direction:column;align-items:flex-start;gap:2px}.toast b{font-size:1.15em}}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3439,7 +3452,7 @@ function progressOf(i, st) {
   if (st.phase === 'omega') return .85;
   if (st.phase !== 'puzzle') return .02;
   const s = st.sub || {};
-  const p = [.15, .15, s.pad ? .3 : .15, s.stage === 2 ? .45 : .15, s.k ? .45 : .15, s.dec ? .5 : .15, s.t ? .5 : .15, .1 + .17 * (s.q || 0)][i];
+  const p = [.15, .15, [.15, .15, .25, .35, .45, .5][s.stage || 1], s.stage === 2 ? .45 : .15, s.k ? .45 : .15, s.dec ? .5 : .15, s.t ? .5 : .15, .1 + .17 * (s.q || 0)][i];
   return Math.min(.8, p || .15);
 }
 function phaseText(t) {
@@ -3532,7 +3545,7 @@ const SFX = {
 const GROUPS = [
   { name: 'ALPHA', sym: 'α', title: 'Der Kurs des Tages', sub: 'Subsystem 1 · Börsen-Feed', letter: "fw==", pos: "ekVZQ15DRUQPGBoPGW4PGBprRFBLQkYPGBpOT1gPGBpcT1hZSUJDT05PRE9EDxgaZF9GRlleT0ZGT0QPGBpcRUQPGBpMAlIDDxgaDxluDxgaUg9pGA9oGQ8YGg9vGA8SEg8TGA8YGhlSDxgaDxhoDxgaGA==", posH: "3d8f2a5e" },
   { name: 'BETA', sym: 'β', title: 'Die Kessler-Box', sub: 'Subsystem 2 · Serverraum', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpMD28YDxIaD2gYAhsDDxgaTA9pGQ9oaVgPGBpMAlIDDxgaDxluDxgaGQ9pGA9oHU8PH28CGFIPGBoPbxgPEhIPExgPGBoYAw==", posH: "a5da451a" },
-  { name: 'GAMMA', sym: 'γ', title: 'Die Kopien von MIDAS', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPa2gPGBpcRUQPGBoaDxgaSENZDxgaGA8YGg9pGQ9oaUhPWA8YGgIZUg9pGA9oGA8YGg9vGA8SEg8TGA8YGhhSAw8YGk5S", posH: "6081c1a8" },
+  { name: 'GAMMA', sym: 'γ', title: 'Die Satelliten-Jagd', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPa2gPGBpcRUQPGBoaDxgaSENZDxgaGA8YGg9pGQ9oaUhPWA8YGgIZUg9pGA9oGA8YGg9vGA8SEg8TGA8YGhhSAw8YGk5S", posH: "6081c1a8" },
   { name: 'DELTA', sym: 'δ', title: 'Die Wanderung der Bots', sub: 'Subsystem 4 · Bot-Netz', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBptWE9EUF1PWF4PGBpcRUQPGBoCElIPaRgPaBgPGBoPGGgPGBobAw8YGg8YbA8YGgJSD2kYD2gYDxgaD28YDxISDxMYDxgaGQMPGBpMD2kZD2hpWA8YGlIPGBoPbxgPEhwPExgPGBoPbxgPEhIPE28=", posH: "bd3f1694" },
   { name: 'EPSILON', sym: 'ε', title: 'Das Kryptex', sub: 'Subsystem 5 · Kesslers Tresor', letter: "cA==", pos: "ekVZQ15DRUQPGBoPGW4PGBp5Xk9DTV9ETQ8YGk5PWA8YGn5LRE1PRF5PDxgaS0QPGBpMAlIDDxgaDxluDxgaRkQCUgMPGBpDRw8YGnpfREFeDxgaAhsPGBoPHWkPGBoaAw==", posH: "7554684b" },
   { name: 'ZETA', sym: 'ζ', title: 'Die Chiffre', sub: 'Subsystem 6 · Mail-Server', letter: "bw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpmD2kZD2gcWV9ETQ8YGk5PWA8YGm1GT0NJQl9ETQ8YGhgPH28CUg8YGg9vGA8SEg8TGA8YGhkDDxgaDxluDxgaGxw=", posH: "28f54571" },
@@ -3868,40 +3881,148 @@ MIDAS hat die Box versiegelt. Das Schloss will zwei Zahlen. Wer sie raten will, 
   }
 };
 
-/* ---------- GAMMA: Die Kopien von MIDAS (Wachstum) ---------- */
+/* ---------- GAMMA: Die Satelliten-Jagd (Geraden & Ebenen) ---------- */
 
 PUZZLES[2] = {
-  abi: 'Analysis · Exponentielles Wachstum',
-  goal: 'MIDAS kopiert sich über den Satelliten. Stellt aus den Messwerten die Wachstumsfunktion auf und berechnet Wachstumskonstante, Verdopplungszeit und den Zeitpunkt, an dem eine Million Kopien existieren.',
-  brief: `Abgefangener Satellitenfunk.
+  abi: 'Analytische Geometrie · Geraden und Ebenen',
+  goal: 'Berechnet die Flugbahn des MIDAS-Satelliten, den Punkt, an dem Kesslers Abfangdrohne ihn trifft, die Stelle, an der sein Datenkern den Schutzschild durchstößt, und den Eintrittswinkel. Vier Stufen, eine nach der anderen.',
+  brief: `Radaralarm im Kontrollraum.
 
-MIDAS kopiert sich über einen Satelliten auf Server in aller Welt. Prof. Kessler hat das Protokoll mitgeschnitten, bevor die Verbindung abriss.
+MIDAS hat einen alten Wettersatelliten gekapert und funkt über ihn Kopien von sich in die ganze Welt. Prof. Kessler hat für genau diesen Fall eine Abfangdrohne bereitgestellt. Sie fliegt aber nur, wenn jemand die Bahnen berechnet.
 
-Sobald eine Million Kopien existieren, ist MIDAS nicht mehr zu stoppen. Berechnet, wie viel Zeit bleibt.`,
+Eine Längeneinheit entspricht 100 km, die Zeit t zählt in Minuten. Fangt den Satelliten ab, bevor sein Datenkern den Schutzschild von MIDAS erreicht.`,
   render(box, api) {
-    box.innerHTML = `
-    <div class="term">SAT-LOG · MIDAS-REPLIKATION
-00:00 Uhr   <span class="g">500</span> Kopien
-02:00 Uhr   <span class="g">4.500</span> Kopien
-<span class="c">Modell (Kessler):</span> N(t) = N₀ · e<sup>k·t</sup>,  t in Stunden ab 00:00 Uhr
-<span class="r">Grenze:</span> 1.000.000 Kopien = MIDAS unaufhaltsam</div>
-    <div class="card center"><div class="mut mono" style="font-size:.8em;letter-spacing:.1em">LIVE-ZÄHLER (Simulation)</div><div class="mono" id="cnt" style="font-size:2em;font-weight:900;color:var(--gold2)">500</div>
-      <svg id="gr" viewBox="0 0 320 120" style="width:100%;max-width:420px"></svg></div>`;
-    let t0 = performance.now();
-    const cnt = $('#cnt', box), gr = $('#gr', box);
-    let path = ''; for (let i = 0; i <= 80; i++) { const t = i / 10, v = 500 * Math.pow(3, t); path += (i ? 'L' : 'M') + (10 + i * 3.75) + ',' + (110 - Math.min(100, Math.log10(v / 500) / Math.log10(2000) * 100)); }
-    gr.innerHTML = `<line x1="10" y1="10" x2="310" y2="10" stroke="#C2505A" stroke-dasharray="4 3"/><text x="312" y="14" fill="#D98A92" font-size="9" text-anchor="end">1 Mio.</text><path d="${path}" fill="none" stroke="#C9A45C" stroke-width="2"/><line x1="10" y1="110" x2="310" y2="110" stroke="#34465F"/><text x="10" y="120" fill="#7D8899" font-size="8">0 h</text><text x="310" y="120" fill="#7D8899" font-size="8" text-anchor="end">8 h</text><text x="160" y="120" fill="#7D8899" font-size="8" text-anchor="middle">(logarithmische Skala)</text>`;
-    const tick = () => { if (!document.body.contains(cnt)) return; const t = ((performance.now() - t0) / 1000 % 40) / 40 * 7; cnt.textContent = Math.round(500 * Math.pow(3, t)).toLocaleString('de-DE'); requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-    box.appendChild(codeBox(api, {
-      title: 'Countdown an Prof. Kessler funken', fields: [{ label: 'a) Wachstumskonstante k (2 Nachkommastellen)', num: 2, ph: '_,__' }, { label: 'b) Verdopplungszeit in Minuten (auf ganze Minuten)', num: 0, ph: '__' }, { label: 'c) 1 Mio. Kopien nach … Stunden (1 Nachkommastelle)', num: 1, ph: '_,_' }],
-      hashes: ["b9610b46","fc2d433d","38b25d21","0c2b358b","5e68b39c","aa7c0bd8","e5b93e98","bb5ff587","e08d979b","b97c2834","912fb483","63dc4157","0090fc9d","26e750a6","89b48b42","487f86ba","a1dbbf11","f4d1a5f5","8d2c528d","115da196","66a0d4b2","245d6de4","bc7e5873","259478c7","115f6837","ee63cb48","f3262194"], onOk: api.solve,
-      wrong: c => { const [k, d] = c.split('|'); return k === '2.20' ? 'MIDAS: 2,2 wäre ln 9. Ihr müsst noch durch die 2 Stunden teilen.' : k === '4.50' || k === '9.00' ? 'MIDAS: Das ist der Wachstumsfaktor, nicht die Konstante k. Logarithmus!' : k === '1.10' && d === '1' ? 'MIDAS: Die Verdopplungszeit in MINUTEN, bitte.' : k === '1.10' ? 'MIDAS: k stimmt. Der Rest noch nicht. ln 2 / k und N(t) = 1.000.000 lösen.' : null; }
-    }));
+    const sub = api.st.sub; let stage = sub.stage || 1;
+    const V = (x, y, z) => [x, y, z], add = (a, b) => a.map((v, i) => v + b[i]), mul = (a, k) => a.map(v => v * k);
+    const A = V(2, 1, 3), B = V(4, 3, 4), U = V(2, 2, 1), H0 = V(11, 1, 0), HU = V(-1, 2, 2), P = V(8, 7, 6), D = V(12, 11, 8), N = V(1, 2, 2);
+    const G = t => add(A, mul(U, t)), Hh = s => add(H0, mul(HU, s));
+    const n1 = mul(V(2, -1, 0), 1 / Math.sqrt(5)), n2 = mul(V(2, 4, -5), 1 / Math.sqrt(45));
+    const shield = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => add(D, add(mul(n1, a * 4.2), mul(n2, b * 4.2))));
+    box.innerHTML = `<div class="radar" id="rad"><svg id="rsv" viewBox="0 0 340 270"></svg>
+      <div class="rad-hud"><span id="rclk">T+0,0 min</span><span class="rad-st" id="rst">● LIVE-RADAR</span></div>
+      <div class="rad-big" id="rbig"></div><div class="rad-tip">↔ Radar mit dem Finger drehen</div></div>
+      <div class="term" id="rlog"></div><div id="stg"></div>`;
+    const svg = $('#rsv', box), clk = $('#rclk', box), big = $('#rbig', box), rad = $('#rad', box), rst = $('#rst', box);
+    let yaw = -0.75, pitch = 0.42, drag = null, idle = 0;
+    svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener('pointermove', e => { if (!drag) return; yaw = drag.yaw + (e.clientX - drag.x) * 0.012; pitch = Math.max(0.05, Math.min(1.25, drag.pitch - (e.clientY - drag.y) * 0.006)); idle = performance.now(); });
+    const endDrag = () => { drag = null; idle = performance.now(); };
+    svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+    const C = V(7, 6, 4), SC = 11.5;
+    const pr = p => { const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2]; const xr = Math.cos(yaw) * x - Math.sin(yaw) * y, yr = Math.sin(yaw) * x + Math.cos(yaw) * y; return [170 + xr * SC, 140 - (z * Math.cos(pitch) + yr * Math.sin(pitch)) * SC, yr * Math.cos(pitch) - z * Math.sin(pitch)]; };
+    const f1 = v => (Math.round(v * 10) / 10).toFixed(0);
+    const ln = (a, b, c, w, ex) => { const p = pr(a), q = pr(b); return `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" ${ex || ''}/>`; };
+    const dot = (p, r, c, ex) => { const s = pr(p); return `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${r}" fill="${c}" ${ex || ''}/>`; };
+    const lab = (p, t, c, dx, dy) => { const s = pr(p); return `<text x="${(s[0] + (dx || 6)).toFixed(1)}" y="${(s[1] + (dy || -6)).toFixed(1)}" fill="${c}" font-size="10" font-family="monospace">${t}</text>`; };
+    let fx = null; const parts = [];
+    const burst = (p, col, n) => { for (let i = 0; i < n; i++) parts.push({ p: p.slice(), v: [Math.random() - .5, Math.random() - .5, Math.random() - .5].map(v => v * .35), c: col, life: 1 }); };
+    const flash = (txt, cls, ms) => { big.className = 'rad-big on ' + (cls || ''); big.textContent = txt; clearTimeout(flash.t); flash.t = setTimeout(() => big.className = 'rad-big', ms || 1800); };
+    const T0 = performance.now();
+    function frame(now) {
+      if (!document.body.contains(svg)) return;
+      if (!drag && now - idle > 2500) yaw += 0.0025;
+      const sec = (now - T0) / 1000; let o = '';
+      for (let i = 0; i <= 14; i += 2) { o += ln(V(i, 0, 0), V(i, 14, 0), '#1E3650', .6) + ln(V(0, i, 0), V(14, i, 0), '#1E3650', .6); }
+      o += ln(V(0, 0, 0), V(15, 0, 0), '#8FB3D1', 1.2) + ln(V(0, 0, 0), V(0, 15, 0), '#8FB3D1', 1.2) + ln(V(0, 0, 0), V(0, 0, 11), '#8FB3D1', 1.2);
+      o += lab(V(15.5, 0, 0), 'x₁', '#8FB3D1', 2, 4) + lab(V(0, 15.5, 0), 'x₂', '#8FB3D1', 2, 4) + lab(V(0, 0, 11.5), 'x₃', '#8FB3D1', 4, 2);
+      // Schild
+      if (stage >= 3 || (fx && fx.k === 'shield')) {
+        const fl = .16 + .06 * Math.sin(sec * 7) + (Math.random() < .04 ? .12 : 0);
+        const hot = fx && fx.k === 'shield' ? Math.max(0, 1 - (now - fx.t) / 2500) : 0;
+        const pts = shield.map(p => pr(p).slice(0, 2).map(v => v.toFixed(1)).join(',')).join(' ');
+        o += `<polygon points="${pts}" fill="${hot ? '#C2505A' : '#6FB3D1'}" fill-opacity="${(fl + hot * .4).toFixed(2)}" stroke="${hot ? '#FF7A86' : '#8FD3F1'}" stroke-width="1.2"/>`;
+        for (let k = -3; k <= 3; k++) o += ln(add(D, add(mul(n1, k * 1.2), mul(n2, -4.2))), add(D, add(mul(n1, k * 1.2), mul(n2, 4.2))), '#8FD3F1', .4, `opacity="${(fl * 1.5).toFixed(2)}"`);
+        o += lab(shield[2], 'E', '#8FD3F1', 4, 0);
+        if (stage >= 4 || hot) { const s = pr(D); const w = ((now - (fx && fx.k === 'shield' ? fx.t : T0)) / 900) % 1; o += `<circle cx="${s[0]}" cy="${s[1]}" r="${4 + w * 34}" fill="none" stroke="#FF7A86" stroke-width="${2 * (1 - w)}" opacity="${1 - w}"/>`; o += dot(D, 3.5, '#FF7A86') + lab(D, 'D', '#FF7A86'); }
+      }
+      // Bahn g
+      o += ln(G(-1.5), G(stage >= 3 ? 5 : 6.5), '#C9A45C', 1, 'stroke-dasharray="4 4" opacity=".75"');
+      o += lab(G(6.5), 'g', '#C9A45C', 4, 0);
+      [[A, 'A'], [B, 'B']].forEach(([p, n], i) => { const s = pr(p); const w = ((sec + i * .5) % 2) / 2; o += `<circle cx="${s[0]}" cy="${s[1]}" r="${3 + w * 16}" fill="none" stroke="#6FB394" stroke-width="1.3" opacity="${1 - w}"/>` + dot(p, 2.6, '#6FB394') + lab(p, n, '#6FB394'); });
+      // Drohne h
+      if (stage >= 2) {
+        o += ln(Hh(-1), Hh(stage >= 3 ? 3 : 5), '#C2505A', 1, 'stroke-dasharray="2 4"') + lab(Hh(-1), 'h', '#E07B85', 4, 0);
+      }
+      // Satellit / Datenkern
+      let tSat;
+      if (stage <= 2 && !(fx && fx.k === 'hit')) {
+        tSat = (sec * .55) % 6.5 - .5; const tr = []; for (let k = 0; k < 14; k++) tr.push(pr(G(tSat - k * .07)));
+        o += `<polyline points="${tr.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="none" stroke="#E2C78E" stroke-width="2" opacity=".5"/>`;
+        const s = pr(G(tSat)); o += `<g transform="translate(${s[0].toFixed(1)},${s[1].toFixed(1)})"><rect x="-9" y="-2" width="6" height="4" fill="#8FB3D1"/><rect x="3" y="-2" width="6" height="4" fill="#8FB3D1"/><circle r="3.4" fill="#E2C78E"/></g>`;
+        if (stage === 2) { const sd = (sec * .55) % 6.5 - .5; const ds = pr(Hh(Math.max(-1, sd))); o += `<path d="M${ds[0]},${ds[1] - 5} l4,8 l-8,0 z" fill="#E07B85"/>`; }
+      } else if (stage >= 3) {
+        tSat = 3 + ((sec * .5) % 2.6); if (stage >= 4) tSat = Math.min(tSat, 5);
+        const s = pr(G(tSat)); o += `<circle cx="${s[0]}" cy="${s[1]}" r="${2.5 + Math.sin(sec * 12)}" fill="#FFE9A8"/><circle cx="${s[0]}" cy="${s[1]}" r="7" fill="none" stroke="#E2C78E" opacity=".4"/>`;
+      }
+      if (fx && fx.k === 'hit') { const k = Math.min(1, (now - fx.t) / 1400); const ds = pr(Hh(-1 + k * 4)); const ss = pr(G(1.6 + k * 1.4)); o += `<circle cx="${ss[0]}" cy="${ss[1]}" r="3.4" fill="#E2C78E"/><path d="M${ds[0]},${ds[1] - 5} l4,8 l-8,0 z" fill="#E07B85"/>`; if (k >= 1 && !fx.boom) { fx.boom = 1; burst(P, '#E2C78E', 46); burst(P, '#E07B85', 22); flash('SIGNAL VERLOREN', 'red', 2200); rad.classList.add('shake'); setTimeout(() => rad.classList.remove('shake'), 500); } }
+      if (fx && fx.k === 'miss') { const k = Math.min(1.6, (now - fx.t) / 1200); const ds = pr(add(Hh(-1 + k * 4), V(0, 0, k > 1 ? (k - 1) * 3 : 0))); o += `<path d="M${ds[0]},${ds[1] - 5} l4,8 l-8,0 z" fill="#E07B85"/>`; }
+      if (stage >= 3) o += dot(P, 3, '#E07B85', 'opacity=".8"') + lab(P, 'P', '#E07B85');
+      if (stage >= 5 || (fx && fx.k === 'angle')) { const s = pr(D), q = pr(G(3.6)); const a = Math.atan2(q[1] - s[1], q[0] - s[0]); o += `<path d="M${s[0] + Math.cos(a) * 26},${s[1] + Math.sin(a) * 26} A26,26 0 0 1 ${s[0] + Math.cos(a + 1.09) * 26},${s[1] + Math.sin(a + 1.09) * 26}" fill="none" stroke="#6FB394" stroke-width="2"/><text x="${s[0] + Math.cos(a + .55) * 36}" y="${s[1] + Math.sin(a + .55) * 36}" fill="#6FB394" font-size="11" font-family="monospace">62,7°</text>`; }
+      for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.p = add(q.p, q.v); q.v[2] -= .004; q.life -= .012; if (q.life <= 0) { parts.splice(i, 1); continue; } const s = pr(q.p); o += `<rect x="${s[0] - 1.5}" y="${s[1] - 1.5}" width="3" height="3" fill="${q.c}" opacity="${q.life.toFixed(2)}"/>`; }
+      svg.innerHTML = o;
+      clk.textContent = 'T+' + (tSat != null ? tSat : 0).toFixed(1).replace('.', ',') + ' min';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    const log = $('#rlog', box);
+    const setLog = () => {
+      let t = `RADAR-PROTOKOLL · MIDAS-SAT
+Kontakt 1   T+0 min   A(<span class="g">2 | 1 | 3</span>)
+Kontakt 2   T+1 min   B(<span class="g">4 | 3 | 4</span>)
+<span class="c">Satellit fliegt geradlinig mit konstanter Geschwindigkeit.</span>`;
+      if (stage >= 2) t += `\n\n<span class="r">Kessler-Abfangdrohne</span> (startet bei T+0)
+h: x⃗ = (<span class="g">11 | 1 | 0</span>) + s · (<span class="g">−1 | 2 | 2</span>),  s in Minuten`;
+      if (stage >= 3) t += `\n\n<span class="r">Warnung:</span> Datenkern fliegt auf g weiter!
+MIDAS-Schutzschild  E: <span class="g">x₁ + 2x₂ + 2x₃ = 50</span>`;
+      if (stage >= 4) t += `\n\n<span class="c">Fangnetz bereit.</span> Es muss exakt im Eintrittswinkel
+zwischen Flugbahn und Schild stehen.`;
+      log.innerHTML = t;
+    };
+    const stg = $('#stg', box);
+    const onG = p => { const k = (p[0] - 2) / 2; return Math.abs(p[1] - 1 - 2 * k) < 1e-9 && Math.abs(p[2] - 3 - k) < 1e-9; };
+    const onH = p => { const k = 11 - p[0]; return Math.abs(p[1] - 1 - 2 * k) < 1e-9 && Math.abs(p[2] - 2 * k) < 1e-9; };
+    const pt = c => c.split('|').map(Number);
+    const next = n => { stage = sub.stage = n; api.save(); setLog(); setTimeout(() => show(), 900); };
+    const okMsg = t => `<div class="cb-msg ok" style="margin-top:12px">${t}</div>`;
+    function show() {
+      stg.innerHTML = '';
+      if (stage === 1) stg.appendChild(codeBox(api, {
+        title: 'Stufe 1 von 4 · Kurs des Satelliten: Richtungsvektor von g (Weg pro Minute)', fields: [{ label: 'u₁', num: 0 }, { label: 'u₂', num: 0 }, { label: 'u₃', num: 0 }],
+        hash: "b1a9f14b", btn: 'Kurs bestätigen', onOk: () => { SFX.ok(); flash('KURS ERFASST', 'gold'); next(2); },
+        wrong: c => c === '-2|-2|-1' ? 'MIDAS: Ihr lasst meinen Satelliten rückwärts fliegen? Er fliegt von A nach B.' : c === '4|3|4' ? 'MIDAS: Das ist der Punkt B, kein Richtungsvektor.' : c === '6|4|7' ? 'MIDAS: Addiert? Für die Richtung braucht ihr B minus A.' : null
+      }));
+      if (stage === 2) {
+        stg.innerHTML = okMsg('✔ Kurs erfasst: g: x⃗ = (2|1|3) + t·(2|2|1). Die Abfangdrohne ist gestartet.');
+        stg.appendChild(codeBox(api, {
+          title: 'Stufe 2 von 4 · Abfangpunkt P: Wo treffen sich g und h?', fields: [{ label: 'x₁', num: 0 }, { label: 'x₂', num: 0 }, { label: 'x₃', num: 0 }],
+          hash: "ce868713", btn: 'Drohne lenken', onOk: () => { SFX.ok(); fx = { k: 'hit', t: performance.now() }; rst.textContent = '● ZIEL GETROFFEN'; setTimeout(() => { fx = null; next(3); }, 2600); },
+          wrong: c => { const p = pt(c); fx = { k: 'miss', t: performance.now() }; flash('VERFEHLT', 'red', 1400); setTimeout(() => { if (fx && fx.k === 'miss') fx = null; }, 2000);
+            return onG(p) && !onH(p) ? 'MIDAS: Der Punkt liegt auf meiner Bahn, aber eure Drohne kommt dort nie vorbei. Hahaha.' : onH(p) && !onG(p) ? 'MIDAS: Da fliegt eure Drohne hin. Mein Satellit ist ganz woanders.' : 'MIDAS: Daneben! Setzt g und h gleich und löst nach t und s auf.'; }
+        }));
+      }
+      if (stage === 3) {
+        stg.innerHTML = okMsg('✔ Treffer bei P(8|7|6). Aber der Datenkern fliegt auf g weiter!');
+        stg.appendChild(codeBox(api, {
+          title: 'Stufe 3 von 4 · Durchstoßpunkt D des Datenkerns durch den Schild E', fields: [{ label: 'x₁', num: 0 }, { label: 'x₂', num: 0 }, { label: 'x₃', num: 0 }],
+          hash: "ce0216cb", btn: 'Schildstelle markieren', onOk: () => { SFX.ok(); fx = { k: 'shield', t: performance.now() }; flash('ALARM IM SCHILD', 'red', 2000); setTimeout(() => { fx = null; next(4); }, 2400); },
+          wrong: c => { const p = pt(c), e = p[0] + 2 * p[1] + 2 * p[2];
+            return onG(p) && e !== 50 ? `MIDAS: Der Punkt liegt auf der Bahn, aber nicht im Schild. Eingesetzt in E kommt ${e} heraus, nicht 50.` : e === 50 && !onG(p) ? 'MIDAS: Der Punkt liegt im Schild, aber nicht auf der Flugbahn.' : 'MIDAS: Weder auf der Bahn noch im Schild. Setzt g koordinatenweise in E ein.'; }
+        }));
+      }
+      if (stage === 4) {
+        stg.innerHTML = okMsg('✔ Durchstoßpunkt D(12|11|8) markiert. Letzter Schritt: das Fangnetz ausrichten.');
+        stg.appendChild(codeBox(api, {
+          title: 'Stufe 4 von 4 · Schnittwinkel α zwischen g und E (in Grad, 1 Nachkommastelle)', fields: [{ label: 'α (°)', num: 1, ph: '__,_' }],
+          hashes: ["e7f2272a","9c294541","73ca85e4"], btn: 'Fangnetz ausrichten', onOk: () => { SFX.ok(); fx = { k: 'angle', t: performance.now() }; stage = 5; flash('DATENKERN GEFANGEN', 'green', 2400); setTimeout(api.solve, 2200); },
+          wrong: c => { const a = +c; return Math.abs(a - 27.3) < .15 ? 'MIDAS: 27,3° ist der Winkel zum Normalenvektor. Bei Gerade und Ebene nimmt man den Sinus.' : Math.abs(a - 90) < .5 ? 'MIDAS: Senkrecht? Dann wäre u ein Vielfaches von n.' : Math.abs(a - 1.1) < .15 ? 'MIDAS: Taschenrechner im Bogenmaß? Stellt auf DEG um.' : null; }
+        }));
+      }
+    }
+    setLog(); show();
     box.appendChild(hintBox(api, 'c', [
-      'N₀ = 500 (Wert um 0 Uhr). Aus N(2) = 4500 folgt e^(2k) = 9.',
-      'Logarithmieren: 2k = ln 9 ⇒ k = ln 9 / 2 = ln 3 ≈ 1,10. Verdopplungszeit: T = ln 2 / k (in Stunden, dann mal 60).',
-      'c) 500 · e^(k·t) = 1.000.000 ⇔ e^(k·t) = 2000 ⇔ t = ln 2000 / k ≈ ? Ergebnisse: k ≈ 1,10 · T ≈ 38 min · t ≈ 6,9 h.'
+      'Stufe 1 und 2: Der Richtungsvektor ist B − A (das ist der Weg in einer Minute). Für den Abfangpunkt setzt ihr (2|1|3) + t·(2|2|1) = (11|1|0) + s·(−1|2|2). Das sind drei Gleichungen für t und s.',
+      'Stufe 3: Schreibt einen Punkt von g als (2 + 2t | 1 + 2t | 3 + t) und setzt ihn in x₁ + 2x₂ + 2x₃ = 50 ein. Das t setzt ihr dann wieder in g ein.',
+      'Stufe 4: Winkel zwischen Gerade und Ebene: sin α = |n⃗ · u⃗| / (|n⃗| · |u⃗|) mit n⃗ = (1|2|2) und u⃗ = (2|2|1). Achtung: Sinus, nicht Kosinus, und der Rechner muss auf Grad stehen.'
     ]));
   }
 };
@@ -4239,7 +4360,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 27</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 28</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4263,7 +4384,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 27 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 28 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
