@@ -798,6 +798,46 @@ a.tc-go:hover{background:#FBF7EE}
 .cheerfx b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2em,4.5vw,3.6em);color:#0E1A2B}
 .cheerfx.out{opacity:0;transform:translateX(-50%) translateY(-30px)}
 @keyframes cheerin{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+/* v25: Überlastungsfenster (Handy) */
+.ovl{position:fixed;inset:0;z-index:8500;background:rgba(14,26,43,.92);display:flex;align-items:center;justify-content:center;padding:16px;animation:ovlin .35s ease both;transition:opacity .4s}
+.ovl.out{opacity:0}
+@keyframes ovlin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.ovl-card{width:100%;max-width:440px;background:#fff;border-radius:18px;padding:18px 18px 14px;border:3px solid var(--gold);box-shadow:0 0 0 6px rgba(201,164,92,.18),0 20px 60px rgba(0,0,0,.5);text-align:center}
+.ovl-tag{display:inline-block;font-weight:800;letter-spacing:.12em;font-size:.8em;color:#fff;background:#9E2B35;border-radius:99px;padding:4px 12px;animation:ovlblink 1s steps(2) infinite}
+@keyframes ovlblink{50%{opacity:.6}}
+.ovl-story{font-size:.92em;margin:10px 0 12px}
+.ovl-q{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65em;font-weight:700;line-height:1.2;margin:6px 0 12px;color:#0E1A2B}
+.ovl-row{gap:8px}.ovl-row input{flex:1;font-size:1.4em;text-align:center}
+.ovl-big{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9em;font-weight:700;margin:8px 0;color:#0E1A2B}
+.ovl-big.ok{color:var(--green)}.ovl-big.bad{color:#9E2B35}
+/* Beamer-Panel */
+.ovlp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8000;width:min(900px,86vw);background:#fff;border:4px solid #9E2B35;border-radius:22px;padding:22px 34px;text-align:center;box-shadow:0 30px 90px rgba(14,26,43,.45);animation:cheerin .5s cubic-bezier(.2,1.5,.4,1) both;transition:opacity .5s}
+.ovlp.out{opacity:0}
+.ovlp small{display:block;font-weight:800;letter-spacing:.1em;color:#9E2B35;font-size:1.05em}
+.ovlp-q{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2em,4.4vw,3.4em);font-weight:700;color:#0E1A2B;margin:10px 0}
+.ovlp-g{font-size:1.15em;color:var(--mut)}
+.ovlp-bar{height:10px;background:#eee3cc;border-radius:99px;margin-top:14px;overflow:hidden}.ovlp-bar i{display:block;height:100%;background:linear-gradient(90deg,#9E2B35,#C9A45C);transition:width .25s linear}
+.ovlp.win{border-color:var(--tc)}.ovlp.win small{color:var(--tc)}
+.ovlp-w{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2.4em,5vw,4em);font-weight:700;color:#0E1A2B;margin:6px 0}
+.ovlp.win .ovlp-w{color:var(--tc)}
+.ovlp.end{border-color:#777}
+/* Splitter-Kacheln */
+.tilefly{position:fixed;z-index:8200;width:180px;height:220px;border-radius:16px;background:linear-gradient(160deg,#fff,#f6ecd2);border:3px solid var(--tc);box-shadow:0 20px 60px rgba(14,26,43,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;animation:finpop .6s cubic-bezier(.2,1.6,.4,1) both;transition:left .9s cubic-bezier(.6,0,.3,1),top .9s cubic-bezier(.6,0,.3,1),width .9s,height .9s,border-radius .9s;overflow:hidden}
+.tilefly b{font-size:4em;line-height:1;color:var(--tc);transition:font-size .9s}
+.tilefly span{font-weight:700;letter-spacing:.08em;color:#0E1A2B}.tilefly small{color:var(--mut)}
+.tilefly.go{border-radius:8px}.tilefly.go b{font-size:1.6em}.tilefly.go span,.tilefly.go small{display:none}
+.slot.armed{border-style:solid;border-color:var(--tc);background:linear-gradient(160deg,#fff,#f6ecd2);position:relative}
+.slot.armed .sl-sym{position:absolute;top:2px;right:5px;font-style:normal;font-size:.8em;color:var(--tc);font-weight:700}
+.slot.land{animation:finpop .5s ease both}
+/* Auszeichnungen */
+.awards{text-align:center}
+.aw-h{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2em,4vw,3.2em);letter-spacing:.1em;color:#E2C78E;margin-bottom:18px}
+.aw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.aw{background:rgba(255,255,255,.06);border:2px solid var(--tc);border-radius:16px;padding:16px 12px;opacity:0;animation:awin .7s cubic-bezier(.2,1.5,.4,1) var(--d) forwards}
+@keyframes awin{from{opacity:0;transform:translateY(30px) scale(.8)}to{opacity:1;transform:none}}
+.aw-ic{font-size:2.4em;line-height:1.1;color:#E2C78E;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}.aw-t{font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#E2C78E;margin-top:4px}
+.aw-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.6em;font-weight:700;color:#fff;margin:4px 0}
+.aw-d{font-size:.9em;color:#c9c2b2}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3420,6 +3460,28 @@ function ranking(live, active) {
   });
 }
 
+/* ---------- Überlastungsfenster (Kopfrechen-Duell, alle Handys gleichzeitig) ----------
+   MIDAS braucht kurz seine ganze Rechenleistung. 30 s lang ist er verwundbar.
+   Alle Handys bekommen DIESELBE Aufgabe (gleicher Seed), das schnellste richtige Team
+   holt 1 Minute für den gemeinsamen Countdown zurück. */
+const OVL = { secs: 30, gain: 60, lock: 5 };
+function ovlTask(seed) {
+  const R = mulberry(seed >>> 0);
+  const ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const makers = [
+    () => { const a = ri(2, 4), n = ri(2, 3), b = ri(2, 3); return [`f(x) = ${a}x${sup(n)}. Berechnet f′(${b}).`, a * n * b ** (n - 1)]; },
+    () => { const p = pick(R, [15, 20, 25, 30, 40, 75]), N = 20 * ri(3, 20); return [`MIDAS stiehlt ${p} % von ${N.toLocaleString('de-DE')} €. Wie viel Euro?`, p * N / 100]; },
+    () => { const b = ri(4, 12); return [`∫ von 0 bis ${b} über 2x dx = ?`, b * b]; },
+    () => { const a = ri(3, 9), b = ri(3, 9); return [`e^(ln ${a}) · ${b} = ?`, a * b]; },
+    () => { const x = ri(3, 12), a = ri(3, 7), c = ri(5, 30); return [`Löst nach x auf: ${a}x + ${c} = ${a * x + c}`, x]; },
+    () => { const k = ri(2, 9), m = ri(10, 40); return [`ln(e${sup(k)}) + ${m} = ?`, k + m]; },
+    () => { const n = ri(4, 6); return [`Wie viele Möglichkeiten gibt es, ${n} Teams in eine Reihe zu stellen? (${n}!)`, [1, 1, 2, 6, 24, 120, 720][n]]; },
+    () => { const a = ri(2, 6), b = ri(2, 6); return [`Steigung der Tangente an f(x) = x² + ${a}x im Punkt x = ${b}?`, 2 * b + a]; }
+  ];
+  const [q, a] = pick(R, makers)();
+  return { q, a };
+}
+
 'use strict';
 /* =====================================================================
    PROTOKOLL MIDAS – ein Mathe-Escape-Room
@@ -3647,7 +3709,7 @@ function coinRain(ms = 7000) {
 }
 
 /* Das große Finale – wird auf Beamer und Handy gezeigt */
-async function playEnding(restText, onRestart) {
+async function playEnding(restText, onRestart, awards) {
   const c = document.createElement('div'); c.className = 'cine'; document.body.appendChild(c);
   const box = document.createElement('div'); box.style.maxWidth = '1100px'; c.appendChild(box);
   const skip = document.createElement('button'); skip.className = 'btn small ghost skip'; skip.textContent = 'Schließen ✕'; skip.onclick = () => c.remove(); c.appendChild(skip);
@@ -3679,6 +3741,12 @@ Er war die einzige Schwachstelle, die ich MIDAS nicht abtrainieren konnte.
 
 Danke. – A. K.`, 30);
   await sleep(4500); if (!c.isConnected) return; box.innerHTML = '';
+  if (awards && awards.length) {
+    const pa = document.createElement('div'); pa.className = 'awards'; box.appendChild(pa);
+    pa.innerHTML = `<div class="aw-h">Die Auszeichnungen</div><div class="aw-grid">${awards.map((a, k) => `<div class="aw" style="--tc:${a.col};--d:${k * 1.1}s"><div class="aw-ic">${a.ic}</div><div class="aw-t">${esc(a.t)}</div><div class="aw-n">${a.sym} Team ${esc(a.name)}</div><div class="aw-d">${esc(a.d)}</div></div>`).join('')}</div>`;
+    awards.forEach((a, k) => setTimeout(() => c.isConnected && SFX.ok(), 600 + k * 1100));
+    await sleep(1800 + awards.length * 1100 + 4500); if (!c.isConnected) return; box.innerHTML = '';
+  }
   SFX.win(); coinRain(9000);
   const p4 = document.createElement('div'); p4.className = 'center';
   p4.innerHTML = `<div class="logo glitch" data-t="MISSION ERFÜLLT" style="font-size:clamp(1.8em,6vw,4em);letter-spacing:.12em">MISSION ERFÜLLT</div>${restText ? `<div class="mono" style="font-size:1.3em;color:var(--green)">${restText}</div>` : ''}`;
@@ -4171,7 +4239,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 24</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 25</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4195,7 +4263,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 24 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 25 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4485,6 +4553,51 @@ function groupPage(tok) {
     else save();
     attacking = null;
   }
+  /* Überlastungsfenster: Kopfrechen-Duell vom Beamer */
+  let ovlEl = null, ovlId = null, ovlTimer = null;
+  function closeOvl() { clearInterval(ovlTimer); if (ovlEl) { ovlEl.classList.add('out'); const e = ovlEl; setTimeout(() => e.remove(), 400); } ovlEl = null; ovlId = null; }
+  function maybeOvl() {
+    const o = ctrl && ctrl.ovl;
+    if (!o) { if (ovlEl && !ovlEl.dataset.res) closeOvl(); return; }
+    if (st.phase === 'intro') return;
+    st.ovlSeen = st.ovlSeen || [];
+    if (o.win != null || o.end) {
+      if (!ovlEl || ovlId !== o.id || ovlEl.dataset.res) return;
+      ovlEl.dataset.res = 1; clearInterval(ovlTimer);
+      const g = GROUPS[o.win], mine = o.win === d.i;
+      $('.ovl-body', ovlEl).innerHTML = o.end && o.win == null
+        ? `<div class="ovl-big bad">Zu langsam.</div><p>MIDAS hat sich erholt. Keine Zeit zurück.</p>`
+        : `<div class="ovl-big ${mine ? 'ok' : ''}">${mine ? 'IHR WART AM SCHNELLSTEN!' : `Team ${esc(g ? g.name : '?')} war schneller.`}</div><p>MIDAS ist überlastet: <b>+${fmtDur(OVL.gain)} min</b> für den gemeinsamen Countdown.</p>`;
+      if (mine) SFX.win(); else SFX.ok();
+      if (!st.ovlSeen.includes(o.id)) { st.ovlSeen.push(o.id); if (mine) st.ovlWins = (st.ovlWins || 0) + 1; save(); }
+      setTimeout(closeOvl, 4500); return;
+    }
+    if (ovlId === o.id || st.ovlSeen.includes(o.id) || Date.now() > o.until) return;
+    ovlId = o.id; const OT = ovlTask(o.seed);
+    ovlEl = document.createElement('div'); ovlEl.className = 'ovl';
+    ovlEl.innerHTML = `<div class="ovl-card"><div class="ovl-tag">⚡ ÜBERLASTUNGSFENSTER</div>
+      <p class="ovl-story">MIDAS braucht gerade seine ganze Rechenleistung. Er ist für <b class="mono" id="ovs">${OVL.secs}</b> Sekunden verwundbar! Das schnellste Team holt <b>1 Minute</b> für alle zurück.</p>
+      <div class="ovl-body"><div class="ovl-q">${esc(OT.q)}</div>
+      <div class="row ovl-row"><input id="ova" inputmode="numeric" autocomplete="off" placeholder="Zahl"><button class="btn gold" id="ovg">Senden</button></div><div class="cb-msg" id="ovm"></div></div>
+      <small class="mut">Danach geht es genau dort weiter, wo ihr wart.</small></div>`;
+    document.body.appendChild(ovlEl); SFX.alarm();
+    try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) { }
+    const inp = $('#ova', ovlEl), msg = $('#ovm', ovlEl), go = $('#ovg', ovlEl);
+    ovlTimer = setInterval(() => { const r = Math.max(0, Math.ceil((o.until - Date.now()) / 1000)); const s = $('#ovs', ovlEl); if (s) s.textContent = r; if (r <= 0 && !ovlEl.dataset.res) { clearInterval(ovlTimer); setTimeout(() => { if (ovlEl && ovlId === o.id && !ovlEl.dataset.res) { if (!st.ovlSeen.includes(o.id)) { st.ovlSeen.push(o.id); save(); } closeOvl(); } }, 6000); } }, 250);
+    let lockTo = 0;
+    const send = () => {
+      if (Date.now() < lockTo || go.disabled) return;
+      const v = numCanon(inp.value, 0); if (!inp.value.trim()) return;
+      if (+v === OT.a) {
+        go.disabled = true; inp.disabled = true; SFX.ok(); msg.className = 'cb-msg ok'; msg.textContent = '✔ Richtig! Gesendet … wer war am schnellsten?';
+        if (sid) Sync.pub('ovl', { id: o.id, i: d.i, round: st.round || '', at: Date.now() });
+      } else {
+        SFX.bad(); lockTo = Date.now() + OVL.lock * 1000; go.disabled = true; inp.value = ''; msg.className = 'cb-msg bad'; msg.textContent = `✗ Falsch. MIDAS blockiert euch ${OVL.lock} Sekunden.`;
+        setTimeout(() => { if (go.isConnected && !inp.disabled) { go.disabled = false; msg.textContent = 'Nochmal!'; inp.focus(); } }, OVL.lock * 1000);
+      }
+    };
+    go.onclick = send; inp.addEventListener('keydown', e => e.key === 'Enter' && send()); setTimeout(() => inp.focus(), 300);
+  }
   if (sid) {
     Sync.reset(); Sync.start(sid, ['ctrl']);
     Sync.onStatus(n => { dotN = n; drawDot(); if (n) publish(); });
@@ -4498,11 +4611,12 @@ function groupPage(tok) {
         }
         st.round = o.round; save();
       }
-      ctrl = { seq: o.seq, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null };
+      ctrl = { seq: o.seq, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null,
+        ovl: o.ovl && typeof o.ovl.id === 'string' && Number.isFinite(+o.ovl.seed) ? { id: o.ovl.id.slice(0, 16), seed: +o.ovl.seed, until: +o.ovl.until || 0, win: Number.isInteger(o.ovl.win) && GROUPS[o.ovl.win] ? o.ovl.win : null, end: !!o.ovl.end } : null };
       ctrlAt = Date.now(); penAtCtrl = st.pen || 0; drawClock();
       if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; store.set(key, st); if (hadCtrl) drawClock(true); }
       if (!ctrl.dis && attacking && runAttack.cancel) runAttack.cancel();
-      maybeAttack();
+      maybeAttack(); maybeOvl();
     });
     clearInterval(window._hb); window._hb = setInterval(() => { publish(); }, 20000);
   }
@@ -4516,7 +4630,7 @@ function groupPage(tok) {
   function renderIntro() {
     const m = shell(`<div class="center" style="padding-top:4vh"><div class="tag">Verbindung hergestellt</div><h1 style="margin:.4em 0 .1em;font-size:1.9em">${G.title}</h1><div class="mut">${G.sub}</div></div>
       <div class="card"><div id="br" class="mono" style="font-size:.95em"></div></div>
-      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li></ol><p class="mut" style="margin:0">⏱ Es gibt nur <b>einen Countdown für die ganze Klasse</b>. Jeder Fehler eines Teams kostet alle Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr den gemeinsamen Countdown.</p></div>
+      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li><li>Ihr bekommt euren <b>Splitter</b>. Rechnet aus, an welcher Stelle euer Buchstabe steht, und gebt die Stelle ein.</li><li>Geschafft! Jetzt feuert ihr die anderen Teams an.</li></ol><p class="mut" style="margin:0 0 6px">⚡ Achtung: Irgendwann wird MIDAS kurz <b>überlastet</b>. Dann erscheint auf allen Handys eine Kopfrechenaufgabe. Das schnellste Team holt 1 Minute für alle zurück.</p><p class="mut" style="margin:0">⏱ Es gibt nur <b>einen Countdown für die ganze Klasse</b>. Jeder Fehler eines Teams kostet alle Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr den gemeinsamen Countdown.</p></div>
       <button class="btn gold hidden" id="st" style="width:100%">▶ Mission starten</button>`);
     typeText($('#br', m), P.brief, 20).then(() => $('#st', m).classList.remove('hidden'));
     $('#st', m).onclick = () => { SFX.click(); st.phase = 'puzzle'; st.startedAt = Date.now(); save(); render(); };
@@ -4683,6 +4797,8 @@ function beamer(sidOverride) {
     <details class="card"><summary><h3>⚡ Angriffe und Zeitraub</h3></summary>
       <label class="chk"><input type="checkbox" id="aa" ${S.autoAtk ? 'checked' : ''}> MIDAS-Angriffe automatisch (bei 25 % und 65 % der Zeit)</label>
       <div class="row"><select id="ak" style="flex:1">${ATTACK_KINDS.map(k => `<option value="${k}">${ATTACKS[k].name}</option>`).join('')}<option value="">Zufällig</option></select><button class="btn red small" id="ago">Angriff jetzt</button></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="oa" ${S.overload !== false ? 'checked' : ''}> Überlastungsfenster (Kopfrechen-Duell, +${OVL.gain / 60} min) automatisch bei 75 % der Zeit</label>
+      <div class="row" style="margin-top:6px"><button class="btn small" id="ogo">⚡ Überlastungsfenster jetzt</button></div>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="ha" ${S.heist ? 'checked' : ''}> Zeitraub-Hack (−${HEIST / 60} min) automatisch bei 45 % der Zeit</label>
       <button class="btn red small" id="hgo">Zeitraub jetzt auslösen</button></details>
     <details class="card"><summary><h3>📡 Verbindung und Spiel-ID</h3></summary><div id="lvd" class="mono" style="font-size:.9em"></div>
@@ -4704,9 +4820,58 @@ function beamer(sidOverride) {
   const isOnline = i => live[i] && Date.now() - (live[i].seen || 0) < 60000;
 
   /* ---- Steuersignal an alle Handys (Uhr + Angriff) ---- */
-  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, round, left: Math.round(gameLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, heist: store.get('heist@' + sid, null) }); };
+  /* ---- Überlastungsfenster (Kopfrechen-Duell) ---- */
+  let ovl = store.get('ovl@' + sid, null);
+  if (ovl && Date.now() > ovl.until + 15000) { ovl = null; store.set('ovl@' + sid, null); }
+  function ovlPanel() {
+    let el = $('#ovlp');
+    if (!ovl) { if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 500); } return; }
+    if (!el) { el = document.createElement('div'); el.id = 'ovlp'; el.className = 'ovlp'; document.body.appendChild(el); }
+    const OT = ovlTask(ovl.seed), left = Math.max(0, Math.ceil((ovl.until - Date.now()) / 1000));
+    if (ovl.win != null) { const g = GROUPS[ovl.win]; el.className = 'ovlp win'; el.style.setProperty('--tc', TCOL[ovl.win]); el.innerHTML = `<small>⚡ Überlastungsfenster geknackt</small><div class="ovlp-w">${g.sym} Team ${esc(g.name)}</div><div class="ovlp-g">war am schnellsten · +${fmtDur(OVL.gain)} min für alle</div><div class="mut mono">Lösung: ${OT.a}</div>`; return; }
+    if (ovl.end) { el.className = 'ovlp end'; el.innerHTML = `<small>⚡ Überlastungsfenster geschlossen</small><div class="ovlp-w">Zu langsam.</div><div class="mut mono">Lösung: ${OT.a}</div>`; return; }
+    el.className = 'ovlp'; el.innerHTML = `<small>⚡ ÜBERLASTUNGSFENSTER · MIDAS ist ${left} s verwundbar</small><div class="ovlp-q">${esc(OT.q)}</div><div class="ovlp-g">Schnellstes Team auf dem Handy holt +${fmtDur(OVL.gain)} min für alle</div><div class="ovlp-bar"><i style="width:${left / OVL.secs * 100}%"></i></div>`;
+  }
+  function startOverload() {
+    if (ovl || dis || !T.running) return false;
+    ovl = { id: rid(6), seed: Math.floor(Math.random() * 1e9), at: Date.now(), until: Date.now() + OVL.secs * 1000, win: null, end: false };
+    store.set('ovl@' + sid, ovl); pubCtrl(); SFX.alarm(); ovlPanel();
+    say('Moment … ich brauche meine ganze Rechenleistung … nur ganz kurz …');
+    return true;
+  }
+  function finishOverload() {
+    store.set('ovl@' + sid, ovl); pubCtrl(); ovlPanel();
+    setTimeout(() => { ovl = null; store.set('ovl@' + sid, null); pubCtrl(); ovlPanel(); }, 7000);
+  }
+  function onOvl(o) {
+    if (!ovl || !o || o.id !== ovl.id || ovl.win != null || ovl.end || o.round !== round) return;
+    if (!Number.isInteger(o.i) || !GROUPS[o.i] || Date.now() > ovl.until + 2500) return;
+    ovl.win = o.i; const g = GROUPS[o.i];
+    const wins = store.get('ovlWin@' + sid, []); wins.push(o.i); store.set('ovlWin@' + sid, wins);
+    bmPenalty(-OVL.gain, g); SFX.win();
+    say(`Team ${g.name} hat mein Überlastungsfenster ausgenutzt. ${fmtDur(OVL.gain)} Minute zurück. Das … tat weh.`);
+    finishOverload();
+  }
+  function ovlTick() {
+    if (!ovl) return;
+    if (ovl.win == null && !ovl.end && Date.now() > ovl.until + 2500) { ovl.end = true; say('Zu langsam. Ich bin wieder bei voller Leistung.'); finishOverload(); }
+    else if (ovl.win == null && !ovl.end) ovlPanel();
+  }
+  /* Splitter-Kachel fliegt verdeckt an ihre Stelle (Buchstabe trägt die Spielleitung ein) */
+  function tileFly(i) {
+    const p = posNum(i), g = GROUPS[i], slot = $(`#slots input[data-p="${p}"]`); if (!slot) { delete window._fly[i]; return; }
+    const r = slot.parentElement.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'tilefly'; f.style.setProperty('--tc', TCOL[i]);
+    f.innerHTML = `<b>${g.sym}</b><span>Team ${esc(g.name)}</span><small>Stelle ${p}</small>`;
+    document.body.appendChild(f); SFX.click();
+    const W = window.innerWidth, H = window.innerHeight;
+    f.style.left = (W / 2 - 90) + 'px'; f.style.top = (H / 2 - 110) + 'px';
+    setTimeout(() => { f.classList.add('go'); f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = r.height + 'px'; }, 1300);
+    setTimeout(() => { f.remove(); delete window._fly[i]; drawTiles(); const sl = $(`#slots input[data-p="${p}"]`); if (sl) { sl.parentElement.classList.add('land'); } SFX.ok(); }, 2300);
+  }
+  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, round, left: Math.round(gameLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, ovl: ovl ? { id: ovl.id, seed: ovl.seed, until: ovl.until, win: ovl.win, end: ovl.end } : null, heist: store.get('heist@' + sid, null) }); };
   function startAttack(kind) {
-    if (dis) return;
+    if (dis || ovl) return;
     kind = kind || ATTACK_KINDS[Math.floor(Math.random() * ATTACK_KINDS.length)];
     dis = { id: rid(6), kind, at: Date.now() }; store.set('dis@' + sid, dis); pubCtrl();
     SFX.alarm(); say(pick(Math.random, ['Zeit für ein kleines Update. Auf EUREN Bildschirmen.', 'Ich habe mich gelangweilt. Also greife ich an.', 'Achtung, Manipulation läuft. Findet meinen Fehler, wenn ihr könnt.']));
@@ -4761,6 +4926,7 @@ function beamer(sidOverride) {
       t.doneLeft = gameLeft(); if (!got.includes(i)) { got.push(i); store.set('got@' + sid, got); }
       SFX.ok(); say(`Team ${g.name} hat einen Splitter. Restzeit ${fmtDur(t.doneLeft)}. ${pick(Math.random, ['Das war nur Glück.', 'Ich rechne neu.', 'Ihr werdet lästig.'])}`);
     } else if (t.phase === 'omega' && !old.omegaShown) { t.omegaShown = 1; SFX.alarm(); say(`Team ${g.name} steht vor Sicherheitsstufe Ω. Herr Lengle, Ihr Auftritt. Die Klasse schaut zu.`); }
+    if (t.posOk && !old.posOk && old.seq != null) { (window._fly = window._fly || {})[i] = 1; setTimeout(() => tileFly(i), 50); }
     if (t.posOk && !old.posOk && old.seq != null) say(`Team ${g.name} kennt seine Position. Ihr glaubt also, ihr könnt mich zusammensetzen?`);
     if (t.cheer && (!old.cheer || t.cheer.n > old.cheer.n) && old.seq != null) cheerFx(g, CHEERS[t.cheer.k]);
     if (t.hacks && !old.hacks) { SFX.alarm(); say(`Team ${g.name} tippt die erste Zahl ein. Wie vorhersehbar. Ich habe die Systemuhr gehackt: ${fmtDur(PEN.hack)} Minuten weniger auf dem Countdown.`); }
@@ -4796,7 +4962,8 @@ function beamer(sidOverride) {
     const SL = store.get('slots@' + sid, {}), foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
     slots.innerHTML = Array.from({ length: 8 }, (_, k) => {
       const p = k + 1, a = auto.find(x => x.p === p), v = a ? a.L : SL[p];
-      return v ? `<div class="slot fill">${esc(v)}<small>${p}</small></div>` : `<div class="slot inp"><input data-p="${p}" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstabe für Position ${p}"><small>${p}</small></div>`;
+      const ti = GROUPS.findIndex((g, j) => posNum(j) === p), arm = !v && live[ti] && live[ti].posOk && !(window._fly && window._fly[ti]);
+      return v ? `<div class="slot fill">${esc(v)}<small>${p}</small></div>` : `<div class="slot inp${arm ? ' armed' : ''}" style="--tc:${TCOL[ti]}">${arm ? `<em class="sl-sym">${GROUPS[ti].sym}</em>` : ''}<input data-p="${p}" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstabe für Position ${p}"><small>${p}</small></div>`;
     }).join('');
     $$('input', slots).forEach(inp => {
       if (foc && inp.dataset.p === foc) inp.focus();
@@ -4843,9 +5010,10 @@ function beamer(sidOverride) {
   draw(); drawActive();
 
   /* ---- Live-Verbindung ---- */
-  Sync.reset(); Sync.start(sid, ['team/+', 'trap']);
+  Sync.reset(); Sync.start(sid, ['team/+', 'trap', 'ovl']);
   Sync.onMsg((sub, o) => {
     if (sub.startsWith('team/')) return onTeam(o);
+    if (sub === 'ovl') return onOvl(o);
     if (sub === 'trap' && o && typeof o.id === 'string' && Math.abs(Date.now() - (+o.at || 0)) < 180000) {
       const seenT = store.get('trapIds@' + sid, []); if (seenT.includes(o.id) || !T.started) return;
       seenT.push(o.id); store.set('trapIds@' + sid, seenT.slice(-50));
@@ -4869,11 +5037,13 @@ function beamer(sidOverride) {
     $('#vm').textContent = Math.round(1e9 * Math.exp(fr * Math.log(4800))).toLocaleString('de-DE') + ' €';
     c.classList.toggle('warn', l <= 300 && T.running);
     if (Date.now() - lastDraw > 1000) { lastDraw = Date.now(); drawRank(); drawAtk(); }
+    ovlTick();
     if (Date.now() - lastCtrl > 15000) { lastCtrl = Date.now(); pubCtrl(); }
     if (T.running) {
       const w = k => { warned[k] = 1; store.set('warned@' + sid, warned); };
       if (getSettings().autoAtk) for (const p of [.25, .65]) if (fr >= p && !warned['a' + p]) { w('a' + p); if (attackTargets().length) startAttack($('#ak').value || null); }
       if (getSettings().heist && fr >= .45 && !warned.heist) { w('heist'); timeHeist(); }
+      if (getSettings().overload !== false && fr >= .75 && !warned.ovl && !dis && !document.querySelector('.cine')) { if (startOverload()) w('ovl'); }
       if (l <= tot / 2 && !warned.h) { w('h'); say('Halbzeit. Ich kaufe mir schon mal eine Insel. Oder zwei.'); }
       if (l <= 300 && !warned.f) { w('f'); SFX.alarm(); say('Fünf Minuten. Ich wärme schon die Goldbarren-Presse vor.'); }
       if (l <= 60 && !warned.o) { w('o'); SFX.alarm(); say('60 Sekunden. Tick. Tack.'); }
@@ -4891,7 +5061,7 @@ function beamer(sidOverride) {
     T = { left: m * 60, running: false, at: 0, started: false };
     round = rid(8); store.set('round@' + sid, round);
     penBase = {}; store.set('penBase@' + sid, penBase); live = {}; saveLive();
-    store.set('bmPen@' + sid, 0); store.set('heist@' + sid, null);
+    store.set('bmPen@' + sid, 0); store.set('heist@' + sid, null); ovl = null; store.set('ovl@' + sid, null); store.set('ovlWin@' + sid, []); ovlPanel();
     warned = {}; store.set('warned@' + sid, warned); ended = false;
     got = []; store.set('got@' + sid, got); store.set('slots@' + sid, {});
     if ($('#fin')) $('#fin').value = '';
@@ -4958,6 +5128,8 @@ function beamer(sidOverride) {
   $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 40; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
   $('#ha').onchange = () => { const s = getSettings(); s.heist = $('#ha').checked; saveSettings(s); };
   $('#hgo').onclick = () => { $('#dr').classList.remove('open'); timeHeist(); };
+  $('#oa').onchange = () => { const s = getSettings(); s.overload = $('#oa').checked; saveSettings(s); };
+  $('#ogo').onclick = () => { if (!Sync.conns.some(c => c.up)) { $('#lvd').textContent = 'Überlastungsfenster nicht möglich: keine Live-Verbindung.'; return; } if (!startOverload()) { $('#lvd').textContent = dis ? 'Erst den laufenden Angriff abwarten.' : !T.running ? 'Die Uhr läuft nicht.' : 'Läuft schon.'; return; } $('#dr').classList.remove('open'); };
   $('#aa').onchange = () => { const s = getSettings(); s.autoAtk = $('#aa').checked; saveSettings(s); };
   $('#ago').onclick = () => { if (dis) return; if (!Sync.conns.some(c => c.up)) { $('#lvd').textContent = 'Angriff nicht möglich: keine Live-Verbindung.'; return; } startAttack($('#ak').value || null); $('#dr').classList.remove('open'); };
   if ($('#nsid')) $('#nsid').onclick = () => { const b = $('#nsid'); if (b.dataset.sure) { const s = getSettings(); s.sid = rid(5); saveSettings(s); store.set('timer@' + s.sid, { left: s.minutes * 60, running: false, at: 0 }); beamer(); } else { b.dataset.sure = 1; b.textContent = 'Sicher? Alte QR-Codes funktionieren dann nicht mehr live. Nochmal klicken.'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Neue Spiel-ID'; }, 5000); } };
@@ -4966,11 +5138,24 @@ function beamer(sidOverride) {
   $('#rst').onclick = () => { const b = $('#rst'); if (b.dataset.sure) { const keep = getSettings(); store.clearAll(); keep.sid = rid(5); saveSettings(keep); location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Wirklich? Nochmal klicken (neue Spiel-ID!)'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Alles zurücksetzen (dieses Gerät)'; }, 4000); } };
   $('#intro').onclick = () => { $('#dr').classList.remove('open'); playIntro(); };
   const fin = $('#fin');
+  /* Auszeichnungen für den Abschlussfilm */
+  function awards() {
+    const S = getSettings(), A = [], T2 = S.active.map(i => ({ i, t: live[i] })).filter(x => x.t && x.t.seq);
+    const best = (arr, f, min) => { let r = null; for (const x of arr) { const v = f(x); if (v == null || (min != null && v < min)) continue; if (!r || v > r.v) r = { i: x.i, v }; } return r; };
+    const done = T2.filter(x => x.t.doneLeft != null);
+    let r = best(done, x => x.t.doneLeft); if (r) A.push({ ic: '⚡', t: 'Blitzrechner', i: r.i, d: `erster Splitter bei ${fmt(Math.ceil(r.v))}` });
+    r = best(T2, x => (x.t.atkOk || 0) * 10 - (x.t.atkFails || 0), 1); if (r && live[r.i].atkOk) A.push({ ic: '🛡️', t: 'Firewall', i: r.i, d: `${live[r.i].atkOk} Angriff${live[r.i].atkOk > 1 ? 'e' : ''} abgewehrt` });
+    r = best(done.filter(x => modeFor(x.i, S)), x => x.t.doneLeft); if (r) A.push({ ic: 'Ω', t: 'Lengles Retter', i: r.i, d: 'haben Herrn Lengle am schnellsten durchs Abi gebracht' });
+    const ow = store.get('ovlWin@' + sid, []); if (ow.length) A.push({ ic: '🔥', t: 'Überlastungs-Held', i: ow[ow.length - 1], d: `+${fmtDur(OVL.gain)} min für alle geholt` });
+    r = best(done, x => -(penaltyOf(x.t) - (penBase[x.i] || 0))); if (r) A.push({ ic: '💰', t: 'Sparfuchs', i: r.i, d: r.v >= 0 ? (r.v === 0 ? 'keine einzige Sekunde verloren' : `sogar ${fmtDur(r.v)} gutgemacht`) : `nur ${fmtDur(-r.v)} gekostet` });
+    r = best(T2, x => x.t.cheer ? x.t.cheer.n : null, 1); if (r) A.push({ ic: '📣', t: 'Fankurve', i: r.i, d: `${r.v}× angefeuert` });
+    return A.map(a => ({ ...a, sym: GROUPS[a.i].sym, name: GROUPS[a.i].name, col: TCOL[a.i] }));
+  }
   const tryFinal = async () => {
     if (H(norm(fin.value)) === FINAL_HASH) {
       const l = gameLeft(); T.left = nowLeft(); T.running = false; saveT();
       const best = ranking(live, getSettings().active)[0];
-      playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`, () => $('#ngb') && $('#ngb').click());
+      playEnding(`Restzeit: ${fmt(Math.ceil(l))}${best && best.score != null ? ` · Schnellstes Team: ${GROUPS[best.i].sym} ${GROUPS[best.i].name}` : ''}`, () => $('#ngb') && $('#ngb').click(), awards());
     } else { SFX.bad(); fin.classList.remove('shake'); void fin.offsetWidth; fin.classList.add('shake'); say('Falscher Code. Ich lache in Binär: 01001000 01000001 01001000 01000001.'); }
   };
   $('#fgo').onclick = tryFinal; fin.addEventListener('keydown', e => e.key === 'Enter' && tryFinal());
