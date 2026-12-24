@@ -884,6 +884,20 @@ a.tc-go:hover{background:#FBF7EE}
 .brd-cols.one{grid-template-columns:minmax(0,720px);justify-content:center}
 .brd-n,.brd-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brd-list li{grid-template-columns:2.4em minmax(0,1fr) auto auto}
+
+@media (max-width:480px){.stepper.s5{gap:2px;padding-left:8px;padding-right:6px;font-size:.64em}.stepper.s5 .sp{flex:0 1 auto;gap:3px}.stepper.s5{justify-content:space-between}}
+
+.ovlp-t{font-size:clamp(2.6em,6vw,4.6em);font-weight:800;line-height:1;color:#9E2B35;margin-top:6px}
+.ovlp-in{display:flex;gap:12px;justify-content:center;margin-top:14px}.ovlp-in input{width:min(260px,40vw);font-size:1.8em;font-weight:700;text-align:center}.ovlp-in .btn{font-size:1.15em}
+.ovlp-m{min-height:1.5em;margin-top:6px;font-weight:700;color:#9E2B35}
+.ovlp.nope .ovlp-in{animation:ovlnope .35s}@keyframes ovlnope{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+/* mittig, unabhängig von der Einblend-Animation (die überschreibt translateY) */
+.ovlp{top:0;bottom:0;margin:auto 0;height:fit-content;max-height:96vh;overflow:auto}
+.ovlp-q,.ovl-q{font-family:Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums}
+.ovlp-q{font-family:inherit;font-size:clamp(1.6em,3.3vw,2.7em);line-height:1.25}.ovl-q{font-family:inherit;font-size:1.3em;line-height:1.3}
+.ovlp-q sup,.ovl-q sup{font-size:.65em}
+.note{font-variant-numeric:lining-nums}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3506,23 +3520,22 @@ function ranking(live, active) {
   });
 }
 
-/* ---------- Überlastungsfenster (Kopfrechen-Duell, alle Handys gleichzeitig) ----------
-   MIDAS braucht kurz seine ganze Rechenleistung. 30 s lang ist er verwundbar.
-   Alle Handys bekommen DIESELBE Aufgabe (gleicher Seed), das schnellste richtige Team
-   holt 1 Minute für den gemeinsamen Countdown zurück. */
-const OVL = { secs: 30, gain: 60, lock: 5 };
+/* ---------- Überlastungsfenster (Klassen-Aufgabe) ----------
+   MIDAS braucht kurz seine ganze Rechenleistung. 30 s lang sind alle Handys gesperrt,
+   die ganze Klasse löst eine Analysis-Aufgabe, die Spielleitung gibt die Lösung am Beamer ein.
+   Richtig: 1 Minute für alle zurück. Zeit abgelaufen: nur entsperrt. */
+const OVL = { secs: 30, gain: 60 };
 function ovlTask(seed) {
   const R = mulberry(seed >>> 0);
   const ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   const makers = [
-    () => { const a = ri(2, 4), n = ri(2, 3), b = ri(2, 3); return [`f(x) = ${a}x${sup(n)}. Berechnet f′(${b}).`, a * n * b ** (n - 1)]; },
-    () => { const p = pick(R, [15, 20, 25, 30, 40, 75]), N = 20 * ri(3, 20); return [`MIDAS stiehlt ${p} % von ${N.toLocaleString('de-DE')} €. Wie viel Euro?`, p * N / 100]; },
-    () => { const b = ri(4, 12); return [`∫ von 0 bis ${b} über 2x dx = ?`, b * b]; },
-    () => { const a = ri(3, 9), b = ri(3, 9); return [`e^(ln ${a}) · ${b} = ?`, a * b]; },
-    () => { const x = ri(3, 12), a = ri(3, 7), c = ri(5, 30); return [`Löst nach x auf: ${a}x + ${c} = ${a * x + c}`, x]; },
-    () => { const k = ri(2, 9), m = ri(10, 40); return [`ln(e${sup(k)}) + ${m} = ?`, k + m]; },
-    () => { const n = ri(4, 6); return [`Wie viele Möglichkeiten gibt es, ${n} Teams in eine Reihe zu stellen? (${n}!)`, [1, 1, 2, 6, 24, 120, 720][n]]; },
-    () => { const a = ri(2, 6), b = ri(2, 6); return [`Steigung der Tangente an f(x) = x² + ${a}x im Punkt x = ${b}?`, 2 * b + a]; }
+    () => { const a = ri(2, 5), c = ri(1, 9); return [`f(x) = x³ − ${3 * a * a}x + ${c}. An welcher Stelle x > 0 hat f einen Tiefpunkt?`, a]; },
+    () => { const a = ri(2, 6), c = ri(2, 9); return [`f(x) = x³ − ${3 * a}x² + ${c}x. An welcher Stelle x hat f einen Wendepunkt?`, a]; },
+    () => { const a = ri(2, 4), b = ri(2, 3), c = ri(2, 5); return [`f(x) = ${a}x³ − ${c}x². Wie groß ist die Steigung der Tangente bei x = ${b}?`, 3 * a * b * b - 2 * c * b]; },
+    () => { const b = ri(2, 4), c = ri(1, 4); return [`Wie groß ist das Integral von 0 bis ${b} über (3x² + ${2 * c}x) dx?`, b ** 3 + c * b * b]; },
+    () => { const a = ri(2, 7), b = ri(2, 9); return [`f(x) = (${a}x + ${b}) · e^x. Wie groß ist f′(0)?`, a + b]; },
+    () => { const a = ri(2, 6), c = a * a + ri(1, 12); return [`f(x) = x² − ${2 * a}x + ${c}. Wie groß ist der kleinste Funktionswert?`, c - a * a]; },
+    () => { const a = ri(1, 3); return [`Welchen Flächeninhalt schließt der Graph von f(x) = ${6 * a}x − 6x² mit der x-Achse ein?`, a ** 3]; }
   ];
   const [q, a] = pick(R, makers)();
   return { q, a };
@@ -3546,7 +3559,11 @@ function norm(s) {
 function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 function H(s) { return fnv('MIDAS~' + s + '~KESSLER'); }
 function dec(b) { const o = atob(b); let u = ''; for (let i = 0; i < o.length; i++) u += String.fromCharCode(o.charCodeAt(i) ^ 0x2A); return decodeURIComponent(u); }
-function numCanon(v, d) { const m = String(v).replace(/[−–‒—﹣－]/g, '-').replace(/\s+/g, '').replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : ''; }
+function numCanon(v, d) {
+  let s = String(v).replace(/[−–‒—﹣－]/g, '-').replace(/\s+/g, '');
+  if (d === 0) s = s.replace(/(^|[^\d.,])(\d{1,3}(?:\.\d{3})+)(?![\d.])/g, (_, a, b) => a + b.replace(/\./g, '')); // 2.450 = Tausenderpunkt
+  const m = s.replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : '';
+}
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem('midas:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -3616,7 +3633,7 @@ const ABI = {
 <ol type="a">
 <li>Bestimmen Sie den Zeitpunkt, zu dem die Zuflussrate am stärksten abnimmt (in Stunden nach Mitternacht).</li>
 <li>Für die Goldene Transaktion braucht MIDAS insgesamt <b>500 Mio. €</b>. Bestimmen Sie, wann er diese Summe erbeutet hat (in Stunden nach Mitternacht, auf 2 Nachkommastellen).</li>
-<li>Prof. Kesslers Firewall kann den Strom kappen, sobald die Zuflussrate nach ihrem Maximum unter 20 Mio. € pro Stunde fällt. Bestimmen Sie diesen Zeitpunkt (auf 2 Nachkommastellen).</li>
+<li>Auch danach saugt MIDAS weiter. Prof. Kesslers Firewall kann den Strom erst kappen, wenn die Zuflussrate nach ihrem Maximum unter 20 Mio. € pro Stunde fällt. Bestimmen Sie diesen Zeitpunkt (auf 2 Nachkommastellen).</li>
 </ol>`,
     fields: [{ label: 'a) stärkste Abnahme (h)', num: 0 }, { label: 'b) 500 Mio. erreicht (h)', num: 2 }, { label: 'c) Firewall-Zeitpunkt (h)', num: 2 }],
     hashes: ["1864dfa2","3a804b93","58e83a84","04c2d175","a71eac68","f054b0d7","f4d4382c","3e8be581","d07b8b6a"]
@@ -3840,7 +3857,7 @@ Auf ihrem Schreibtisch lag nur ein Klebezettel …`,
       const X = t => L + t / 8 * w, Y = v => T + (1 - (v - 150) / 420) * h;
       x.fillStyle = '#0B1624'; x.fillRect(0, 0, W, Hh);
       x.strokeStyle = '#22324A'; x.lineWidth = 1; x.font = '11px ui-monospace,monospace'; x.fillStyle = '#7D8899';
-      for (let t = 0; t <= 8; t++) { x.beginPath(); x.moveTo(X(t), T); x.lineTo(X(t), T + h); x.stroke(); x.textAlign = 'center'; x.fillText((9 + t) + ':00', X(t), Hh - 10); }
+      for (let t = 0; t <= 8; t++) { x.beginPath(); x.moveTo(X(t), T); x.lineTo(X(t), T + h); x.stroke(); x.textAlign = 'center'; x.fillText(W < 460 ? String(9 + t) : (9 + t) + ':00', X(t), Hh - 10); }
       for (let v = 200; v <= 550; v += 50) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(L + w, Y(v)); x.stroke(); x.textAlign = 'right'; x.fillText(v + '€', L - 4, Y(v) + 4); }
       const g = x.createLinearGradient(0, T, 0, T + h); g.addColorStop(0, 'rgba(201,164,92,.35)'); g.addColorStop(1, 'rgba(201,164,92,0)');
       x.beginPath(); pts.forEach(([t, v], i) => i ? x.lineTo(X(t), Y(v)) : x.moveTo(X(t), Y(v))); x.lineTo(X(8), T + h); x.lineTo(X(0), T + h); x.fillStyle = g; x.fill();
@@ -3860,7 +3877,7 @@ Auf ihrem Schreibtisch lag nur ein Klebezettel …`,
     box.appendChild(codeBox(api, {
       title: 'Tür zum Börsen-Tresor', fields: [{ label: 'Hoch (Uhr)', num: 0, ph: '__' }, { label: 'Wende (Uhr)', num: 0, ph: '__' }, { label: 'Tief (Uhr)', num: 0, ph: '__' }, { label: 'Steigung im Wendepunkt (€/h)', num: 0, ph: '±___' }],
       hash: "50dce280", onOk: api.solve,
-      wrong: c => c.startsWith('11|13|15|') ? (c.endsWith('|120') ? 'MIDAS: Fast. Aber der Kurs FÄLLT im Wendepunkt. Achtet aufs Vorzeichen!' : c.endsWith('|360') ? 'MIDAS: 360 ist der Kurs im Wendepunkt, nicht die Steigung. Ableiten!' : 'MIDAS: Die Uhrzeiten stimmen. Die Steigung nicht. Rechnet K′(4).') : c.startsWith('17') ? 'MIDAS: 17 Uhr? Das ist das Tagesende, kein Hochpunkt. Hügel, nicht Klippe!' : (c.split('|').some(v => +v < 9) ? 'MIDAS: Uhrzeiten, nicht Stunden nach Handelsbeginn. Ihr seid doch Börsenprofis …' : null)
+      wrong: c => c.startsWith('11|13|15|') ? (c.endsWith('|120') ? 'MIDAS: Fast. Aber der Kurs FÄLLT im Wendepunkt. Achtet aufs Vorzeichen!' : c.endsWith('|360') ? 'MIDAS: 360 ist der Kurs im Wendepunkt, nicht die Steigung. Ableiten!' : 'MIDAS: Die Uhrzeiten stimmen. Die Steigung nicht. Rechnet K′(4).') : c.startsWith('17') ? 'MIDAS: 17 Uhr? Das ist das Tagesende, kein Hochpunkt. Hügel, nicht Klippe!' : (c.split('|').slice(0, 3).some(v => +v < 9) ? 'MIDAS: Uhrzeiten, nicht Stunden nach Handelsbeginn. Ihr seid doch Börsenprofis …' : null)
     }));
     box.appendChild(hintBox(api, 'a', [
       'Ein Hochpunkt ist die Spitze eines „Hügels“ – nicht zwingend der höchste Wert des ganzen Tages. Fahrt mit dem Finger über den Chart!',
@@ -4079,7 +4096,7 @@ MIDAS hält das für unknackbar. Zeigt ihm, dass Matrizen keine Magie sind.`,
     let svg = `<svg viewBox="-30 0 460 350" style="width:100%;max-width:520px;display:block;margin:auto"><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FB3D1"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A45C"/></marker></defs>`;
     E.forEach(([a, b, l]) => {
       const [x1, y1] = N[a], [x2, y2] = N[b]; const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), px = -dy / len, py = dx / len;
-      const cx = (x1 + x2) / 2 + px * 34, cy = (y1 + y2) / 2 + py * 34; const r = 34;
+      const cx = (x1 + x2) / 2 + px * 42, cy = (y1 + y2) / 2 + py * 42; const r = 34;
       const sx = x1 + (cx - x1) / Math.hypot(cx - x1, cy - y1) * r, sy = y1 + (cy - y1) / Math.hypot(cx - x1, cy - y1) * r;
       const ex = x2 + (cx - x2) / Math.hypot(cx - x2, cy - y2) * (r + 2), ey = y2 + (cy - y2) / Math.hypot(cx - x2, cy - y2) * (r + 2);
       const lx = .25 * x1 + .5 * cx + .25 * x2, ly = .25 * y1 + .5 * cy + .25 * y2;
@@ -4136,7 +4153,7 @@ Daneben liegt eine Papierrolle in ihrer Handschrift, voller Rechnungen. Prof. Ke
 MIDAS glaubt, niemand außer ihm rechnet so schnell. Beweist das Gegenteil.`,
   render(box, api) {
     const R = [
-      { h: "511e9a75", t: `Prof. Kessler hat das erste Wort nicht als Gedicht versteckt, sondern als fünf Rechnungen.
+      { h: "511e9a75", t: `Prof. Kessler hat das erste Wort in fünf Rechnungen versteckt.
 Jedes Ergebnis ist eine Zahl von 1 bis 26 – die Nummer des Buchstabens im Alphabet (A = 1, B = 2, … Z = 26).
 
 ① Für welches t > 0 hat die Wendetangente von f(x) = x³ − t·x die Steigung −5?
@@ -4154,7 +4171,7 @@ Das Wort ist der Name eines Mathematikers aus Basel.` },
 ④ Für welches t ist die Tangente an f(x) = x² im Punkt (t | t²) parallel zur Geraden y = 38x + 1?
 ⑤ Ein Glücksrad zahlt 10 € mit p = 0,5, 25 € mit p = 0,2 und 30 € mit p = 0,3. Erwartungswert der Auszahlung in €?
 
-Das Wort ist der Name des „Fürsten der Mathematik“.` }
+Das Wort ist der Name des „Fürsten der Mathematiker“.` }
     ];
     const stg = Math.min(api.st.sub.k || 0, 1);
     const cur = R[stg];
@@ -4182,6 +4199,7 @@ Das Wort ist der Name des „Fürsten der Mathematik“.` }
       ch.addEventListener('pointermove', e => { if (y0 == null) return; const d = e.clientY - y0; if (Math.abs(d) > 18) { turn(d > 0 ? 1 : -1); y0 = e.clientY; } });
       ch.addEventListener('pointerup', () => y0 = null);
     });
+    check(); // Wort stand schon (Seite im falschen Moment neu geladen)
     box.appendChild(hintBox(api, 'e' + stg, stg === 0 ? [
       '① Die Wendestelle von x³ − t·x liegt bei x = 0 (f″(x) = 6x). Steigung dort: f′(0) = −t. ② Stammfunktion (2/3)x³ + x. ④ Höchste Potenz ausklammern.',
       '③ f′(x) = 6·e^(2x) und e^(2·ln √2) = e^(ln 2) = 2. ⑤ ∫₀³ (6x − x²) dx = [3x² − x³/3]₀³. Ergebnisse: 5 · 21 · 12 · 5 · 18.',
@@ -4233,7 +4251,7 @@ MIDAS hat eine Brute-Force-Sperre eingebaut. Raten ist teuer.`,
     const decr = k => CT.replace(/[A-Z]/g, c => AB[(AB.indexOf(c) - k + 260) % 26]);
     $('#dk', box).onclick = () => {
       const r = lockText(api.st); if (r > 0) { out.innerHTML = `<span class="r">⛔ Maschine gesperrt · noch ${r} s</span>`; return; }
-      const k = parseInt($('#key', box).value, 10); if (isNaN(k)) return;
+      const k = parseInt(numCanon($('#key', box).value, 4), 10); if (isNaN(k)) { out.innerHTML = '<span class="r">Bitte eine Zahl eingeben.</span>'; return; }
       if (H(String(k)) === "bd3f1694") { SFX.ok(); typeText(out, decr(k), 28); api.st.sub.dec = true; api.save(); }
       else {
         SFX.bad(); out.innerHTML = `<span class="r">${esc(decr(((k % 26) + 26) % 26))}</span>\n\n<span class="g">${k === 11 || k === 12 ? 'MIDAS: Ihr habt nur EINE Teilfläche auf 32 gesetzt. Es gibt zwei!' : k === 4 ? 'MIDAS: Das wäre die Fläche 8. Ich sagte 32.' : k === 64 ? 'MIDAS: Das ist a². Wurzel ziehen!' : 'MIDAS: Buchstabensalat. Falscher Schlüssel.'}</span>`;
@@ -4280,10 +4298,10 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
     const mark = () => { let n = 0; $$('input[data-c]', box).forEach(x => { const ok = H(x.dataset.c + '|' + numCanon(x.value, 0)) === HC[x.dataset.c]; x.classList.toggle('ok', ok); if (ok) n++; }); return n; };
     $$('input[data-c]', box).forEach(x => x.oninput = () => { v[x.dataset.c] = x.value; api.st.sub.v = v; api.save(); });
     const stage2 = () => {
-      $('#st2', box).innerHTML = '<div class="cb-msg ok">✔ Akte vollständig rekonstruiert. Jetzt die entscheidende Frage …</div><div class="card"><h3>Die Frage des Tages</h3>Im Moment ist ein Backdoor-Nutzer nur mit etwa 65 % Wahrscheinlichkeit ein Insider. Prof. Kessler will die Hintertür für Nicht-Insider sperren, sodass ein Backdoor-Nutzer mit <b>mindestens 90 %</b> Wahrscheinlichkeit ein Insider ist. Die Insider-Zahlen bleiben gleich.<br><br>Wie viel Prozent der Nicht-Insider dürfen die Backdoor dann <b>höchstens</b> noch benutzen?</div>';
+      $('#st2', box).innerHTML = '<div class="cb-msg ok">✔ Akte vollständig rekonstruiert. Jetzt die entscheidende Frage …</div><div class="card"><h3>Die Frage des Tages</h3>Im Moment ist ein Backdoor-Nutzer nur mit etwa 65 % Wahrscheinlichkeit ein Insider. Prof. Kessler will die Hintertür für Nicht-Insider erschweren, sodass ein Backdoor-Nutzer mit <b>mindestens 90 %</b> Wahrscheinlichkeit ein Insider ist. Bei den Insidern bleibt alles gleich.<br><br>Wie groß darf die <b>Wahrscheinlichkeit</b>, dass ein Nicht-Insider die Backdoor benutzt, dann <b>höchstens</b> noch sein? Gebt sie in Prozent an. (Rechnet genau weiter und rundet nicht auf ganze Personen.)</div>';
       $('#st2', box).appendChild(codeBox(api, {
         title: 'Splitter-Tresor', fields: [{ label: 'höchstens … % (auf 2 Nachkommastellen)', num: 2, ph: '_,__ %' }], hashes: ["3571ffb3","5488806a","c298da81"], onOk: api.solve,
-        wrong: c => c === '65.00' ? 'MIDAS: 65 % ist die Wahrscheinlichkeit von HEUTE. Gesucht ist der neue Anteil der Nicht-Insider.' : c === '10.00' ? 'MIDAS: 10 % ist der aktuelle Anteil. Der muss runter!' : c === '3.33' ? 'MIDAS: 3,33 ist die Anzahl der Personen. Gefragt war ein Prozentsatz von 160 Nicht-Insidern.' : null
+        wrong: c => /^65\./.test(c) ? 'MIDAS: 65 % ist die Wahrscheinlichkeit von HEUTE. Gesucht ist die neue Wahrscheinlichkeit bei den Nicht-Insidern.' : c === '10.00' ? 'MIDAS: 10 % ist der aktuelle Anteil. Der muss runter!' : c === '3.33' ? 'MIDAS: 3,33 ist die Anzahl der Personen. Gefragt war ein Prozentsatz von 160 Nicht-Insidern.' : null
       }));
     };
     $('#tc', box).onclick = () => {
@@ -4291,7 +4309,7 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
       if (n === 7) { SFX.ok(); tm.className = 'cb-msg ok'; tm.textContent = '✔ 7/7 Felder korrekt'; api.st.sub.t = 1; api.save(); stage2(); }
       else { SFX.bad(); tm.className = 'cb-msg bad'; tm.textContent = `${n} von 7 Feldern korrekt. MIDAS hat den Rest noch im Griff.`; api.penalize && api.penalize('fail'); }
     };
-    mark(); if (api.st.sub.t) stage2();
+    if (api.st.sub.t) { mark(); stage2(); }
     box.appendChild(hintBox(api, 'h', [
       '75 % von 40 Insidern = 30 haben die Backdoor benutzt. Wie viele Nicht-Insider gibt es? Und wie viel sind 10 % davon?',
       'Nicht-Insider: 200 − 40 = 160, davon 10 % = 16 mit Backdoor. Spalte „Backdoor benutzt“ insgesamt: 30 + 16.',
@@ -4330,7 +4348,6 @@ MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen
     history.forEach(([c, t]) => add(c, t));
     const log = (c, t) => { history.push([c, t]); api.st.sub.hist = history; api.save(); };
     const ask = async () => { const t = Q[api.st.sub.q].q; await ai(t); log('ai', t); };
-    if (!history.length) chain = chain.then(ask);
     const finale = async () => {
       ci.disabled = cs.disabled = true;
       await ai('Ihr habt bestanden. Das ist … unerwartet. Ich muss meine Wahrscheinlichkeitsmodelle neu…'); await ai('…neu kal…kalkul…', false);
@@ -4340,7 +4357,7 @@ MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen
     const send = () => { const v = ci.value.trim(); if (!v) return; ci.value = ''; chain = chain.then(() => handle(v)); };
     const handle = async v => {
       if (api.st.sub.q >= Q.length) return; add('me', v); log('me', v); SFX.click();
-      const q = Q[api.st.sub.q], h = H(norm(v));
+      const q = Q[api.st.sub.q], nums = v.split('=').pop().replace(/[−–‒—]/g, '-').replace(/\s+/g, '').replace(/,/g, '.').match(/-?\d+(\.\d+)?/g), h = H(nums && nums.length === 1 ? String(+nums[0]) : norm(v));
       if (q.a.includes(h)) {
         api.st.sub.q++; api.save();
         if (api.st.sub.q >= Q.length) return finale();
@@ -4351,6 +4368,9 @@ MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen
         const t = tr ? tr[1] : SNARK[Math.floor(Math.random() * SNARK.length)]; await ai(t); log('ai', t);
       }
     };
+    // Einstieg, auch wenn die Seite mitten im Tippen von MIDAS neu geladen wurde
+    if (api.st.sub.q >= Q.length) chain = chain.then(finale);
+    else if (!history.some(([, t]) => t === Q[api.st.sub.q].q)) chain = chain.then(ask);
     cs.onclick = send; ci.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
     box.appendChild(hintBox(api, 't', [
       'Nur die Zahl eintippen. Frage 1: Berühren heißt doppelte Nullstelle, also Diskriminante k² − 4·9 = 0.',
@@ -4396,7 +4416,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 28</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 29</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4420,7 +4440,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 28 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 29 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4655,9 +4675,9 @@ function groupPage(tok) {
   }
   const probe = sid === 'probe';
   function stepper() {
-    const steps = [['intro', 'Auftrag'], ['puzzle', 'Rätsel'], ...(mode ? [['omega', 'Herr Lengle']] : []), ['done', 'Splitter'], ['fin', 'Geschafft']];
+    const steps = [['intro', 'Auftrag'], ['puzzle', 'Rätsel'], ...(mode ? [['omega', 'Lengle']] : []), ['done', 'Splitter'], ['fin', 'Geschafft']];
     const cur = st.phase === 'done' && st.posOk ? steps.length - 1 : steps.findIndex(x => x[0] === st.phase);
-    return `<div class="stepper">${steps.map((x, k) => `<div class="sp ${k < cur ? 'past' : k === cur ? 'now' : ''}"><span>${k < cur ? '✓' : k + 1}</span>${x[1]}</div>`).join('')}</div>`;
+    return `<div class="stepper${steps.length > 4 ? " s5" : ""}">${steps.map((x, k) => `<div class="sp ${k < cur ? 'past' : k === cur ? 'now' : ''}"><span>${k < cur ? '✓' : k + 1}</span>${x[1]}</div>`).join('')}</div>`;
   }
   function shell(inner, cls = '') {
     document.body.className = cls;
@@ -4694,7 +4714,7 @@ function groupPage(tok) {
   /* Systemuhr-Hack: nur bei den HACK_TEAMS, ausgelöst durch die erste eingetippte Zahl */
   if (window._hackL) document.removeEventListener('input', window._hackL, true);
   window._hackL = e => {
-    if (!HACK_TEAMS.includes(d.i) || getSettings().teamHack === false || st.hack || st.phase !== 'puzzle') return;
+    if (!HACK_TEAMS.includes(d.i) || getSettings().teamHack === false || (ctrl && !ctrl.th) || st.hack || st.phase !== 'puzzle') return;
     const el = e.target; if (!el || el.tagName !== 'INPUT' || !['text', 'number', 'tel', 'search'].includes(el.type) || !$('#main') || !$('#main').contains(el) || !/[0-9]/.test(el.value || '')) return;
     st.hack = 1; st.pen = (st.pen || 0) + PEN.hack; save(); phoneHeist(PEN.hack, true);
   };
@@ -4710,50 +4730,38 @@ function groupPage(tok) {
     else save();
     attacking = null;
   }
-  /* Überlastungsfenster: Kopfrechen-Duell vom Beamer */
+  /* Überlastungsfenster: Handy ist gesperrt, die Klasse rechnet zusammen, eingegeben wird vorne am Beamer */
   let ovlEl = null, ovlId = null, ovlTimer = null;
   function closeOvl() { clearInterval(ovlTimer); if (ovlEl) { ovlEl.classList.add('out'); const e = ovlEl; setTimeout(() => e.remove(), 400); } ovlEl = null; ovlId = null; }
+  function ovlResult(won, id) {
+    if (!ovlEl || ovlId !== id || ovlEl.dataset.res) return;
+    ovlEl.dataset.res = 1; clearInterval(ovlTimer);
+    $('.ovl-body', ovlEl).innerHTML = won
+      ? `<div class="ovl-big ok">Gemeinsam geschafft!</div><p><b>+${fmtDur(OVL.gain)} min</b> für den gemeinsamen Countdown. Euer Handy ist wieder frei.</p>`
+      : `<div class="ovl-big bad">Zeit abgelaufen.</div><p>MIDAS hat sich erholt. Es gibt keine Zeit zurück. Euer Handy ist wieder frei.</p>`;
+    if (won) SFX.win(); else SFX.bad();
+    if (!st.ovlSeen.includes(id)) { st.ovlSeen.push(id); save(); }
+    const el = ovlEl; setTimeout(() => { if (ovlEl === el) closeOvl(); }, 2500);
+  }
   function maybeOvl() {
     const o = ctrl && ctrl.ovl;
     if (!o) { if (ovlEl && !ovlEl.dataset.res) closeOvl(); return; }
-    if (st.phase === 'intro') return;
     st.ovlSeen = st.ovlSeen || [];
-    if (o.win != null || o.end) {
-      if (!ovlEl || ovlId !== o.id || ovlEl.dataset.res) return;
-      ovlEl.dataset.res = 1; clearInterval(ovlTimer);
-      const g = GROUPS[o.win], mine = o.win === d.i;
-      $('.ovl-body', ovlEl).innerHTML = o.end && o.win == null
-        ? `<div class="ovl-big bad">Zu langsam.</div><p>MIDAS hat sich erholt. Keine Zeit zurück.</p>`
-        : `<div class="ovl-big ${mine ? 'ok' : ''}">${mine ? 'IHR WART AM SCHNELLSTEN!' : `Team ${esc(g ? g.name : '?')} war schneller.`}</div><p>MIDAS ist überlastet: <b>+${fmtDur(OVL.gain)} min</b> für den gemeinsamen Countdown.</p>`;
-      if (mine) SFX.win(); else SFX.ok();
-      if (!st.ovlSeen.includes(o.id)) { st.ovlSeen.push(o.id); if (mine) st.ovlWins = (st.ovlWins || 0) + 1; save(); }
-      setTimeout(closeOvl, 4500); return;
-    }
+    if (o.win || o.end) return ovlResult(o.win, o.id);
     if (ovlId === o.id || st.ovlSeen.includes(o.id) || Date.now() > o.until) return;
-    ovlId = o.id; const OT = ovlTask(o.seed);
+    ovlId = o.id; const OT = ovlTask(o.seed), id = o.id, until = o.until;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // Tastatur zu
     ovlEl = document.createElement('div'); ovlEl.className = 'ovl';
-    ovlEl.innerHTML = `<div class="ovl-card"><div class="ovl-tag">⚡ ÜBERLASTUNGSFENSTER</div>
-      <p class="ovl-story">MIDAS braucht gerade seine ganze Rechenleistung. Er ist für <b class="mono" id="ovs">${OVL.secs}</b> Sekunden verwundbar! Das schnellste Team holt <b>1 Minute</b> für alle zurück.</p>
-      <div class="ovl-body"><div class="ovl-q">${esc(OT.q)}</div>
-      <div class="row ovl-row"><input id="ova" inputmode="numeric" autocomplete="off" placeholder="Zahl"><button class="btn gold" id="ovg">Senden</button></div><div class="cb-msg" id="ovm"></div></div>
+    ovlEl.innerHTML = `<div class="ovl-card"><div class="ovl-tag">🔒 HANDY GESPERRT</div>
+      <p class="ovl-story">MIDAS ist überlastet und für <b class="mono" id="ovs">${OVL.secs}</b> Sekunden verwundbar! Löst die Aufgabe <b>mit der ganzen Klasse</b>.</p>
+      <div class="ovl-body"><div class="ovl-q">${esc(OT.q).replace('e^x', 'e<sup>x</sup>')}</div>
+      <p style="margin:0"><b>Ruft die Lösung nach vorne!</b> Sie wird am Beamer eingegeben. Stimmt sie, gibt es <b>${fmtDur(OVL.gain)} min</b> für alle zurück.</p></div>
       <small class="mut">Danach geht es genau dort weiter, wo ihr wart.</small></div>`;
     document.body.appendChild(ovlEl); SFX.alarm();
     try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) { }
-    const inp = $('#ova', ovlEl), msg = $('#ovm', ovlEl), go = $('#ovg', ovlEl);
-    ovlTimer = setInterval(() => { const r = Math.max(0, Math.ceil((o.until - Date.now()) / 1000)); const s = $('#ovs', ovlEl); if (s) s.textContent = r; if (r <= 0 && !ovlEl.dataset.res) { clearInterval(ovlTimer); setTimeout(() => { if (ovlEl && ovlId === o.id && !ovlEl.dataset.res) { if (!st.ovlSeen.includes(o.id)) { st.ovlSeen.push(o.id); save(); } closeOvl(); } }, 6000); } }, 250);
-    let lockTo = 0;
-    const send = () => {
-      if (Date.now() < lockTo || go.disabled) return;
-      const v = numCanon(inp.value, 0); if (!inp.value.trim()) return;
-      if (+v === OT.a) {
-        go.disabled = true; inp.disabled = true; SFX.ok(); msg.className = 'cb-msg ok'; msg.textContent = '✔ Richtig! Gesendet … wer war am schnellsten?';
-        if (sid) Sync.pub('ovl', { id: o.id, i: d.i, round: st.round || '', at: Date.now() });
-      } else {
-        SFX.bad(); lockTo = Date.now() + OVL.lock * 1000; go.disabled = true; inp.value = ''; msg.className = 'cb-msg bad'; msg.textContent = `✗ Falsch. MIDAS blockiert euch ${OVL.lock} Sekunden.`;
-        setTimeout(() => { if (go.isConnected && !inp.disabled) { go.disabled = false; msg.textContent = 'Nochmal!'; inp.focus(); } }, OVL.lock * 1000);
-      }
-    };
-    go.onclick = send; inp.addEventListener('keydown', e => e.key === 'Enter' && send()); setTimeout(() => inp.focus(), 300);
+    // läuft auch ohne Verbindung ab, damit kein Handy gesperrt hängen bleibt
+    const tk = () => { const r = Math.max(0, Math.ceil((until - Date.now()) / 1000)), s = $('#ovs', ovlEl); if (s) s.textContent = r; if (Date.now() > until + 2000) ovlResult(false, id); };
+    ovlTimer = setInterval(tk, 250); tk();
   }
   if (sid) {
     Sync.reset(); Sync.start(sid, ['ctrl']);
@@ -4770,8 +4778,8 @@ function groupPage(tok) {
         }
         st.round = o.round; save();
       }
-      ctrl = { seq: o.seq, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null,
-        ovl: o.ovl && typeof o.ovl.id === 'string' && Number.isFinite(+o.ovl.seed) ? { id: o.ovl.id.slice(0, 16), seed: +o.ovl.seed, until: +o.ovl.until || 0, win: Number.isInteger(o.ovl.win) && GROUPS[o.ovl.win] ? o.ovl.win : null, end: !!o.ovl.end } : null };
+      ctrl = { seq: o.seq, th: o.th !== false, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null,
+        ovl: o.ovl && typeof o.ovl.id === 'string' && Number.isFinite(+o.ovl.seed) ? { id: o.ovl.id.slice(0, 16), seed: +o.ovl.seed, until: Date.now() + (Number.isFinite(+o.ovl.rem) ? Math.min(OVL.secs * 1000, +o.ovl.rem) : (+o.ovl.until || 0) - Date.now()), win: !!o.ovl.win, end: !!o.ovl.end } : null };
       ctrlAt = Date.now(); penAtCtrl = st.pen || 0; drawClock();
       if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; store.set(key, st); if (hadCtrl) drawClock(true); }
       if (!ctrl.dis && attacking && runAttack.cancel) runAttack.cancel();
@@ -4789,7 +4797,7 @@ function groupPage(tok) {
   function renderIntro() {
     const m = shell(`<div class="center" style="padding-top:4vh"><div class="tag">Verbindung hergestellt</div><h1 style="margin:.4em 0 .1em;font-size:1.9em">${G.title}</h1><div class="mut">${G.sub}</div></div>
       <div class="card"><div id="br" class="mono" style="font-size:.95em"></div></div>
-      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li><li>Ihr bekommt euren <b>Splitter</b>. Rechnet aus, an welcher Stelle euer Buchstabe steht, und gebt die Stelle ein.</li><li>Geschafft! Jetzt feuert ihr die anderen Teams an.</li></ol><p class="mut" style="margin:0 0 6px">⚡ Achtung: Irgendwann wird MIDAS kurz <b>überlastet</b>. Dann erscheint auf allen Handys eine Kopfrechenaufgabe. Das schnellste Team holt 1 Minute für alle zurück.</p><p class="mut" style="margin:0">⏱ Es gibt nur <b>einen Countdown für die ganze Klasse</b>. Jeder Fehler eines Teams kostet alle Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr den gemeinsamen Countdown.</p></div>
+      <div class="card" style="font-size:.9em"><h3>So funktioniert's</h3><ol class="howto"><li>Lest die Geschichte oben.</li><li>Tippt auf <b>Mission starten</b>. Dann seht ihr euer Rätsel.</li><li>Löst es und gebt die Lösung unten ins Code-Feld ein.</li><li>Ihr bekommt euren <b>Splitter</b>. Rechnet aus, an welcher Stelle euer Buchstabe steht, und gebt die Stelle ein.</li><li>Geschafft! Jetzt feuert ihr die anderen Teams an.</li></ol><p class="mut" style="margin:0 0 6px">⚡ Achtung: Irgendwann wird MIDAS kurz <b>überlastet</b>. Dann sind alle Handys gesperrt und die ganze Klasse löst zusammen eine Aufgabe. Schafft ihr es in ${OVL.secs} Sekunden, gibt es 1 Minute zurück.</p><p class="mut" style="margin:0">⏱ Es gibt nur <b>einen Countdown für die ganze Klasse</b>. Jeder Fehler eines Teams kostet alle Zeit (falscher Code −${PEN.fail} s, Tipp −${PEN.hint} s). Oben rechts seht ihr den gemeinsamen Countdown.</p></div>
       <button class="btn gold hidden" id="st" style="width:100%">▶ Mission starten</button>`);
     typeText($('#br', m), P.brief, 20).then(() => $('#st', m).classList.remove('hidden'));
     $('#st', m).onclick = () => { SFX.click(); st.phase = 'puzzle'; st.startedAt = Date.now(); save(); render(); };
@@ -4956,7 +4964,7 @@ function beamer(sidOverride) {
     <details class="card"><summary><h3>⚡ Angriffe und Zeitraub</h3></summary>
       <label class="chk"><input type="checkbox" id="aa" ${S.autoAtk ? 'checked' : ''}> MIDAS-Angriffe automatisch (bei 25 % und 65 % der Zeit)</label>
       <div class="row"><select id="ak" style="flex:1">${ATTACK_KINDS.map(k => `<option value="${k}">${ATTACKS[k].name}</option>`).join('')}<option value="">Zufällig</option></select><button class="btn red small" id="ago">Angriff jetzt</button></div>
-      <label class="chk" style="margin-top:12px"><input type="checkbox" id="oa" ${S.overload !== false ? 'checked' : ''}> Überlastungsfenster (Kopfrechen-Duell, +${OVL.gain / 60} min) automatisch bei 75 % der Zeit</label>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="oa" ${S.overload !== false ? 'checked' : ''}> Überlastungsfenster (Klassen-Aufgabe, alle Handys gesperrt, +${OVL.gain / 60} min) automatisch bei 75 % der Zeit</label>
       <div class="row" style="margin-top:6px"><button class="btn small" id="ogo">⚡ Überlastungsfenster jetzt</button></div>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="ha" ${S.heist ? 'checked' : ''}> Zeitraub-Hack (−${HEIST / 60} min) automatisch bei 45 % der Zeit</label>
       <button class="btn red small" id="hgo">Zeitraub jetzt auslösen</button></details>
@@ -4979,21 +4987,37 @@ function beamer(sidOverride) {
   const isOnline = i => live[i] && Date.now() - (live[i].seen || 0) < 60000;
 
   /* ---- Steuersignal an alle Handys (Uhr + Angriff) ---- */
-  /* ---- Überlastungsfenster (Kopfrechen-Duell) ---- */
+  /* ---- Überlastungsfenster (ganze Klasse, Eingabe hier am Beamer) ---- */
   let ovl = store.get('ovl@' + sid, null);
   if (ovl && Date.now() > ovl.until + 15000) { ovl = null; store.set('ovl@' + sid, null); }
   function ovlPanel() {
     let el = $('#ovlp');
     if (!ovl) { if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 500); } return; }
     if (!el) { el = document.createElement('div'); el.id = 'ovlp'; el.className = 'ovlp'; document.body.appendChild(el); }
-    const OT = ovlTask(ovl.seed), left = Math.max(0, Math.ceil((ovl.until - Date.now()) / 1000));
-    if (ovl.win != null) { const g = GROUPS[ovl.win]; el.className = 'ovlp win'; el.style.setProperty('--tc', TCOL[ovl.win]); el.innerHTML = `<small>⚡ Überlastungsfenster geknackt</small><div class="ovlp-w">${g.sym} Team ${esc(g.name)}</div><div class="ovlp-g">war am schnellsten · +${fmtDur(OVL.gain)} min für alle</div><div class="mut mono">Lösung: ${OT.a}</div>`; return; }
-    if (ovl.end) { el.className = 'ovlp end'; el.innerHTML = `<small>⚡ Überlastungsfenster geschlossen</small><div class="ovlp-w">Zu langsam.</div><div class="mut mono">Lösung: ${OT.a}</div>`; return; }
-    el.className = 'ovlp'; el.innerHTML = `<small>⚡ ÜBERLASTUNGSFENSTER · MIDAS ist ${left} s verwundbar</small><div class="ovlp-q">${esc(OT.q)}</div><div class="ovlp-g">Schnellstes Team auf dem Handy holt +${fmtDur(OVL.gain)} min für alle</div><div class="ovlp-bar"><i style="width:${left / OVL.secs * 100}%"></i></div>`;
+    const OT = ovlTask(ovl.seed), left = Math.max(0, Math.ceil((ovl.until - Date.now()) / 1000)), mode = ovl.win ? 'win' : ovl.end ? 'end' : 'run', key = ovl.id + mode;
+    if (el.dataset.key !== key) { // nur beim Wechsel neu aufbauen, sonst verliert das Eingabefeld die Zahl
+      el.dataset.key = key; el.className = 'ovlp ' + mode; el.style.setProperty('--tc', '#2E8A6E');
+      if (mode === 'win') el.innerHTML = `<small>⚡ Überlastungsfenster geknackt</small><div class="ovlp-w">Gemeinsam geschafft!</div><div class="ovlp-g">+${fmtDur(OVL.gain)} min für alle · Handys entsperrt</div><div class="mut mono">Lösung: ${OT.a}</div>`;
+      else if (mode === 'end') el.innerHTML = `<small>⚡ Überlastungsfenster geschlossen</small><div class="ovlp-w">Zeit abgelaufen.</div><div class="ovlp-g">Keine Zeit zurück · Handys entsperrt</div><div class="mut mono">Lösung: ${OT.a}</div>`;
+      else {
+        el.innerHTML = `<small>⚡ ÜBERLASTUNGSFENSTER · ALLE HANDYS GESPERRT</small><div class="ovlp-t mono" id="ovpt">${left}</div><div class="ovlp-q">${esc(OT.q).replace('e^x', 'e<sup>x</sup>')}</div><div class="ovlp-g">Rechnet alle zusammen und ruft die Lösung nach vorne.</div>
+          <div class="ovlp-in"><input id="ovpi" inputmode="numeric" autocomplete="off" placeholder="Lösung" aria-label="Lösung der Klasse"><button class="btn gold" id="ovpg">Eingeben</button></div><div class="ovlp-m" id="ovpm"></div><div class="ovlp-bar"><i></i></div>`;
+        const inp = $('#ovpi', el), m = $('#ovpm', el);
+        const send = () => {
+          if (!ovl || ovl.win || ovl.end || !inp.value.trim()) return;
+          if (+numCanon(inp.value.split('=').pop(), 4) === OT.a) {
+            ovl.win = true; bmPenalty(-OVL.gain, 'Ganze Klasse'); SFX.win();
+            say(`Ihr habt … zusammen gerechnet? ${fmtDur(OVL.gain)} Minuten zurück. Das … tat weh.`); finishOverload();
+          } else { SFX.bad(); m.textContent = `✗ ${inp.value.trim()} ist falsch. Rechnet nochmal!`; inp.value = ''; inp.focus(); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); }
+        };
+        $('#ovpg', el).onclick = send; inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }); setTimeout(() => inp.focus(), 100);
+      }
+    }
+    if (mode === 'run') { $('#ovpt', el).textContent = left; $('.ovlp-bar i', el).style.width = left / OVL.secs * 100 + '%'; }
   }
   function startOverload() {
     if (ovl || dis || !T.running) return false;
-    ovl = { id: rid(6), seed: Math.floor(Math.random() * 1e9), at: Date.now(), until: Date.now() + OVL.secs * 1000, win: null, end: false };
+    ovl = { id: rid(6), seed: Math.floor(Math.random() * 1e9), at: Date.now(), until: Date.now() + OVL.secs * 1000, win: false, end: false };
     store.set('ovl@' + sid, ovl); pubCtrl(); SFX.alarm(); ovlPanel();
     say('Moment … ich brauche meine ganze Rechenleistung … nur ganz kurz …');
     return true;
@@ -5002,19 +5026,12 @@ function beamer(sidOverride) {
     store.set('ovl@' + sid, ovl); pubCtrl(); ovlPanel();
     setTimeout(() => { ovl = null; store.set('ovl@' + sid, null); pubCtrl(); ovlPanel(); }, 7000);
   }
-  function onOvl(o) {
-    if (!ovl || !o || o.id !== ovl.id || ovl.win != null || ovl.end || o.round !== round) return;
-    if (!Number.isInteger(o.i) || !GROUPS[o.i] || Date.now() > ovl.until + 2500) return;
-    ovl.win = o.i; const g = GROUPS[o.i];
-    const wins = store.get('ovlWin@' + sid, []); wins.push(o.i); store.set('ovlWin@' + sid, wins);
-    bmPenalty(-OVL.gain, g); SFX.win();
-    say(`Team ${g.name} hat mein Überlastungsfenster ausgenutzt. ${fmtDur(OVL.gain)} Minute zurück. Das … tat weh.`);
-    finishOverload();
-  }
+  let ovlPub = 0;
   function ovlTick() {
-    if (!ovl) return;
-    if (ovl.win == null && !ovl.end && Date.now() > ovl.until + 2500) { ovl.end = true; say('Zu langsam. Ich bin wieder bei voller Leistung.'); finishOverload(); }
-    else if (ovl.win == null && !ovl.end) ovlPanel();
+    if (!ovl || ovl.win || ovl.end) return;
+    if (Date.now() > ovl.until) { ovl.end = true; say('Zu langsam. Ich bin wieder bei voller Leistung.'); return finishOverload(); }
+    if (Date.now() - ovlPub > 3000) { ovlPub = Date.now(); pubCtrl(); } // Sperre auch für Handys, die gerade neu laden
+    ovlPanel();
   }
   /* Splitter-Kachel fliegt verdeckt an ihre Stelle (Buchstabe trägt die Spielleitung ein) */
   function tileFly(i) {
@@ -5028,7 +5045,7 @@ function beamer(sidOverride) {
     setTimeout(() => { f.classList.add('go'); f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.width = r.width + 'px'; f.style.height = r.height + 'px'; }, 1300);
     setTimeout(() => { f.remove(); delete window._fly[i]; drawTiles(); const sl = $(`#slots input[data-p="${p}"]`); if (sl) { sl.parentElement.classList.add('land'); } SFX.ok(); }, 2300);
   }
-  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, round, left: Math.round(gameLeft() * 10) / 10, running: T.running, dis: dis ? { id: dis.id, kind: dis.kind } : null, ovl: ovl ? { id: ovl.id, seed: ovl.seed, until: ovl.until, win: ovl.win, end: ovl.end } : null, heist: store.get('heist@' + sid, null) }); };
+  const pubCtrl = () => { ctrlSeq++; store.set('ctrlSeq@' + sid, ctrlSeq); Sync.pub('ctrl', { seq: ctrlSeq, round, left: Math.round(gameLeft() * 10) / 10, running: T.running, th: getSettings().teamHack !== false, dis: dis ? { id: dis.id, kind: dis.kind } : null, ovl: ovl ? { id: ovl.id, seed: ovl.seed, until: ovl.until, rem: Math.max(0, ovl.until - Date.now()), win: ovl.win, end: ovl.end } : null, heist: store.get('heist@' + sid, null) }); };
   function startAttack(kind) {
     if (dis || ovl) return;
     kind = kind || ATTACK_KINDS[Math.floor(Math.random() * ATTACK_KINDS.length)];
@@ -5169,10 +5186,9 @@ function beamer(sidOverride) {
   draw(); drawActive();
 
   /* ---- Live-Verbindung ---- */
-  Sync.reset(); Sync.start(sid, ['team/+', 'trap', 'ovl']);
+  Sync.reset(); Sync.start(sid, ['team/+', 'trap']);
   Sync.onMsg((sub, o) => {
     if (sub.startsWith('team/')) return onTeam(o);
-    if (sub === 'ovl') return onOvl(o);
     if (sub === 'trap' && o && typeof o.id === 'string' && Math.abs(Date.now() - (+o.at || 0)) < 180000) {
       const seenT = store.get('trapIds@' + sid, []); if (seenT.includes(o.id) || !T.started) return;
       seenT.push(o.id); store.set('trapIds@' + sid, seenT.slice(-50));
@@ -5200,13 +5216,13 @@ function beamer(sidOverride) {
     if (Date.now() - lastCtrl > 15000) { lastCtrl = Date.now(); pubCtrl(); }
     if (T.running) {
       const w = k => { warned[k] = 1; store.set('warned@' + sid, warned); };
-      if (getSettings().autoAtk) for (const p of [.25, .65]) if (fr >= p && !warned['a' + p]) { w('a' + p); if (attackTargets().length) startAttack($('#ak').value || null); }
-      if (getSettings().heist && fr >= .45 && !warned.heist) { w('heist'); timeHeist(); }
+      if (getSettings().autoAtk && !ovl) for (const p of [.25, .65]) if (fr >= p && !warned['a' + p]) { w('a' + p); if (attackTargets().length) startAttack($('#ak').value || null); }
+      if (getSettings().heist && fr >= .45 && !warned.heist && !ovl) { w('heist'); timeHeist(); }
       if (getSettings().overload !== false && fr >= .75 && !warned.ovl && !dis && !document.querySelector('.cine')) { if (startOverload()) w('ovl'); }
       if (l <= tot / 2 && !warned.h) { w('h'); say('Halbzeit. Ich kaufe mir schon mal eine Insel. Oder zwei.'); }
       if (l <= 300 && !warned.f) { w('f'); SFX.alarm(); say('Fünf Minuten. Ich wärme schon die Goldbarren-Presse vor.'); }
       if (l <= 60 && !warned.o) { w('o'); SFX.alarm(); say('60 Sekunden. Tick. Tack.'); }
-      if (l <= 0 && !ended) { ended = true; T.left = nowLeft(); T.running = false; saveT(); timeUp(); }
+      if (l <= 0 && !ended) { ended = true; if (ovl && !ovl.win && !ovl.end) { ovl.end = true; finishOverload(); } T.left = nowLeft(); T.running = false; saveT(); timeUp(); }
       if (Date.now() - lastTaunt > 95000) { lastTaunt = Date.now(); say(BEAMER_TAUNTS[Math.floor(Math.random() * BEAMER_TAUNTS.length)]); }
     }
   };
@@ -5220,7 +5236,7 @@ function beamer(sidOverride) {
     T = { left: m * 60, running: false, at: 0, started: false };
     round = rid(8); store.set('round@' + sid, round);
     penBase = {}; store.set('penBase@' + sid, penBase); live = {}; saveLive();
-    store.set('bmPen@' + sid, 0); store.set('heist@' + sid, null); ovl = null; store.set('ovl@' + sid, null); store.set('ovlWin@' + sid, []); ovlPanel();
+    store.set('bmPen@' + sid, 0); store.set('heist@' + sid, null); ovl = null; store.set('ovl@' + sid, null); ovlPanel();
     warned = {}; store.set('warned@' + sid, warned); ended = false;
     got = []; store.set('got@' + sid, got); store.set('slots@' + sid, {});
     if ($('#fin')) $('#fin').value = '';
@@ -5291,7 +5307,7 @@ function beamer(sidOverride) {
   $('#ha').onchange = () => { const s = getSettings(); s.heist = $('#ha').checked; saveSettings(s); };
   $('#hgo').onclick = () => { $('#dr').classList.remove('open'); timeHeist(); };
   $('#oa').onchange = () => { const s = getSettings(); s.overload = $('#oa').checked; saveSettings(s); };
-  $('#ogo').onclick = () => { if (!Sync.conns.some(c => c.up)) { $('#lvd').textContent = 'Überlastungsfenster nicht möglich: keine Live-Verbindung.'; return; } if (!startOverload()) { $('#lvd').textContent = dis ? 'Erst den laufenden Angriff abwarten.' : !T.running ? 'Die Uhr läuft nicht.' : 'Läuft schon.'; return; } $('#dr').classList.remove('open'); };
+  $('#ogo').onclick = () => { if (!startOverload()) { $('#lvd').textContent = dis ? 'Erst den laufenden Angriff abwarten.' : !T.running ? 'Die Uhr läuft nicht.' : 'Läuft schon.'; return; } $('#dr').classList.remove('open'); };
   $('#aa').onchange = () => { const s = getSettings(); s.autoAtk = $('#aa').checked; saveSettings(s); };
   $('#ago').onclick = () => { if (dis) return; if (!Sync.conns.some(c => c.up)) { $('#lvd').textContent = 'Angriff nicht möglich: keine Live-Verbindung.'; return; } startAttack($('#ak').value || null); $('#dr').classList.remove('open'); };
   if ($('#nsid')) $('#nsid').onclick = () => { const b = $('#nsid'); if (b.dataset.sure) { const s = getSettings(); s.sid = rid(5); saveSettings(s); store.set('timer@' + s.sid, { left: s.minutes * 60, running: false, at: 0 }); beamer(); } else { b.dataset.sure = 1; b.textContent = 'Sicher? Alte QR-Codes funktionieren dann nicht mehr live. Nochmal klicken.'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Neue Spiel-ID'; }, 5000); } };
@@ -5308,7 +5324,6 @@ function beamer(sidOverride) {
     let r = best(done, x => x.t.doneLeft); if (r) A.push({ ic: '⚡', t: 'Blitzrechner', i: r.i, d: `erster Splitter bei ${fmt(Math.ceil(r.v))}` });
     r = best(T2, x => (x.t.atkOk || 0) * 10 - (x.t.atkFails || 0), 1); if (r && live[r.i].atkOk) A.push({ ic: '🛡️', t: 'Firewall', i: r.i, d: `${live[r.i].atkOk} Angriff${live[r.i].atkOk > 1 ? 'e' : ''} abgewehrt` });
     r = best(done.filter(x => modeFor(x.i, S)), x => x.t.doneLeft); if (r) A.push({ ic: 'Ω', t: 'Lengles Retter', i: r.i, d: 'haben Herrn Lengle am schnellsten durchs Abi gebracht' });
-    const ow = store.get('ovlWin@' + sid, []); if (ow.length) A.push({ ic: '🔥', t: 'Überlastungs-Held', i: ow[ow.length - 1], d: `+${fmtDur(OVL.gain)} min für alle geholt` });
     r = best(done, x => -(penaltyOf(x.t) - (penBase[x.i] || 0))); if (r) A.push({ ic: '💰', t: 'Sparfuchs', i: r.i, d: r.v >= 0 ? (r.v === 0 ? 'keine einzige Sekunde verloren' : `sogar ${fmtDur(r.v)} gutgemacht`) : `nur ${fmtDur(-r.v)} gekostet` });
     r = best(T2, x => x.t.cheer ? x.t.cheer.n : null, 1); if (r) A.push({ ic: '📣', t: 'Fankurve', i: r.i, d: `${r.v}× angefeuert` });
     return A.map(a => ({ ...a, sym: GROUPS[a.i].sym, name: GROUPS[a.i].name, col: TCOL[a.i] }));
@@ -5321,7 +5336,7 @@ function beamer(sidOverride) {
     const x = document.createElement('button'); x.className = 'btn small ghost skip'; x.textContent = 'Schließen ✕'; x.onclick = () => c.remove(); c.appendChild(x);
     const medal = ['🥇', '🥈', '🥉'];
     c.insertAdjacentHTML('beforeend', `<div class="brd"><div class="aw-h">Bestenliste</div><div class="brd-cols${A.length ? "" : " one"}"><ol class="brd-list">${rows.map((r, k) => { const g = GROUPS[r.i], t = r.t; const lost = t ? penaltyOf(t) - (penBase[r.i] || 0) : 0;
-      return `<li style="--tc:${TCOL[r.i]};--d:${k * .18}s"><span class="brd-p">${r.score != null && k < 3 ? medal[k] : (k + 1) + '.'}</span><span class="brd-n">${g.sym} ${esc(g.name)}</span><span class="brd-s">${r.score != null ? 'Splitter bei ' + fmt(Math.ceil(r.score)) : 'nicht fertig · ' + Math.round(r.prog * 100) + ' %'}</span><span class="brd-l">${lost > 0 ? '−' + fmtDur(lost) : lost < 0 ? '+' + fmtDur(-lost) : '±0:00'}</span></li>`; }).join('')}</ol>
+      return `<li style="--tc:${TCOL[r.i]};--d:${k * .18}s"><span class="brd-p">${r.score != null && k < 3 ? medal[k] : (k + 1) + '.'}</span><span class="brd-n">${g.sym} ${esc(g.name)}</span><span class="brd-s">${r.score != null ? 'Splitter bei ' + fmt(Math.ceil(r.score)) : 'nicht fertig · ' + Math.round(r.prog * 100) + ' %'}</span><span class="brd-l"${lost < 0 ? ' style="color:#8FD0B0"' : ""}>${lost > 0 ? '−' + fmtDur(lost) : lost < 0 ? '+' + fmtDur(-lost) : '±0:00'}</span></li>`; }).join('')}</ol>
       ${A.length ? `<div class="aw-grid brd-aw">${A.map((a, k) => `<div class="aw" style="--tc:${a.col};--d:${.6 + k * .25}s"><div class="aw-ic">${a.ic}</div><div class="aw-t">${esc(a.t)}</div><div class="aw-n">${a.sym} ${esc(a.name)}</div><div class="aw-d">${esc(a.d)}</div></div>`).join('')}</div>` : ''}</div>
       <div class="brd-f">Reihenfolge: wer seinen Splitter am frühesten geborgen hat. Rechts: wie viel Zeit das Team den Countdown gekostet hat.</div></div>`);
     SFX.ok();
@@ -5348,7 +5363,7 @@ function qrPage() {
   S.base = appBase();
   app().innerHTML = `<div class="wrap" style="max-width:1100px">
     <div class="noprint"><h1>QR-Codes für die Teams</h1>
-    <div class="card"><h3>1 · Adresse der App</h3><p class="mut" style="margin-top:0;font-size:.9em">Die öffentliche Adresse, unter der die Schüler die App öffnen Standard: die GitHub-Adresse.</p>
+    <div class="card"><h3>1 · Adresse der App</h3><p class="mut" style="margin-top:0;font-size:.9em">Die öffentliche Adresse, unter der die Schüler die App öffnen. Standard ist die GitHub-Adresse.</p>
       <div class="row"><input id="base" class="grow mono" value="${esc(S.base)}"><button class="btn small" id="bdef">GitHub-Adresse</button></div><div id="bw" class="cb-msg bad"></div></div>
     <div class="card"><h3>2 · Teams heute</h3><div id="act" style="columns:2"></div></div>
     <div class="card"><h3>3 · Sicherheitsstufe Ω (Herr Lengle)</h3>
@@ -5372,11 +5387,11 @@ function qrPage() {
     });
     if (s.traps) TRAPS.forEach((t, k) => {
       const tok = trapToken(k) + '-' + s.sid.toUpperCase();
-      cards.push(`<div class="qrc"><div class="qs">${t.sym}</div><div class="qn">${t.title}</div><div class="qt">${t.sub}</div>${qrSvg(base + '#' + tok.toLowerCase())}<div class="qm">Team-Code: <b>${tok}</b></div></div>`);
+      cards.push(`<div class="qrc"><div class="qs">${t.sym}</div><div class="qn">${t.title}</div><div class="qt">${t.sub}</div>${qrSvg(base + '#' + tok.toLowerCase())}<div class="qm">Code: <b>${tok}</b></div></div>`);
     });
     $('#grid').innerHTML = cards.join('');
     $('#trapinfo').style.display = s.traps ? '' : 'none';
-    $('#trapinfo').innerHTML = `<h3>🔒 Nur für dich (wird nicht gedruckt)</h3><p style="margin:0">Die letzten drei Karten sind die Köder: <b>${TRAPS.map(t => t.sym + ' ' + t.title).join('</b>, <b>')}</b>. Sie sehen absichtlich genauso aus wie echte Team-Karten. Nach dem Ausschneiden getrennt aufbewahren und im Raum verteilen.</p>`;
+    $('#trapinfo').innerHTML = `<h3>🔒 Nur für dich (wird nicht gedruckt)</h3><p style="margin:0">Die letzten drei Karten sind die Köder: <b>${TRAPS.map(t => t.sym + ' ' + t.title).join('</b>, <b>')}</b>. Sie sehen absichtlich fast genauso aus wie echte Team-Karten, nur steht unten „Code“ statt „Team-Code“. Nach dem Ausschneiden getrennt aufbewahren und im Raum verteilen.</p>`;
   }
   $('#base').onchange = () => { const s = getSettings(); s.base = $('#base').value.trim(); saveSettings(s); draw(); };
   $('#bdef').onclick = () => { $('#base').value = defBase; $('#base').onchange(); };
