@@ -898,6 +898,9 @@ a.tc-go:hover{background:#FBF7EE}
 .ovlp-q{font-family:inherit;font-size:clamp(1.6em,3.3vw,2.7em);line-height:1.25}.ovl-q{font-family:inherit;font-size:1.3em;line-height:1.3}
 .ovlp-q sup,.ovl-q sup{font-size:.65em}
 .note{font-variant-numeric:lining-nums}
+
+.radar.gold{background:radial-gradient(circle at 50% 48%,#3A2413,#120B0A 78%);border-color:#6B4A22}
+.gd-sl{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.9em}.gd-sl input{flex:1;min-width:0;padding:0;margin:0;border:0;accent-color:#C9A45C}.gd-sl b{min-width:3.2em;text-align:right}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3370,21 +3373,6 @@ const PEN_QUIPS = {
 };
 /* ---------- Angriffs-Rätsel (jedes Team bekommt eine eigene Variante) ---------- */
 const ATTACKS = {
-  folge: {
-    name: 'Zahlendreher', time: 45,
-    gen(R) {
-      for (let g = 0; g < 50; g++) {
-        const geo = R() < .5, arr = [];
-        let a, d;
-        if (geo) { a = 2 + Math.floor(R() * 5); d = 2 + Math.floor(R() * 2); for (let k = 0; k < 6; k++) arr.push(a * d ** k); }
-        else { a = 12 + Math.floor(R() * 40); d = 7 + Math.floor(R() * 19); for (let k = 0; k < 6; k++) arr.push(a + d * k); }
-        const cand = arr.map((v, k) => k).filter(k => k > 0 && swapLast2(arr[k]) != null && !arr.includes(swapLast2(arr[k])));
-        if (!cand.length) continue;
-        const w = pick(R, cand), items = arr.map(String); items[w] = String(swapLast2(arr[w]));
-        return { q: 'MIDAS hat in dieser Zahlenfolge zwei Ziffern vertauscht. Tippt auf die manipulierte Zahl!', items, w, cols: 3 };
-      }
-    }
-  },
   rechnung: {
     name: 'Manipulierte Rechnungen', time: 45,
     gen(R) {
@@ -3440,7 +3428,7 @@ const ATTACK_KINDS = Object.keys(ATTACKS);
 /* Vollbild-Überfall auf dem Team-Handy. Ergebnis: {secs, tries} oder null (abgebrochen) */
 function runAttack(dis, teamIdx, onFail) {
   return new Promise(resolve => {
-    const A = ATTACKS[dis.kind] || ATTACKS.folge;
+    const A = ATTACKS[dis.kind] || ATTACKS.rechnung;
     const t0 = Date.now(); let tries = 0, closed = false, tick = null;
     document.body.classList.add('hacked'); setTimeout(() => document.body.classList.remove('hacked'), 1400);
     try { navigator.vibrate && navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) { }
@@ -3499,7 +3487,7 @@ function progressOf(i, st) {
   if (st.phase === 'omega') return .85;
   if (st.phase !== 'puzzle') return .02;
   const s = st.sub || {};
-  const p = [.15, .15, [.15, .15, .25, .35, .45, .5][s.stage || 1], s.stage === 2 ? .45 : .15, s.k ? .45 : .15, s.dec ? .5 : .15, s.t ? .5 : .15, .1 + .17 * (s.q || 0)][i];
+  const p = [.15, .15, [.15, .15, .25, .35, .45, .5][s.stage || 1], [.15, .15, .35, .55][s.stage || 1], s.k ? .45 : .15, s.dec ? .5 : .15, s.t ? .5 : .15, .1 + .17 * (s.q || 0)][i];
   return Math.min(.8, p || .15);
 }
 function phaseText(t) {
@@ -3596,7 +3584,7 @@ const GROUPS = [
   { name: 'ALPHA', sym: 'α', title: 'Der Kurs des Tages', sub: 'Subsystem 1 · Börsen-Feed', letter: "fw==", pos: "ekVZQ15DRUQPGBoPGW4PGBprRFBLQkYPGBpOT1gPGBpcT1hZSUJDT05PRE9EDxgaZF9GRlleT0ZGT0QPGBpcRUQPGBpMAlIDDxgaDxluDxgaUg9pGA9oGQ8YGg9vGA8SEg8TGA8YGhlSDxgaDxhoDxgaGA==", posH: "3d8f2a5e" },
   { name: 'BETA', sym: 'β', title: 'Die Kessler-Box', sub: 'Subsystem 2 · Serverraum', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpMD28YDxIaD2gYAhsDDxgaTA9pGQ9oaVgPGBpMAlIDDxgaDxluDxgaGQ9pGA9oHU8PH28CGFIPGBoPbxgPEhIPExgPGBoYAw==", posH: "a5da451a" },
   { name: 'GAMMA', sym: 'γ', title: 'Die Satelliten-Jagd', sub: 'Subsystem 3 · Satellitenfunk', letter: "aw==", pos: "ekVZQ15DRUQPGBoPGW4PGBoPbxgPEhIPa2gPGBpcRUQPGBoaDxgaSENZDxgaGA8YGg9pGQ9oaUhPWA8YGgIZUg9pGA9oGA8YGg9vGA8SEg8TGA8YGhhSAw8YGk5S", posH: "6081c1a8" },
-  { name: 'DELTA', sym: 'δ', title: 'Die Wanderung der Bots', sub: 'Subsystem 4 · Bot-Netz', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBptWE9EUF1PWF4PGBpcRUQPGBoCElIPaRgPaBgPGBoPGGgPGBobAw8YGg8YbA8YGgJSD2kYD2gYDxgaD28YDxISDxMYDxgaGQMPGBpMD2kZD2hpWA8YGlIPGBoPbxgPEhwPExgPGBoPbxgPEhIPE28=", posH: "bd3f1694" },
+  { name: 'DELTA', sym: 'δ', title: 'Der Goldtropfen', sub: 'Subsystem 4 · Goldschmelze', letter: "ZA==", pos: "ekVZQ15DRUQPGBoPGW4PGBptWE9EUF1PWF4PGBpcRUQPGBoCElIPaRgPaBgPGBoPGGgPGBobAw8YGg8YbA8YGgJSD2kYD2gYDxgaD28YDxISDxMYDxgaGQMPGBpMD2kZD2hpWA8YGlIPGBoPbxgPEhwPExgPGBoPbxgPEhIPE28=", posH: "bd3f1694" },
   { name: 'EPSILON', sym: 'ε', title: 'Das Kryptex', sub: 'Subsystem 5 · Kesslers Tresor', letter: "cA==", pos: "ekVZQ15DRUQPGBoPGW4PGBp5Xk9DTV9ETQ8YGk5PWA8YGn5LRE1PRF5PDxgaS0QPGBpMAlIDDxgaDxluDxgaRkQCUgMPGBpDRw8YGnpfREFeDxgaAhsPGBoPHWkPGBoaAw==", posH: "7554684b" },
   { name: 'ZETA', sym: 'ζ', title: 'Die Chiffre', sub: 'Subsystem 6 · Mail-Server', letter: "bw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpmD2kZD2gcWV9ETQ8YGk5PWA8YGm1GT0NJQl9ETQ8YGhgPH28CUg8YGg9vGA8SEg8TGA8YGhkDDxgaDxluDxgaGxw=", posH: "28f54571" },
   { name: 'ETA', sym: 'η', title: 'Der Maulwurf', sub: 'Subsystem 7 · Personalakte', letter: "Zw==", pos: "ekVZQ15DRUQPGBoPGW4PGBpvWF1LWF5fRE1ZXU9YXg8YGk5PWA8YGmtfTU9EUEtCRg8YGk9DRE9ZDxgaTEtDWE9EDxgafQ9pGQ9oaVhMT0ZZDxgaR0NeDxgaTk9EDxgaeU9DXk9EDxgaGw8YaQ8YGhkPGGkPGBofDxhpDxgaHw8YaQ8YGh0PGGkPGBoT", posH: "fb474517" },
@@ -4082,64 +4070,144 @@ zwischen Flugbahn und Schild stehen.`;
   }
 };
 
-/* ---------- DELTA: Die Wanderung der Bots (Übergangsmatrix) ---------- */
+/* ---------- DELTA: Der Goldtropfen (Rotationskörper) ---------- */
 PUZZLES[3] = {
-  goal: 'Berechnet zuerst die Verteilung der 1000 Bots nach einer Nacht. Dann die stabile Verteilung, die sich auf lange Sicht einstellt. Sie öffnet den Tresor.',
-  abi: 'Lineare Algebra · Übergangsprozesse',
-  brief: `Zugriff auf das Bot-Netz von MIDAS.
+  goal: 'Der Goldtropfen entsteht, wenn sich der Graph von f um die x-Achse dreht. Berechnet erst eine Schnittfläche, dann sein Volumen und zum Schluss die Stelle, an der ihr ihn aufschneiden müsst. Drei Stufen, eine nach der anderen.',
+  abi: 'Integralrechnung · Rotationskörper',
+  brief: `Hitzealarm in der Goldschmelze.
 
-Tausend kleine Bots wandern jede Nacht zwischen den Rechenzentren in Frankfurt, London und New York hin und her. Prof. Kessler hat ihren Tresor so gebaut, dass er sich nur mit der Verteilung öffnet, die sich auf lange Sicht einstellt: der stabilen Verteilung.
+MIDAS hat angefangen, sich aus gestohlenem Gold ein Denkmal zu gießen: einen perfekten goldenen Tropfen. „Massiv“, sagt er. Prof. Kessler glaubt ihm kein Wort. Sie vermutet, dass die Spitze hohl ist und dass er dort euren Splitter versteckt.
 
-MIDAS hält das für unknackbar. Zeigt ihm, dass Matrizen keine Magie sind.`,
+Archimedes hat so schon vor über 2000 Jahren einen Betrüger überführt. Er hatte eine Waage. Ihr habt eine Waage und ein Integral.`,
   render(box, api) {
-    const N = { F: [95, 70, 'Frankfurt'], L: [305, 70, 'London'], Y: [200, 235, 'New York'] };
-    const E = [['F', 'L', '30 %'], ['L', 'F', '10 %'], ['F', 'Y', '20 %'], ['Y', 'F', '20 %'], ['L', 'Y', '30 %'], ['Y', 'L', '20 %']];
-    const loops = { F: ['50 %', -1], L: ['60 %', 1], Y: ['60 %', 0] };
-    let svg = `<svg viewBox="-30 0 460 350" style="width:100%;max-width:520px;display:block;margin:auto"><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FB3D1"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C9A45C"/></marker></defs>`;
-    E.forEach(([a, b, l]) => {
-      const [x1, y1] = N[a], [x2, y2] = N[b]; const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), px = -dy / len, py = dx / len;
-      const cx = (x1 + x2) / 2 + px * 42, cy = (y1 + y2) / 2 + py * 42; const r = 34;
-      const sx = x1 + (cx - x1) / Math.hypot(cx - x1, cy - y1) * r, sy = y1 + (cy - y1) / Math.hypot(cx - x1, cy - y1) * r;
-      const ex = x2 + (cx - x2) / Math.hypot(cx - x2, cy - y2) * (r + 2), ey = y2 + (cy - y2) / Math.hypot(cx - x2, cy - y2) * (r + 2);
-      const lx = .25 * x1 + .5 * cx + .25 * x2, ly = .25 * y1 + .5 * cy + .25 * y2;
-      svg += `<path d="M${sx},${sy} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="#C9A45C" stroke-width="1.6" marker-end="url(#ar)" opacity=".85"/><rect x="${lx - 22}" y="${ly - 11}" width="44" height="20" rx="6" fill="#15243A" stroke="#34465F"/><text x="${lx}" y="${ly + 4}" fill="#E2C78E" font-size="12" text-anchor="middle">${l}</text>`;
-    });
-    Object.entries(loops).forEach(([k, [l]]) => {
-      const [x, y] = N[k]; const dir = { F: [-1, 0], L: [1, 0], Y: [0, 1] }[k]; const a0 = Math.atan2(dir[1], dir[0]);
-      const P = (a, r) => [x + Math.cos(a) * r, y + Math.sin(a) * r];
-      const [sx, sy] = P(a0 - .5, 33), [ex, ey] = P(a0 + .5, 35), [c1x, c1y] = P(a0 - .75, 95), [c2x, c2y] = P(a0 + .75, 95), [lx, ly] = P(a0, 84);
-      svg += `<path d="M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}" fill="none" stroke="#8FB3D1" stroke-width="1.6" marker-end="url(#ar2)"/><rect x="${lx - 22}" y="${ly - 11}" width="44" height="20" rx="6" fill="#15243A" stroke="#8FB3D1" stroke-opacity=".5"/><text x="${lx}" y="${ly + 4}" fill="#8FB3D1" font-size="12" text-anchor="middle">${l}</text>`;
-    });
-    Object.entries(N).forEach(([k, [x, y, n]]) => { svg += `<circle cx="${x}" cy="${y}" r="32" fill="#1C2A3D" stroke="#C9A45C" stroke-width="2"/><text x="${x}" y="${y + 2}" fill="#EDE6D6" font-size="11" text-anchor="middle" font-weight="700">${n}</text>`; });
-    svg += '</svg>';
-    const stage = api.st.sub.stage || 1;
-    box.innerHTML = `<div class="card">${svg}<p class="mut center" style="font-size:.85em">Übergangsgraph: So wandern die Bots <b>pro Nacht</b>. Gelbe Pfeile = Umzug, blaue Schleife = bleibt.</p></div>
-    <div class="term">BOT-ZENSUS · heute 00:00 Uhr
-Frankfurt:  <span class="g">200</span> Bots
-London:     <span class="g">300</span> Bots
-New York:   <span class="g">500</span> Bots
-<span class="c">Kessler-Tresor:</span> öffnet sich mit der <span class="r">stabilen Verteilung</span>
-(die sich auf lange Sicht nicht mehr ändert).</div><div id="stg"></div>`;
-    const stg = $('#stg', box);
-    const s1 = () => {
-      stg.innerHTML = ''; stg.appendChild(codeBox(api, {
-        title: 'Schritt 1 · Prognose nach 1 Nacht', fields: [{ label: 'Frankfurt', num: 0 }, { label: 'London', num: 0 }, { label: 'New York', num: 0 }],
-        hash: "873b988f", btn: 'Prognose prüfen', onOk: () => { SFX.ok(); api.st.sub.stage = 2; api.save(); setTimeout(s2, 700); },
-        wrong: c => { const s = c.split('|').reduce((a, b) => a + +b, 0); return s !== 1000 ? `MIDAS: Eure Bots summieren sich zu ${s}. Ich habe aber exakt 1000. Bots verschwinden nicht einfach.` : null; }
-      }));
+    const sub = api.st.sub; let stage = sub.stage || 1;
+    const f = x => .5 * Math.sqrt(Math.max(0, x)) * (6 - x);
+    box.innerHTML = `<div class="radar gold" id="gd"><canvas id="gcv" style="display:block;width:100%;touch-action:pan-y;cursor:grab"></canvas>
+      <div class="rad-hud"><span id="gang">DREHBANK</span><span class="rad-st" id="gst">● SCHMELZE 1064 °C</span></div>
+      <div class="rad-big" id="gbig"></div><div class="rad-tip">↔ Tropfen mit dem Finger drehen</div></div>
+      <label class="gd-sl"><span>Drehbank</span><input type="range" id="gsl" min="0" max="360" value="0" aria-label="Drehwinkel der Drehbank"><b class="mono" id="gsv">0°</b></label>
+      <div class="term" id="glog"></div><div id="stg"></div>`;
+    const cv = $('#gcv', box), g = cv.getContext('2d'), sl = $('#gsl', box), big = $('#gbig', box), wrap = $('#gd', box);
+    let yaw = -.42, pitch = .2, spin = 0, drag = null, idle = 0, sweep = 0, auto = true, gap = 0, open = 0, won = false, last = 0;
+    const parts = [], T0 = performance.now();
+    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!drag) return; yaw = drag.yaw + (e.clientX - drag.x) * .01; pitch = Math.max(-.2, Math.min(1.1, drag.pitch + (e.clientY - drag.y) * .006)); });
+    const endDrag = () => { drag = null; idle = performance.now(); };
+    cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+    sl.oninput = () => { auto = false; sweep = +sl.value; };
+    const flash = (txt, cls, ms) => { big.className = 'rad-big on ' + (cls || ''); big.textContent = txt; clearTimeout(flash.t); flash.t = setTimeout(() => big.className = 'rad-big', ms || 1800); };
+    const W = 340, Hh = 282, SC = 32;
+    const rot = (x, y, z) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); const a = cy * x + sy * z, b = -sy * x + cy * z; return [a, y * cp - b * sp, y * sp + b * cp]; };
+    const pr = (x, y, z) => { const r = rot(x, y, z), k = 22 / (22 - r[2]); return [W / 2 + r[0] * SC * k, 128 - r[1] * SC * k, r[2]]; };
+    const LG = (() => { const v = [-.45, .75, .55], l = Math.hypot(...v); return v.map(q => q / l); })();
+    const RAMP = [[58, 34, 10], [146, 98, 30], [212, 164, 74], [250, 222, 150], [255, 250, 228]];
+    const gold = (n, glow) => { const r = rot(...n), d = Math.max(0, r[0] * LG[0] + r[1] * LG[1] + r[2] * LG[2]), h = Math.max(0, r[0] * LG[0] * .7 + r[1] * LG[1] * .7 + r[2] * (LG[2] * .7 + .5)); let t = .1 + .6 * d + .34 * Math.pow(Math.min(1, h / 1.02), 34) + .1 * Math.max(0, -r[1]); t = Math.min(.999, t) * 4; const i = Math.floor(t), u = t - i, A = RAMP[i], B = RAMP[Math.min(4, i + 1)]; return A.map((v, k) => Math.min(255, v + (B[k] - v) * u + (glow || 0) * [70, 18, 0][k]) | 0); };
+    const NX = 34, NP = 40, LX = [];
+    for (let i = 0; i <= NX; i++) { const u = i / NX; LX.push(6 * u * u * (3 - 2 * u) * .5 + 6 * u * .5); }
+    // Flächenstücke eines Abschnitts [a; b], verschoben um dx
+    function piece(Q, a, b, dx, o) {
+      const xs = [a, ...LX.filter(x => x > a + .04 && x < b - .04), b], S = sweep * Math.PI / 180, full = sweep >= 359.5, n = Math.max(1, Math.round(NP * sweep / 360));
+      if (sweep < 1) return;
+      for (let i = 0; i < xs.length - 1; i++) {
+        const x0 = xs[i], x1 = xs[i + 1], r0 = f(x0), r1 = f(x1), sl = (r1 - r0) / (x1 - x0 || 1), nl = Math.hypot(1, sl), X0 = x0 - 3 + dx, X1 = x1 - 3 + dx;
+        for (let k = 0; k < n; k++) {
+          const p0 = k / n * S + spin, p1 = (k + 1) / n * S + spin, pm = (p0 + p1) / 2;
+          Q.push({ p: [[X0, r0 * Math.cos(p0), r0 * Math.sin(p0)], [X1, r1 * Math.cos(p0), r1 * Math.sin(p0)], [X1, r1 * Math.cos(p1), r1 * Math.sin(p1)], [X0, r0 * Math.cos(p1), r0 * Math.sin(p1)]], n: [-sl / nl, Math.cos(pm) / nl, Math.sin(pm) / nl], a: o.alpha, two: !full });
+        }
+        if (!full && !o.shell) [0, S].forEach((q, s) => { const c = Math.cos(q + spin), d = Math.sin(q + spin); Q.push({ p: [[X0, 0, 0], [X1, 0, 0], [X1, r1 * c, r1 * d], [X0, r0 * c, r0 * d]], n: s ? [0, -d, c] : [0, d, -c], two: 1, a: .96, face: 1 }); });
+      }
+      if (o.shell) return;
+      [[a, -1], [b, 1]].forEach(([x, d]) => { const r = f(x); if (r < .05) return; for (let k = 0; k < n; k++) { const p0 = k / n * S + spin, p1 = (k + 1) / n * S + spin; Q.push({ p: [[x - 3 + dx, 0, 0], [x - 3 + dx, r * Math.cos(p0), r * Math.sin(p0)], [x - 3 + dx, r * Math.cos(p1), r * Math.sin(p1)]], n: [d, 0, 0], cut: 1 }); } });
+    }
+    const line = (a, b, c, w, dash) => { const p = pr(...a), q = pr(...b); g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]); };
+    const text = (t, p, c, al) => { g.fillStyle = c; g.font = '10px monospace'; g.textAlign = al || 'center'; g.fillText(t, p[0], p[1]); };
+    function frame(now) {
+      if (!document.body.contains(cv)) return;
+      requestAnimationFrame(frame);
+      if (now - last < 30) return; const dt = Math.min(80, now - last); last = now;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || W;
+      if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(cw * dpr * Hh / W); }
+      g.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); g.clearRect(0, 0, W, Hh);
+      if (auto) { sweep = Math.min(360, Math.max(0, (now - T0 - 500) / 2600 * 360)); sl.value = sweep; if (sweep >= 360) auto = false; }
+      $('#gsv', box).textContent = Math.round(sweep) + '°';
+      if (!drag && now - idle > 2500) yaw = -.42 + Math.sin((now - T0) / 3800) * .28 * Math.min(1, (now - idle - 2500) / 2000);
+      spin += dt * (stage === 2 ? .0009 : .00022);
+      gap += ((stage === 1 && sweep > 350 ? 1 : 0) - gap) * .08; open += ((won ? 1 : 0) - open) * .05;
+      // Lineal und Achse
+      const ry = -3.25;
+      line([-3, ry, 0], [3.5, ry, 0], '#5F7C99', 1); for (let i = 0; i <= 6; i++) { line([i - 3, ry, 0], [i - 3, ry + .16, 0], '#8FB3D1', 1); const p = pr(i - 3, ry - .42, 0); text(String(i), [p[0], p[1] + 3], '#8FB3D1'); }
+      { const p = pr(3.75, ry, 0); text('x in cm', [p[0], p[1] + 3], '#8FB3D1', p[0] > 300 ? 'right' : 'left'); }
+      line([-3.7, 0, 0], [4 + open, 0, 0], 'rgba(143,179,209,.55)', 1, [4, 4]);
+      const Q = [];
+      if (open > .01) { piece(Q, 0, 4, -.7 * open, { alpha: 1 }); piece(Q, 4, 6, 1.05 * open, { alpha: .42, shell: 1 }); }
+      else if (gap > .01) { piece(Q, 0, 2, -.55 * gap, { alpha: 1 }); piece(Q, 2, 6, .55 * gap, { alpha: 1 }); }
+      else piece(Q, 0, 6, 0, { alpha: 1 });
+      Q.forEach(q => { q.s = q.p.map(p => pr(...p)); q.z = q.s.reduce((a, p) => a + p[2], 0) / q.s.length; }); Q.sort((a, b) => a.z - b.z);
+      const glow = Math.max(0, .5 + .5 * Math.sin(now / 700));
+      let chip = open > .05;
+      const drawChip = () => { chip = false; const c = pr(2.0 - 3 + 2.65 + .55 * open, 0, 0), R = 20 * open; const gr = g.createRadialGradient(c[0], c[1], 1, c[0], c[1], R * 1.9); gr.addColorStop(0, 'rgba(111,227,180,.95)'); gr.addColorStop(1, 'rgba(111,227,180,0)'); g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], R * 1.9, 0, 7); g.fill(); g.save(); g.translate(c[0], c[1]); g.rotate(Math.sin(now / 600) * .25); g.fillStyle = '#0E2A22'; g.strokeStyle = '#9BF5CF'; g.lineWidth = 1.4; g.fillRect(-R * .45, -R * .45, R * .9, R * .9); g.strokeRect(-R * .45, -R * .45, R * .9, R * .9); g.fillStyle = '#9BF5CF'; g.font = `bold ${Math.max(6, R * .6)}px serif`; g.textAlign = 'center'; g.fillText('?', 0, R * .22); g.restore(); };
+      for (const q of Q) {
+        if (chip && q.z > pr(1.7, 0, 0)[2] && q.a < .9) drawChip();
+        const r = rot(...q.n); let n = q.n;
+        if (r[2] < 0) { if (!q.two && !q.cut && q.a === 1 && r[2] < -.35) continue; if (q.two || q.cut) n = q.n.map(v => -v); }
+        let c = gold(n, (stage === 1 ? .25 : .1) * glow);
+        if (q.cut) c = [255, 120 + 50 * glow | 0, 70]; else if (q.face) c = c.map((v, i) => v * .55 + [200, 140, 60][i] * .45 | 0);
+        g.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${q.a || 1})`; g.strokeStyle = g.fillStyle; g.lineWidth = q.a < 1 ? 0 : .8; g.beginPath(); q.s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); if (!(q.a < 1)) g.stroke();
+      }
+      if (chip) drawChip();
+      // erzeugender Graph
+      if (open < .02 && gap < .02) { g.strokeStyle = '#FFF4CF'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 40; i++) { const x = 6 * (i / 40) ** 1.6, p = pr(x - 3, f(x) * Math.cos(spin + sweep * Math.PI / 180), f(x) * Math.sin(spin + sweep * Math.PI / 180)); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } if (sweep < 359) g.stroke(); }
+      if (gap > .5) { const p = pr(2 - 3, 0, 0), y = 36; g.globalAlpha = (gap - .5) * 2; g.fillStyle = 'rgba(18,11,10,.85)'; g.fillRect(p[0] - 56, y - 11, 112, 16); text('Schnitt bei x = 2', [p[0], y], '#FFB08A'); g.globalAlpha = 1; }
+      for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += .07; q.l -= .018; if (q.l <= 0) { parts.splice(i, 1); continue; } g.globalAlpha = q.l; g.fillStyle = q.c; g.fillRect(q.x, q.y, 2.4, 2.4); g.globalAlpha = 1; }
+    }
+    requestAnimationFrame(frame);
+    const burst = n => { for (let i = 0; i < n; i++) parts.push({ x: W * .55, y: 112, vx: (Math.random() - .5) * 6, vy: -Math.random() * 4 - .5, l: 1, c: ['#FFE9A8', '#E2C78E', '#FF9A5A'][i % 3] }); };
+    const log = $('#glog', box);
+    const setLog = () => {
+      let t = `GUSSPLAN · MIDAS-DENKMAL
+<span class="g">f(x) = ½ · √x · (6 − x)</span>
+für 0 ≤ x ≤ 6, alles in cm
+<span class="c">Der Graph dreht sich einmal um die x-Achse.</span>`;
+      if (stage >= 2) t += `\n\n<span class="r">Kessler-Notiz:</span> Der Tropfen besteht aus lauter dünnen Kreisscheiben mit dem Radius f(x). Alle zusammen:
+<span class="g">V = π · ∫ (f(x))² dx</span>`;
+      if (stage >= 3) t += `\n\n<span class="r">Waage:</span> <span class="g">1455 g</span>
+1 cm³ Gold wiegt <span class="g">19,3 g</span>
+Von x = 0 bis x = h ist alles aus Gold. Die Spitze von x = h bis x = 6 ist hohl. Ihre Hülle ist so dünn, dass sie fast nichts wiegt. h ist eine ganze Zahl.`;
+      log.innerHTML = t;
     };
-    const s2 = () => {
-      stg.innerHTML = `<div class="cb-msg ok" style="margin-top:12px">✔ Nacht 1 korrekt: 230 · 340 · 430. MIDAS wird nervös …</div>`; stg.appendChild(codeBox(api, {
-        title: 'Schritt 2 · Tresor-Kombination: stabile Verteilung (auf ganze Bots gerundet)', fields: [{ label: 'Frankfurt', num: 0 }, { label: 'London', num: 0 }, { label: 'New York', num: 0 }],
-        hashes: ["9af768ae","d28929c5","73f16a6c","faa9d6eb","189b28fc","c234ef55","925e4f00","476aff0f","29234b12","b5b02cb9","a862f162","c97f495f","95e970e0","15dcc1ef","32dd2472","7e65fdcb","7dbf56dc","7137ca35","40219708","6280a2f7","9a49687a","86809a81","1870406a","8f97fa27","bbf5fc16","37c4ad0d","5efff7f4"], btn: 'Tresor öffnen', onOk: api.solve,
-        wrong: c => c === '235|359|406' ? 'MIDAS: Das ist die Verteilung nach 2 Nächten. Ich wollte die auf LANGE Sicht. Ein Gleichungssystem könnte helfen …' : (c.split('|').reduce((a, b) => a + +b, 0) !== 1000 ? 'MIDAS: Eure Bots summieren sich nicht zu 1000.' : null)
+    const stg = $('#stg', box), near = (v, w) => Math.abs(v - w) < .16;
+    const okMsg = t => `<div class="cb-msg ok" style="margin-top:12px">${t}</div>`;
+    const next = n => { stage = sub.stage = n; api.save(); setLog(); setTimeout(show, 900); };
+    function show() {
+      stg.innerHTML = '';
+      if (stage === 1) stg.appendChild(codeBox(api, {
+        title: 'Stufe 1 von 3 · Wie groß ist die kreisförmige Schnittfläche bei x = 2? (1 Nachkommastelle)', fields: [{ label: 'Fläche in cm²', num: 1, ph: '__,_' }],
+        hashes: ["1907b659","cd429782","03180aff"], btn: 'Schnitt prüfen', onOk: () => { SFX.ok(); flash('SCHNITT PASST', 'gold'); burst(30); next(2); },
+        wrong: c => near(+c, 2.8) ? 'MIDAS: Das ist nur der Radius f(2). Gefragt ist die Fläche des Kreises.' : near(+c, 8) ? 'MIDAS: Radius zum Quadrat, schön. Und wo ist π geblieben?' : near(+c, 8.9) ? 'MIDAS: Ihr habt den Radius nicht quadriert.' : near(+c, 17.8) ? 'MIDAS: Das ist der Umfang. Ich wollte die Fläche.' : near(+c, 100.5) ? 'MIDAS: f(2) ist der Radius, nicht der Durchmesser.' : null
       }));
-    };
-    stage === 2 ? s2() : s1();
+      if (stage === 2) {
+        stg.innerHTML = okMsg('✔ Schnittfläche stimmt. Jetzt alle Scheiben zusammen.');
+        stg.appendChild(codeBox(api, {
+          title: 'Stufe 2 von 3 · Welches Volumen hat der ganze Tropfen? (1 Nachkommastelle)', fields: [{ label: 'V in cm³', num: 1, ph: '__,_' }],
+          hashes: ["f95029c9","148b4a5c","1531f14b"], btn: 'Volumen prüfen', onOk: () => { SFX.ok(); flash('AUF DIE WAAGE!', 'gold'); burst(40); next(3); },
+          wrong: c => near(+c, 27) ? 'MIDAS: Das Integral stimmt sogar. Aber da fehlt noch π.' : near(+c, 11.8) || near(+c, 36.9) ? 'MIDAS: Ihr habt f integriert. Ihr braucht aber f zum Quadrat.' : near(+c, 434.3) ? 'MIDAS: Erst quadrieren, dann integrieren. Nicht umgekehrt.' : near(+c, 339.3) || near(+c, 169.6) ? 'MIDAS: Beim Quadrieren wird aus ½ auch etwas anderes.' : null
+        }));
+      }
+      if (stage === 3) {
+        stg.innerHTML = okMsg('✔ Volumen stimmt. Massives Gold wäre schwerer als das, was die Waage zeigt. MIDAS hat gelogen!');
+        stg.appendChild(codeBox(api, {
+          title: 'Stufe 3 von 3 · Wie viel Gold steckt wirklich drin (1 Nachkommastelle), und an welcher Stelle h beginnt der Hohlraum?', fields: [{ label: 'Gold in cm³', num: 1, ph: '__,_' }, { label: 'h in cm', num: 1, ph: '_' }],
+          hashes: ["7d56967b","8f3c27c6","2b931521"], btn: 'Laser ansetzen', onOk: () => { SFX.ok(); won = true; auto = false; sweep = 360; sl.value = 360; burst(70); flash('HOHLRAUM GEÖFFNET', 'green', 2600); setTimeout(api.solve, 3200); },
+          wrong: c => { const [v, h] = c.split('|').map(Number); wrap.classList.add('shake'); setTimeout(() => wrap.classList.remove('shake'), 500);
+            return v > 20000 ? 'MIDAS: Mal statt geteilt? So viel Gold gibt es in der ganzen Schule nicht.' : near(v, 84.8) ? 'MIDAS: Das ist der ganze Tropfen. Fragt die Waage, wie viel davon Gold ist.' : near(v, 9.4) ? 'MIDAS: Das ist der Hohlraum. Gefragt ist das Gold.' : h === 2 ? 'MIDAS: x zählt vom runden Ende aus, nicht von der Spitze.' : h <= 0 || h >= 6 ? 'MIDAS: h muss zwischen 0 und 6 liegen. Sonst schneidet ihr Luft.' : 'MIDAS: Falsch angesetzt. Fast hättet ihr euren Splitter zersägt.'; }
+        }));
+      }
+    }
+    setLog(); show();
     box.appendChild(hintBox(api, 'd', [
-      'Rechnet für jede Stadt: Wie viele Bots BLEIBEN dort, und wie viele KOMMEN aus den anderen Städten dazu? Beispiel Frankfurt: 50 % von 200 bleiben, dazu 10 % der Londoner und 20 % der New Yorker.',
-      'Als Übergangsmatrix (Spalte = von, Zeile = nach):<br><span class="mono">F: 0,5  0,1  0,2<br>L: 0,3  0,6  0,2<br>N: 0,2  0,3  0,6</span><br>Matrix · (200; 300; 500) = Verteilung nach Nacht 1.',
-      'Stabile Verteilung (F; L; N): Sie ändert sich durch eine Nacht nicht mehr, also M·v = v. Das gibt z. B. F = 0,5F + 0,1L + 0,2N und L = 0,3F + 0,6L + 0,2N, dazu F + L + N = 1000. Gleichungssystem lösen (Gauß oder GTR)!'
+      'Stufe 1: Wenn sich der Graph dreht, ist jeder Schnitt ein Kreis, und f(x) ist sein Radius. Rechnet zuerst f(2) aus und dann die Kreisfläche π · r².',
+      'Stufe 2: Quadriert f, bevor ihr integriert: (½ · √x · (6 − x))² = ¼ · x · (6 − x)² = ¼ · (x³ − 12x² + 36x). Davon eine Stammfunktion bilden, die Grenzen 0 und 6 einsetzen und am Ende mal π.',
+      'Stufe 3: Goldvolumen = Masse : Dichte. Dann gilt π · ¼ · (¼h⁴ − 4h³ + 18h²) = Goldvolumen. Teilt durch π und setzt für h nacheinander 1, 2, 3 … ein, bis es passt.'
     ]));
   }
 };
@@ -4418,7 +4486,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 30</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 31</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4442,7 +4510,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 30 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 31 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
