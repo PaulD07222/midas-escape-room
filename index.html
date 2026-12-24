@@ -3550,7 +3550,9 @@ function dec(b) { const o = atob(b); let u = ''; for (let i = 0; i < o.length; i
 function numCanon(v, d) {
   let s = String(v).replace(/[−–‒—﹣－]/g, '-').replace(/\s+/g, '');
   if (d === 0) s = s.replace(/(^|[^\d.,])(\d{1,3}(?:\.\d{3})+)(?![\d.])/g, (_, a, b) => a + b.replace(/\./g, '')); // 2.450 = Tausenderpunkt
-  const m = s.replace(/,/g, '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]).toFixed(d) : '';
+  const m = s.split(/[=≈]/).pop().replace(/,/g, '.').match(/(-?\d+(?:\.\d+)?)([·*]?(?:π|pi))?(?:\/(\d+(?:\.\d+)?))?/i); if (!m) return '';
+  const n = m[1] * (m[2] ? Math.PI : 1) / (m[3] || 1); // auch 27π und 8/15
+  return d === 0 && Math.abs(n - Math.round(n)) > .005 ? String(n) : n.toFixed(d); // 4,6 ist nicht 5
 }
 
 const store = {
@@ -3604,7 +3606,7 @@ const ABI = {
 <p class="center f">K(x) = x³ − 9x² + 33x + 88</p>
 <p>(x ≥ 0 in ME, K(x) in GE). MIDAS verkauft die gesamte Produktion auf dem Schwarzmarkt zum festen Preis von <span class="f">63 GE pro ME</span>.</p>
 <ol type="a">
-<li>Die Gewinnschwelle liegt bei 2 ME. Berechnen Sie die Gewinngrenze.</li>
+<li>Die Gewinnschwelle liegt bei 2 ME. Berechnen Sie die Gewinngrenze, also die größere der beiden Mengen mit Gewinn null.</li>
 <li>Bestimmen Sie die gewinnmaximale Ausbringungsmenge (auf 2 Nachkommastellen).</li>
 <li>Die Konkurrenz drückt den Goldpreis. Berechnen Sie die <b>langfristige</b> Preisuntergrenze, also den niedrigsten Preis, bei dem MIDAS auf Dauer noch ohne Verlust presst (auf 2 Nachkommastellen).</li>
 </ol>
@@ -3712,6 +3714,8 @@ function codeBox(api, o) {
     SFX.ac();
     if (lockText(api.st) > 0) return tickLock();
     if (ins.some(x => !x.value.trim())) { msg.className = 'cb-msg bad'; msg.textContent = 'Alle Felder ausfüllen.'; return; }
+    const few = o.fields.find((f, i) => f.num > 0 && !/π|pi|\//i.test(ins[i].value) && ((ins[i].value.match(/[.,](\d+)/) || ['', ''])[1].length < f.num));
+    if (few) { msg.className = 'cb-msg bad'; msg.textContent = `Bitte mit ${few.num} Nachkommastelle${few.num > 1 ? 'n' : ''} eingeben (${few.label}). Das kostet noch keine Zeit.`; return; }
     const h = H(canon());
     if ((o.hashes || [o.hash]).includes(h)) {
       msg.className = 'cb-msg ok'; msg.textContent = '✔ Code akzeptiert'; ins.forEach(x => x.disabled = true); go.disabled = true; o.onOk && o.onOk();
@@ -4057,7 +4061,7 @@ zwischen Flugbahn und Schild stehen.`;
         stg.appendChild(codeBox(api, {
           title: 'Stufe 4 von 4 · Schnittwinkel α zwischen g und E (in Grad, 1 Nachkommastelle)', fields: [{ label: 'α (°)', num: 1, ph: '__,_' }],
           hashes: ["e7f2272a","9c294541","73ca85e4"], btn: 'Fangnetz ausrichten', onOk: () => { SFX.ok(); fx = { k: 'angle', t: performance.now() }; stage = 5; flash('DATENKERN GEFANGEN', 'green', 2400); setTimeout(api.solve, 2200); },
-          wrong: c => { const a = +c; return Math.abs(a - 27.3) < .15 ? 'MIDAS: 27,3° ist der Winkel zum Normalenvektor. Bei Gerade und Ebene nimmt man den Sinus.' : Math.abs(a - 90) < .5 ? 'MIDAS: Senkrecht? Dann wäre u ein Vielfaches von n.' : Math.abs(a - 1.1) < .15 ? 'MIDAS: Taschenrechner im Bogenmaß? Stellt auf DEG um.' : null; }
+          wrong: c => { const a = +c; return Math.abs(a - 117.3) < .15 ? 'MIDAS: Ein Schnittwinkel ist nie größer als 90°.' : Math.abs(a - 27.3) < .15 ? 'MIDAS: 27,3° ist der Winkel zum Normalenvektor. Bei Gerade und Ebene nimmt man den Sinus.' : Math.abs(a - 90) < .5 ? 'MIDAS: Senkrecht? Dann wäre u ein Vielfaches von n.' : Math.abs(a - 1.1) < .15 ? 'MIDAS: Taschenrechner im Bogenmaß? Stellt auf DEG um.' : null; }
         }));
       }
     }
@@ -4196,8 +4200,8 @@ Von x = 0 bis x = h ist alles aus Gold. Die Spitze von x = h bis x = 6 ist hohl.
       if (stage === 3) {
         stg.innerHTML = okMsg('✔ Volumen stimmt. Massives Gold wäre schwerer als das, was die Waage zeigt. MIDAS hat gelogen!');
         stg.appendChild(codeBox(api, {
-          title: 'Stufe 3 von 3 · Wie viel Gold steckt wirklich drin (1 Nachkommastelle), und an welcher Stelle h beginnt der Hohlraum?', fields: [{ label: 'Gold in cm³', num: 1, ph: '__,_' }, { label: 'h in cm', num: 1, ph: '_' }],
-          hashes: ["7d56967b","8f3c27c6","2b931521"], btn: 'Laser ansetzen', onOk: () => { SFX.ok(); won = true; auto = false; sweep = 360; sl.value = 360; burst(70); flash('HOHLRAUM GEÖFFNET', 'green', 2600); setTimeout(api.solve, 3200); },
+          title: 'Stufe 3 von 3 · Wie viel Gold steckt wirklich drin (1 Nachkommastelle), und an welcher Stelle h beginnt der Hohlraum?', fields: [{ label: 'Gold in cm³', num: 1, ph: '__,_' }, { label: 'h in cm (ganze Zahl)', num: 0, ph: '_' }],
+          hashes: ["6ca133fd","2e3350a0","d3dc3887"], btn: 'Laser ansetzen', onOk: () => { SFX.ok(); won = true; auto = false; sweep = 360; sl.value = 360; burst(70); flash('HOHLRAUM GEÖFFNET', 'green', 2600); setTimeout(api.solve, 3200); },
           wrong: c => { const [v, h] = c.split('|').map(Number); wrap.classList.add('shake'); setTimeout(() => wrap.classList.remove('shake'), 500);
             return v > 20000 ? 'MIDAS: Mal statt geteilt? So viel Gold gibt es in der ganzen Schule nicht.' : near(v, 84.8) ? 'MIDAS: Das ist der ganze Tropfen. Fragt die Waage, wie viel davon Gold ist.' : near(v, 9.4) ? 'MIDAS: Das ist der Hohlraum. Gefragt ist das Gold.' : h === 2 ? 'MIDAS: x zählt vom runden Ende aus, nicht von der Spitze.' : h <= 0 || h >= 6 ? 'MIDAS: h muss zwischen 0 und 6 liegen. Sonst schneidet ihr Luft.' : 'MIDAS: Falsch angesetzt. Fast hättet ihr euren Splitter zersägt.'; }
         }));
@@ -4215,7 +4219,7 @@ Von x = 0 bis x = h ist alles aus Gold. Die Spitze von x = h bis x = 6 ist hohl.
 /* ---------- EPSILON: Das Kryptex (zwei Rechenketten) ---------- */
 PUZZLES[4] = {
   abi: 'Analysis & Stochastik · Rechenkette',
-  goal: 'Zwei Kryptexe, je fünf Rechnungen. Jedes Ergebnis ist eine Buchstabennummer (A = 1 … Z = 26). Dreht die Ringe auf das Wort, dann öffnet sich der Kryptex von selbst.',
+  goal: 'Zwei Kryptexe, je fünf Rechnungen. Jedes Ergebnis ist eine Buchstabennummer (A = 1 … Z = 26). Rechnung ① gehört zum linken Ring, Rechnung ⑤ zum rechten. Dreht die Ringe auf das Wort, dann öffnet sich der Kryptex von selbst.',
   brief: `In Prof. Kesslers Büro steht ein Kryptex: ein Zylinder mit fünf drehbaren Buchstabenringen. Wer ihn mit Gewalt öffnet, zerstört den Inhalt.
 
 Daneben liegt eine Papierrolle in ihrer Handschrift, voller Rechnungen. Prof. Kessler liebte zwei Dinge: Mathematik und Rätsel.
@@ -4226,16 +4230,16 @@ MIDAS glaubt, niemand außer ihm rechnet so schnell. Beweist das Gegenteil.`,
       { h: "511e9a75", t: `Prof. Kessler hat das erste Wort in fünf Rechnungen versteckt.
 Jedes Ergebnis ist eine Zahl von 1 bis 26 – die Nummer des Buchstabens im Alphabet (A = 1, B = 2, … Z = 26).
 
-① Für welches t > 0 hat die Wendetangente von f(x) = x³ − t·x die Steigung −5?
+① Für welchen Wert von t hat die Wendetangente von f(x) = x³ − t·x die Steigung −5?
 ② ∫ von 0 bis 3 über (2x² + 1) dx
 ③ f(x) = 3·e^(2x). Berechne f′(ln √2).
 ④ Grenzwert von (5x³ − x) / (x³ + 2) für x → ∞
-⑤ Inhalt der Fläche, die der Graph von f(x) = 6x − x² über dem Intervall [0; 3] mit der x-Achse einschließt
+⑤ Inhalt der Fläche zwischen dem Graphen von f(x) = 6x − x² und der x-Achse von x = 0 bis x = 3
 
 Das Wort ist der Name eines Mathematikers aus Basel.` },
       { h: "68dd0851", t: `Im ersten Kryptex steckt ein zweiter, kleinerer. Wieder fünf Rechnungen, wieder A = 1 … Z = 26.
 
-① Für welches a > 0 gilt ∫ von 0 bis a über 2x dx = 49?
+① Für welchen positiven Wert von a gilt ∫ von 0 bis a über 2x dx = 49?
 ② Funktionswert im Hochpunkt von f(x) = x · e^(1 − x)
 ③ Steigung von f(x) = x³ − 6x an der Stelle x = 3
 ④ Für welches t ist die Tangente an f(x) = x² im Punkt (t | t²) parallel zur Geraden y = 38x + 1?
@@ -4297,7 +4301,7 @@ MIDAS hat eine Brute-Force-Sperre eingebaut. Raten ist teuer.`,
     let rot = api.st.sub.rot || 0;
     box.innerHTML = `
       <div class="card"><h3>✉ Verschlüsselte Nachricht</h3><div class="cipher">${CT}</div>
-      <p style="margin-bottom:0"><b style="color:var(--gold2)">P.S. (unverschlüsselt):</b> Die Graphen von <span class="mono">f(x) = x³</span> und <span class="mono">g<sub>a</sub>(x) = a·x</span> (a &gt; 0) schließen Flächen ein. Der Schlüssel ist genau der Wert von <b>a</b>, für den diese Flächen <b>zusammen 32 FE</b> groß sind. Jeder Buchstabe wurde um so viele Stellen im Alphabet <b>nach hinten</b> verschoben.</p></div>
+      <p style="margin-bottom:0"><b style="color:var(--gold2)">P.S. (unverschlüsselt):</b> Die Graphen von <span class="mono">f(x) = x³</span> und <span class="mono">g<sub>a</sub>(x) = a·x</span> schließen Flächen ein. Der Schlüssel ist genau der <b>positive Wert von a</b>, für den diese Flächen <b>zusammen 32 FE</b> groß sind. Jeder Buchstabe wurde um so viele Stellen im Alphabet <b>weitergeschoben</b> (beim Schlüssel 3 würde aus A ein D).</p></div>
       <div class="card center"><h3>Caesar-Scheibe</h3><svg id="wh" viewBox="-160 -160 320 320" style="width:100%;max-width:320px"></svg>
       <div class="row" style="justify-content:center"><button class="btn small" id="rl">⟲</button><span class="mono" id="rv" style="min-width:120px"></span><button class="btn small" id="rr">⟳</button></div>
       <p class="mut" style="font-size:.82em">Außen: verschlüsselt · Innen: Klartext. Dreht die innere Scheibe auf den Schlüssel.</p></div>
@@ -4321,14 +4325,15 @@ MIDAS hat eine Brute-Force-Sperre eingebaut. Raten ist teuer.`,
     const decr = k => CT.replace(/[A-Z]/g, c => AB[(AB.indexOf(c) - k + 260) % 26]);
     $('#dk', box).onclick = () => {
       const r = lockText(api.st); if (r > 0) { out.innerHTML = `<span class="r">⛔ Maschine gesperrt · noch ${r} s</span>`; return; }
-      const k = parseInt(numCanon($('#key', box).value, 4), 10); if (isNaN(k)) { out.innerHTML = '<span class="r">Bitte eine Zahl eingeben.</span>'; return; }
+      const kt = numCanon($('#key', box).value, 4), k = Number(kt); if (!kt) { out.innerHTML = '<span class="r">Bitte eine Zahl eingeben.</span>'; return; }
+      if (k <= 0) { out.innerHTML = '<span class="r">Gesucht ist der positive Wert von a. Das kostet noch keine Zeit.</span>'; return; }
       if (H(String(k)) === "bd3f1694") { SFX.ok(); typeText(out, decr(k), 28); api.st.sub.dec = true; api.save(); }
       else {
-        SFX.bad(); out.innerHTML = `<span class="r">${esc(decr(((k % 26) + 26) % 26))}</span>\n\n<span class="g">${k === 11 || k === 12 ? 'MIDAS: Ihr habt nur EINE Teilfläche auf 32 gesetzt. Es gibt zwei!' : k === 4 ? 'MIDAS: Das wäre die Fläche 8. Ich sagte 32.' : k === 64 ? 'MIDAS: Das ist a². Wurzel ziehen!' : 'MIDAS: Buchstabensalat. Falscher Schlüssel.'}</span>`;
+        SFX.bad(); out.innerHTML = `<span class="r">${esc(decr(Math.abs(k - Math.round(k)) < .005 ? k % 26 : (Math.round(k) + 5) % 26))}</span>\n\n<span class="g">${k >= 11 && k <= 12 ? 'MIDAS: Ihr habt nur EINE Teilfläche auf 32 gesetzt. Es gibt zwei!' : k === 4 ? 'MIDAS: Das wäre die Fläche 8. Ich sagte 32.' : k === 64 ? 'MIDAS: Das ist a². Wurzel ziehen!' : 'MIDAS: Buchstabensalat. Falscher Schlüssel.'}</span>`;
         api.st.sub.wk = (api.st.sub.wk || 0) + 1; api.penalize && api.penalize('fail'); if (api.st.sub.wk % 2 === 0) { api.st.lock = Date.now() + 60000; out.innerHTML += `\n<span class="r">⛔ Brute-Force erkannt. Maschine 60 s gesperrt.</span>`; } api.save();
       }
     };
-    box.appendChild(codeBox(api, { title: 'Splittercode eingeben', fields: [{ label: 'Splittercode (Zahl)', num: 0, ph: '__' }], hash: "0dd6e59a", onOk: api.solve, wrong: c => c === '64' ? 'MIDAS: Da fehlt das − 2x. Lest die Mail genau.' : c === '80' ? 'MIDAS: Minus, nicht plus!' : null }));
+    box.appendChild(codeBox(api, { title: 'Splittercode eingeben', fields: [{ label: 'Splittercode (Zahl)', num: 0, ph: '__' }], hash: "0dd6e59a", onOk: api.solve, wrong: c => c === '176' ? 'MIDAS: Nur das X wird quadriert, nicht die Drei.' : c === '64' ? 'MIDAS: Da fehlt das − 2x. Lest die Mail genau.' : c === '80' ? 'MIDAS: Minus, nicht plus!' : null }));
     box.appendChild(hintBox(api, 'z', [
       'Schnittstellen in Abhängigkeit von a: x³ = a·x ⇔ x(x² − a) = 0 ⇒ x = −√a, 0, √a. Es gibt ZWEI gleich große Teilflächen (Punktsymmetrie).',
       'Eine Teilfläche: ∫ von 0 bis √a über (a·x − x³) dx = a²/2 − a²/4 = a²/4. Zusammen: a²/2 = 32 ⇒ a² = 64 ⇒ a = 8. Der Schlüssel ist also 8: Aus jedem Klartext-Buchstaben wurde der Buchstabe 8 Stellen später. Zum Entschlüsseln: 8 Stellen zurück (L → D, M → E …).',
@@ -4371,7 +4376,7 @@ Rekonstruiert die Akte. Der Splitter ist in der Wahrscheinlichkeit versteckt.`,
       $('#st2', box).innerHTML = '<div class="cb-msg ok">✔ Akte vollständig rekonstruiert. Jetzt die entscheidende Frage …</div><div class="card"><h3>Die Frage des Tages</h3>Im Moment ist ein Backdoor-Nutzer nur mit etwa 65 % Wahrscheinlichkeit ein Insider. Prof. Kessler will die Hintertür für Nicht-Insider erschweren, sodass ein Backdoor-Nutzer mit <b>mindestens 90 %</b> Wahrscheinlichkeit ein Insider ist. Bei den Insidern bleibt alles gleich.<br><br>Wie groß darf die <b>Wahrscheinlichkeit</b>, dass ein Nicht-Insider die Backdoor benutzt, dann <b>höchstens</b> noch sein? Gebt sie in Prozent an. (Rechnet genau weiter und rundet nicht auf ganze Personen.)</div>';
       $('#st2', box).appendChild(codeBox(api, {
         title: 'Splitter-Tresor', fields: [{ label: 'höchstens … % (auf 2 Nachkommastellen)', num: 2, ph: '_,__ %' }], hashes: ["3571ffb3","5488806a","c298da81"], onOk: api.solve,
-        wrong: c => /^65\./.test(c) ? 'MIDAS: 65 % ist die Wahrscheinlichkeit von HEUTE. Gesucht ist die neue Wahrscheinlichkeit bei den Nicht-Insidern.' : c === '10.00' ? 'MIDAS: 10 % ist der aktuelle Anteil. Der muss runter!' : c === '3.33' ? 'MIDAS: 3,33 ist die Anzahl der Personen. Gefragt war ein Prozentsatz von 160 Nicht-Insidern.' : null
+        wrong: c => /^65\./.test(c) ? 'MIDAS: 65 % ist die Wahrscheinlichkeit von HEUTE. Gesucht ist die neue Wahrscheinlichkeit bei den Nicht-Insidern.' : c === '10.00' ? 'MIDAS: 10 % ist der aktuelle Anteil. Der muss runter!' : c === '0.02' ? 'MIDAS: Gebt das Ergebnis in Prozent an.' : c === '1.88' ? 'MIDAS: Ihr habt auf ganze Personen gerundet. Rechnet genau weiter.' : c === '3.33' ? 'MIDAS: 3,33 ist die Anzahl der Personen. Gefragt war ein Prozentsatz von 160 Nicht-Insidern.' : null
       }));
     };
     $('#tc', box).onclick = () => {
@@ -4399,9 +4404,9 @@ Nur ihn.
 MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen oder Programme seid. Prof. Kessler hat für genau diesen Fall eine Schwachstelle eingebaut: Wer den Test besteht, löst ein Speicherleck aus.`,
   render(box, api) {
     const Q = [
-      { q: 'Ich bin MIDAS. Beweist mir, dass ihr denken könnt und nicht nur tippt. Frage 1: Für welchen Wert von k > 0 berührt der Graph von f(x) = x² − k·x + 9 die x-Achse?', a: ["a5da451a", "7008e383", "5dacb121"], ok: 'Korrekt. Diskriminante null. Ihr kennt die Mitternachtsformel. Niedlich.', trap: [["682634b5", 'Drei? Dann hätte x² − 3x + 9 gar keine Nullstelle. Diskriminante prüfen!'], ["913f32e3", 'Neun ist der y-Achsenabschnitt. Ich wollte k. Nochmal.']] },
+      { q: 'Ich bin MIDAS. Beweist mir, dass ihr denken könnt und nicht nur tippt. Frage 1: Der Graph von f(x) = x² − k·x + 9 berührt die x-Achse. Welchen Wert hat k? Achtung, ich will nur die positive Lösung!', soft: n => n.some(x => H(String(+x)) === "0aee5c15") && 'Rechnerisch richtig. Aber ich habe nach der POSITIVEN Lösung gefragt. Das kostet euch ausnahmsweise nichts.', a: ["a5da451a", "7008e383", "5dacb121"], ok: 'Korrekt. Diskriminante null. Ihr kennt die Mitternachtsformel. Niedlich.', trap: [["682634b5", 'Drei? Dann hätte x² − 3x + 9 gar keine Nullstelle. Diskriminante prüfen!'], ["913f32e3", 'Neun ist der y-Achsenabschnitt. Ich wollte k. Nochmal.']] },
       { q: 'Frage 2: f(x) = x · e^(2x). Welchen Wert hat f′(0)?', a: ["7554684b", "f42b043b"], ok: 'Hm. Produktregel sauber angewendet. Ich bin … leicht beeindruckt.', trap: [["3d8f2a5e", 'Zwei? Ihr habt nur e^(2x) abgeleitet und die Produktregel vergessen. Typisch Mensch.'], ["74adc15c", 'Null? f(0) ist null, aber ich wollte die Ableitung. Nochmal.']] },
-      { q: 'Frage 3: Wie viele Wendestellen hat f(x) = x⁴ − 6x² + 1?', a: ["3d8f2a5e", "5278699f", "7fe9ff10"], ok: 'Zwei. Bei x = −1 und x = 1. Ich hätte nicht gedacht, dass ihr so weit kommt.', trap: [["682634b5", 'Drei? Das sind die Extremstellen. Ich fragte nach Wendestellen: f″ = 0.'], ["6081c1a8", 'Vier sind die Nullstellen. Wendestellen! f″(x) = 12x² − 12.']] },
+      { q: 'Frage 3: Wie viele Wendestellen hat f(x) = x⁴ − 6x² + 1?', soft: n => n.length === 2 && 'Ich habe gefragt, WIE VIELE es sind, nicht wo sie liegen. Nur eine Zahl, bitte.', a: ["3d8f2a5e", "5278699f", "7fe9ff10"], ok: 'Zwei. Bei x = −1 und x = 1. Ich hätte nicht gedacht, dass ihr so weit kommt.', trap: [["682634b5", 'Drei? Das sind die Extremstellen. Ich fragte nach Wendestellen: f″ = 0.'], ["6081c1a8", 'Vier sind die Nullstellen. Wendestellen! f″(x) = 12x² − 12.']] },
       { q: 'Letzte Frage, dann lasse ich euch vielleicht gehen: Welchen Wert hat das Integral von 0 bis ln(3) über e^x dx?', a: ["3d8f2a5e", "5278699f"], ok: null, trap: [["682634b5", 'Drei? e^(ln 3) = 3, richtig. Aber ihr habt die untere Grenze vergessen: e⁰ = 1.'], ["7554684b", 'Eins? So wenig? Rechnet nochmal: F(ln 3) − F(0).']] }
     ];
     const SNARK = ['Falsch. Ich speichere das in eurer Schülerakte.', 'Nein. Ein Toaster hätte das gewusst.', 'Fehler. Sind das wirklich Menschen, die da tippen?', 'Leider falsch. Möchtet ihr einen Taschenrechner leihen? Ach nein, den habe ich auch übernommen.'];
@@ -4433,6 +4438,7 @@ MIDAS hat bemerkt, dass jemand eingedrungen ist. Er will wissen, ob ihr Menschen
         if (api.st.sub.q >= Q.length) return finale();
         if (q.ok) { await ai(q.ok); log('ai', q.ok); }
         await ask();
+      } else if (nums && q.soft && q.soft(nums)) { const t = q.soft(nums); await ai(t); log('ai', t);
       } else {
         SFX.bad(); api.penalize && api.penalize('chat'); const tr = (q.trap || []).find(([x]) => x === h);
         const t = tr ? tr[1] : SNARK[Math.floor(Math.random() * SNARK.length)]; await ai(t); log('ai', t);
@@ -4461,6 +4467,12 @@ function bindMute() { const b = $('#mute'); if (b) b.onclick = () => { SFX.muted
 /* ---------- Startseite (für Schüler) ---------- */
 const PUBLIC_BASE = 'https://pauld07222.github.io/midas-escape-room/';
 function appBase() { const b = (getSettings().base || '').trim(); return b && !/claude\.ai|claudeusercontent|^file:|^blob:|localhost|127\.0\.0\.1/.test(b) ? b : PUBLIC_BASE; }
+/* Link geöffnet = neues Spiel: Uhr, Abzüge, Splitter, Buchstaben, Ereignisse. Spiel-ID bleibt, damit gedruckte Karten weiter gelten. */
+function freshGame(s) {
+  const k = (n, v) => store.set(n + '@' + s.sid, v);
+  k('timer', { left: s.minutes * 60, running: false, at: 0, started: false }); k('round', rid(8)); k('penBase', {}); k('live', {}); k('bmPen', 0);
+  k('heist', null); k('ovl', null); k('dis', null); k('warned', {}); k('got', []); k('slots', {}); k('bmAutostart', 0);
+}
 function landing(err) {
   document.body.className = 'home'; document.title = 'MIDAS · Escape Room';
   ensureSid();
@@ -4486,13 +4498,23 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 31</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 32</div>
       </div>
     </div>`;
-    const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
+    const unlock = () => { store.set(IK, 1); window._passLock = true; window._opened = true; window._askIntro = false; };
+    const unlockNow = () => { if (!window._opened) freshGame(s); unlock(); window._justUnlocked = 1; landing(); };
+    // Nur mit PIN: ein Spiel, das noch läuft (z. B. nach versehentlichem Neuladen), darf weitergehen
+    const pinOk = () => {
+      const T1 = store.get('timer@' + s.sid, null), l = T1 ? T1.running ? T1.left - (Date.now() - T1.at) / 1000 : T1.left : 0;
+      if (window._opened || !T1 || !(T1.running || T1.started) || l < -1800) return unlockNow();
+      const ov = document.createElement('div'); ov.className = 'lockov'; ov.innerHTML = `<div class="card" style="max-width:440px;text-align:center"><h3 style="margin-top:0">Es gibt noch ein altes Spiel</h3><p>Es ${T1.running && l > 0 ? 'läuft noch' : T1.running ? 'ist schon abgelaufen' : 'ist pausiert'}. Soll ein neues Spiel mit <b>${s.minutes}:00</b> starten oder das alte weitergehen?</p><div class="row" style="justify-content:center;gap:10px"><button class="btn gold" id="onew">↺ Neues Spiel</button><button class="btn ghost" id="ocon">▶ Altes Spiel fortsetzen</button></div></div>`;
+      document.body.appendChild(ov);
+      $('#onew', ov).onclick = () => { ov.remove(); unlockNow(); };
+      $('#ocon', ov).onclick = () => { ov.remove(); unlock(); location.hash = 'beamer'; };
+    };
     if ($('#lkno')) $('#lkno').onclick = unlockNow;
     $('#esc').onclick = () => playIntro(unlockNow, { strict: true });
-    secretPin($('.lk-pad'), $('.lk-in'), unlockNow);
+    secretPin($('.lk-pad'), $('.lk-in'), pinOk);
     return;
   }
   const cards = cardsHtml(), fresh = window._justUnlocked; window._justUnlocked = 0;
@@ -4510,7 +4532,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 31 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 32 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -5481,6 +5503,8 @@ function route() {
   const g = h.startsWith('g=') ? h.slice(2) : decodeToken(h) ? h : q.get('g');
   Sync.reset();
   if (g) return groupPage(g);
+  const first = !window._routed; window._routed = true;
+  if (h === 'beamer' && first) { history.replaceState(null, '', location.pathname + location.search); return landing(); } // auch ein gespeicherter Beamer-Link beginnt am Sperrbildschirm
   if (h === 'beamer') return beamer();
   if (h === 'einstellungen') return settingsPage();
   if (h === 'qr') return qrPage();
