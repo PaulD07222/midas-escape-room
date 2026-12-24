@@ -900,6 +900,11 @@ a.tc-go:hover{background:#FBF7EE}
 .note{font-variant-numeric:lining-nums}
 
 .radar.pulse{background:radial-gradient(circle at 50% 25%,#33101A,#0F0509 80%);border-color:#6B2433}
+.fld .numwrap input{text-transform:none}
+.fld .syms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0;font-size:1em;color:inherit}
+.syms button{min-height:38px;min-width:46px;padding:0 12px;border-radius:8px;border:1px solid #D6CAB2;background:#fff;color:var(--navy);font-size:1.02em;font-weight:700;cursor:pointer}
+.syms button:active{background:#FFF8E6;border-color:var(--gold)}
+.syms output{font-family:var(--mono);font-size:.85em;color:var(--mut)}
 </style></head>
 <body><div id="app"></div>
 <script>/* qrcode-generator v2.0.4 (c) Kazuhiko Arase, MIT License */
@@ -3549,7 +3554,7 @@ function dec(b) { const o = atob(b); let u = ''; for (let i = 0; i < o.length; i
 function numCanon(v, d) {
   let s = String(v).replace(/[−–‒—﹣－]/g, '-').replace(/\s+/g, '');
   if (d === 0) s = s.replace(/(^|[^\d.,])(\d{1,3}(?:\.\d{3})+)(?![\d.])/g, (_, a, b) => a + b.replace(/\./g, '')); // 2.450 = Tausenderpunkt
-  const m = s.split(/[=≈]/).pop().replace(/,/g, '.').replace(/(^|[^\d.·*])(π|pi)/gi, (_, x) => x + '1π').match(/(-?\d+(?:\.\d+)?)([·*]?(?:π|pi))?(?:\/(\d+(?:\.\d+)?))?/i); if (!m) return '';
+  const m = s.split(/[=≈]/).pop().replace(/,/g, '.').replace(/(^|[^\d.])\.(?=\d)/g, '$10.').replace(/(\d)\/(\d+(?:\.\d+)?)[·*]?(π|pi)/gi, '$1π/$2').replace(/(^|[^\d.·*])(π|pi)/gi, (_, x) => x + '1π').match(/(-?\d+(?:\.\d+)?)([·*]?(?:π|pi))?(?:\/(\d+(?:\.\d+)?))?/i); if (!m) return '';
   const n = m[1] * (m[2] ? Math.PI : 1) / (m[3] || 1); // auch 27π und 8/15
   return d === 0 && Math.abs(n - Math.round(n)) > .005 ? String(n) : n.toFixed(d); // 4,6 ist nicht 5
 }
@@ -3637,7 +3642,7 @@ const ABI = {
 <li>Bestimmen Sie den Einsatz, bei dem das Spiel fair ist (in €, auf 2 Nachkommastellen).</li>
 <li>MIDAS senkt den Einsatz auf 3 €, behält die Auszahlungen bei und legt stattdessen weitere schwarze Chips in den Tresor. Wie viele schwarze Chips müssen insgesamt im Tresor liegen, damit das Spiel genau fair ist?</li>
 </ol>`,
-    fields: [{ label: 'a) Wahrscheinlichkeit (z. B. 0,123)', num: 3 }, { label: 'b) fairer Einsatz (€)', num: 2 }, { label: 'c) schwarze Chips insgesamt', num: 0 }],
+    fields: [{ label: 'a) Wahrscheinlichkeit (z. B. 0,123)', num: 3, sym: '/' }, { label: 'b) fairer Einsatz (€)', num: 2, sym: '/' }, { label: 'c) schwarze Chips insgesamt', num: 0 }],
     hashes: ["52243975","d05b2954","c0c3e0fb","ef61266a","164fef7b","25e737d4","916519c3","663e65f2","0e7f2a9d"]
   }
 };
@@ -3695,10 +3700,20 @@ const TAUNTS_WRONG = [
 function codeBox(api, o) {
   const el = document.createElement('div'); el.className = 'codebox';
   el.innerHTML = `${o.title ? `<div class="cb-title">${o.title}</div>` : ''}
-  ${o.vec ? '<div class="vecin"><div class="vlab"><span class="ov">' + o.vec + '</span> =</div><div class="vcol">' : ''}<div class="cb-fields${o.vec ? ' vf' : ''}">${o.fields.map((f, i) => `<label class="fld"><span>${f.label}</span>${f.num != null ? '<span class="numwrap"><button type="button" class="pm" data-pm="' + i + '" title="Vorzeichen wechseln">±</button>' : ''}<input data-i="${i}" ${f.num != null ? 'inputmode="decimal"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${f.ph || ''}">${f.num != null ? '</span>' : ''}</label>`).join('')}</div>${o.vec ? '</div></div>' : ''}
+  ${o.vec ? '<div class="vecin"><div class="vlab"><span class="ov">' + o.vec + '</span> =</div><div class="vcol">' : ''}<div class="cb-fields${o.vec ? ' vf' : ''}">${o.fields.map((f, i) => `<label class="fld"><span>${f.label}</span>${f.num != null ? '<span class="numwrap"><button type="button" class="pm" data-pm="' + i + '" title="Vorzeichen wechseln">±</button>' : ''}<input data-i="${i}" ${f.num != null ? 'inputmode="decimal"' : 'autocapitalize="characters"'} autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${f.ph || ''}">${f.num != null ? '</span>' : ''}${f.sym ? '<span class="syms">' + (f.sym.includes('π') ? '<button type="button" data-sym="π" data-for="' + i + '" aria-label="Pi einfügen">π</button>' : '') + '<button type="button" data-sym="/" data-for="' + i + '" aria-label="Bruchstrich einfügen">/ Bruch</button><output></output></span>' : ''}</label>`).join('')}</div>${o.vec ? '</div></div>' : ''}
   <button class="btn gold cb-go">${o.btn || 'Code prüfen'}</button><div class="cb-msg"></div>`;
   const ins = $$('input', el), msg = $('.cb-msg', el), go = $('.cb-go', el);
-  $$('.pm', el).forEach(b => b.onclick = e => { e.preventDefault(); const x = ins[+b.dataset.pm]; if (x.disabled) return; const v = x.value.trim(); x.value = /^[-−–‒—]/.test(v) ? v.replace(/^[-−–‒—]\s*/, '') : '−' + v; x.focus(); SFX.click && SFX.click(); });
+  $$('.pm', el).forEach(b => b.onclick = e => { e.preventDefault(); const x = ins[+b.dataset.pm]; if (x.disabled) return; const v = x.value.trim(); x.value = /^[-−–‒—]/.test(v) ? v.replace(/^[-−–‒—]\s*/, '') : '−' + v; x.focus(); SFX.click && SFX.click(); x.dispatchEvent(new Event('input')); });
+  // π und Bruchstrich fehlen auf der Zahlentastatur vom Handy
+  $$('[data-sym]', el).forEach(b => {
+    b.onpointerdown = b.onmousedown = e => e.preventDefault(); // Tastatur bleibt offen
+    b.onclick = e => {
+      e.preventDefault(); const x = ins[+b.dataset.for]; if (x.disabled) return;
+      const at = document.activeElement === x && x.selectionStart != null ? x.selectionStart : x.value.length, to = document.activeElement === x && x.selectionEnd != null ? x.selectionEnd : at;
+      x.value = x.value.slice(0, at) + b.dataset.sym + x.value.slice(to); x.focus(); x.setSelectionRange(at + 1, at + 1); SFX.click && SFX.click(); x.dispatchEvent(new Event('input'));
+    };
+  });
+  $$('.syms', el).forEach(s => { const i = +$('button', s).dataset.for, out = $('output', s); ins[i].addEventListener('input', () => { const v = ins[i].value, r = /\/\s*$|^\s*\//.test(v) || !/π|\//.test(v) ? '' : numCanon(v, o.fields[i].num); out.textContent = r && isFinite(r) ? '≈ ' + r.replace('.', ',').replace('-', '−') : ''; }); });
   if (o.vec) ins.forEach((x, i) => x.addEventListener('input', () => { if (/[()]/.test(x.value)) x.value = x.value.replace(/[()]/g, ''); const v = x.value; if (!/[|;\/]/.test(v)) return; const p = v.split(/[|;\/]/).map(t => t.trim()).filter(Boolean); p.forEach((t, k) => { if (ins[i + k]) ins[i + k].value = t; }); const nx = ins[Math.min(ins.length - 1, i + p.length)]; nx && nx.focus(); }));
   const canon = () => ins.map((x, i) => { const f = o.fields[i]; return f.num != null ? numCanon(x.value, f.num) : norm(x.value); }).join('|');
   let t = null;
@@ -4151,15 +4166,15 @@ Taschenrechner auf Bogenmaß (RAD) stellen!${stage >= 3 ? `
     function show() {
       stg.innerHTML = '';
       if (stage === 1) stg.appendChild(codeBox(api, {
-        title: 'Stufe 1 von 3 · Welche Werte haben a, b und d? (b auf 2 Nachkommastellen)', fields: [{ label: 'a', num: 0, ph: '__' }, { label: 'b', num: 2, ph: '_,__' }, { label: 'd', num: 0, ph: '__' }],
+        title: 'Stufe 1 von 3 · Welche Werte haben a, b und d? (b auf 2 Nachkommastellen)', fields: [{ label: 'a', num: 0, ph: '__' }, { label: 'b', num: 2, ph: '_,__', sym: 'π/' }, { label: 'd', num: 0, ph: '__' }],
         hashes: ["5bec183c","66bf492b","ddad3d96"], btn: 'Kurve abgleichen', onOk: () => { SFX.ok(); flash('RHYTHMUS ERKANNT', 'gold'); burst(30, ['#FFE9A8', '#FF7A86']); next(2); },
         wrong: c => { const [a, b, d] = c.split('|').map(Number); own = t => a * Math.sin(b * t) + d; ownAt = performance.now();
-          return near(b, 12) ? 'MIDAS: 12 ist die Periode in Sekunden. b ist 2π geteilt durch die Periode.' : near(b, 30) ? 'MIDAS: Das ist in Grad gerechnet. Ich denke im Bogenmaß.' : near(b, 1.05, .03) ? 'MIDAS: Von Hoch nach Tief ist es nur eine HALBE Periode.' : a === 120 ? 'MIDAS: 120 ist der ganze Abstand von Hoch zu Tief. Die Amplitude ist die Hälfte.' : a === 140 ? 'MIDAS: 140 ist der höchste Wert, nicht die Amplitude.' : 'MIDAS: Schaut auf das EKG. Eure Kurve (blau) passt nicht zu meinem Herzschlag.'; }
+          return near(b, 12) ? 'MIDAS: 12 ist die Periode in Sekunden. b ist 2π geteilt durch die Periode.' : near(b, 30) ? 'MIDAS: Das ist in Grad gerechnet. Ich denke im Bogenmaß.' : near(b, 1.05, .03) ? 'MIDAS: Von Hoch nach Tief ist es nur eine HALBE Periode.' : a === 120 ? 'MIDAS: 120 ist der ganze Abstand von Hoch zu Tief. Die Amplitude ist die Hälfte.' : a === 140 ? 'MIDAS: 140 ist der höchste Wert, nicht die Amplitude.' : near(b, .5236) && (a === 60 || d === 80) ? `MIDAS: b stimmt, leider. Aber ${a === 60 ? 'd' : 'a'} ist falsch.` : near(b, .5236) ? 'MIDAS: b stimmt, leider. Aber a und d sind falsch.' : a === 60 && d === 80 ? 'MIDAS: a und d stimmen, leider. Aber b ist falsch.' : 'MIDAS: Schaut auf das EKG. Eure Kurve (blau) passt nicht zu meinem Herzschlag.'; }
       }));
       if (stage === 2) {
         stg.innerHTML = okMsg('✔ Kurve passt genau. MIDAS wird nervös, sein Puls steigt.');
         stg.appendChild(codeBox(api, {
-          title: 'Stufe 2 von 3 · An welcher Stelle t zwischen 0 und 12 fällt die Leistung am stärksten? Und wie groß ist dort die Ableitung?', fields: [{ label: 't in s', num: 0, ph: '_' }, { label: 'f′(t) in kW pro s (1 Nachkommastelle, Vorzeichen!)', num: 1, ph: '±__,_' }],
+          title: 'Stufe 2 von 3 · An welcher Stelle t zwischen 0 und 12 fällt die Leistung am stärksten? Und wie groß ist dort die Ableitung?', fields: [{ label: 't in s', num: 0, ph: '_' }, { label: 'f′(t) in kW pro s (1 Nachkommastelle, Vorzeichen!)', num: 1, ph: '±__,_', sym: 'π/' }],
           hashes: ["6093a5b0","ad1fa3bf","02c2ccc6"], btn: 'Schwachstelle prüfen', onOk: () => { SFX.ok(); flash('SCHWACHSTELLE GEFUNDEN', 'gold', 2000); burst(30, ['#FFE9A8', '#6FE3B4']); next(3); },
           wrong: c => { const [t, m] = c.split('|').map(Number); return t === 9 ? 'MIDAS: Bei t = 9 ist mein tiefster Punkt. Dort ist die Steigung null.' : t === 0 || t === 12 ? 'MIDAS: Dort STEIGT meine Leistung am stärksten. Gesucht ist das Fallen.' : t === 3 ? 'MIDAS: Das ist mein Hochpunkt. Dort fällt noch gar nichts.' : t !== 6 ? 'MIDAS: Falsche Stelle. Wann ist der Kosinus am kleinsten?' : near(m, 31.4, .16) ? 'MIDAS: Fast. Aber wenn etwas fällt, ist die Ableitung …?' : near(m, -60, .1) ? 'MIDAS: Kettenregel vergessen! Die innere Ableitung fehlt.' : near(m, 59.8, .2) || near(m, -59.8, .2) ? 'MIDAS: Taschenrechner auf Grad? Stellt auf Bogenmaß um.' : 'MIDAS: Die Stelle stimmt, die Ableitung nicht. Setzt t in f′ ein.'; }
         }));
@@ -4465,7 +4480,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 33</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 34</div>
       </div>
     </div>`;
     const unlock = () => { store.set(IK, 1); window._passLock = true; window._opened = true; window._askIntro = false; };
@@ -4499,7 +4514,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 33 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 34 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
