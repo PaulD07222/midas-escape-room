@@ -3662,8 +3662,10 @@ function decodeToken(t) {
 }
 function getSettings() {
   const raw = store.get('settings', {}); if (!raw.v || raw.v < 10) { raw.v = 10; raw.abiA = 0; raw.abiB = 6; raw.taskA = raw.taskA || 1; raw.taskB = raw.taskB || 2; delete raw.lengStart; delete raw.lengEnd; store.set('settings', raw); }
-  if (raw.v < 11) { raw.v = 11; if (!raw.minutes || raw.minutes === 30) raw.minutes = 40; store.set('settings', raw); } /* v11: 40 Minuten (Paul) */ /* v10: Ω-Teams ALPHA + ETA (Paul) */
-  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 40, heist: true, base: '', sid: '', autoAtk: true, traps: true, teamHack: true }, store.get('settings', {}));
+  if (raw.v < 11) { raw.v = 11; if (!raw.minutes || raw.minutes === 30) raw.minutes = 40; store.set('settings', raw); } /* v11: 40 Minuten (Paul) */
+  if (raw.v < 12) { raw.v = 12; if (!raw.minutes || raw.minutes === 40) { raw.minutes = 50; const k = 'timer@' + (raw.sid || ''), t = store.get(k, null); if (t && !t.running && !t.started && t.left === 2400) { t.left = 3000; store.set(k, t); } } store.set('settings', raw); } /* v12: 50 Minuten (Paul) */
+  /* v10: Ω-Teams ALPHA + ETA (Paul) */
+  return Object.assign({ active: [0, 1, 2, 3, 4, 5, 6, 7], abiA: 0, abiB: 6, taskA: 1, taskB: 2, minutes: 50, heist: true, base: '', sid: '', autoAtk: true, traps: true, teamHack: true }, store.get('settings', {}));
 }
 function saveSettings(s) { store.set('settings', s); }
 function ensureSid() { const s = getSettings(); if (!/^[a-z0-9]{4,8}$/.test(s.sid || '')) { s.sid = rid(5); saveSettings(s); } return s.sid; }
@@ -4416,7 +4418,7 @@ function landing(err) {
         ${ask ? `<p class="lk-q">Neues Spiel vorbereitet.<br><b>Intro nochmal ansehen?</b></p>
         <div class="lk-yn"><button class="startbtn" id="esc">▶ Ja, Intro ansehen</button><button class="btn ghost lk-no" id="lkno">Nein, direkt zu den QR-Codes →</button></div>` : `<button class="startbtn" id="esc">▶ Escape Room starten</button>`}
         <div class="lk-st mono" id="lkst">STATUS: BRIEFING ${ask ? 'BEREITS GESEHEN' : 'AUSSTEHEND'} · QR-CODES VERSCHLÜSSELT</div>
-        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 29</div>
+        <div class="lk-st mono" style="opacity:.5;margin-top:8px">Version 30</div>
       </div>
     </div>`;
     const unlockNow = () => { store.set(IK, 1); window._passLock = true; window._askIntro = false; window._justUnlocked = 1; landing(); };
@@ -4440,7 +4442,7 @@ function landing(err) {
       ${runT ? `<button class="btn gold" id="back0">▶ Zurück zum Spiel · Uhr läuft <span class="mono" id="lclk"></span></button>` : ''}
       <button class="btn ${runT ? 'ghost small' : 'gold'}" id="clk0">${runT ? '↺ Uhr neu starten' : `⏱ Uhr starten · ${s.minutes} Minuten`}</button>
     </div>
-    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 29 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
+    <p class="mut h14-note">„Uhr starten“ öffnet die Kommandozentrale und startet den Countdown auf allen Handys. <span class="mono" style="opacity:.6">· Version 30 ·</span> <button class="relock" id="relock" title="Zurück zum Sperrbildschirm">🔒 Zum Sperrbildschirm</button></p>
   </div>`;
   fitCards($('#tg'));
   if (fresh) {
@@ -4555,7 +4557,7 @@ function settingsPage() {
     $$('#sact input').forEach(c => c.onchange = () => upd(s2 => { const i = +c.dataset.i; s2.active = c.checked ? [...new Set([...s2.active, i])].sort() : s2.active.filter(x => x !== i); }));
   };
   $('#smin').onchange = () => upd(s => {
-    s.minutes = Math.max(5, Math.min(120, +$('#smin').value || 40));
+    s.minutes = Math.max(5, Math.min(120, +$('#smin').value || 50));
     const TK = 'timer@' + s.sid, T = store.get(TK, null);
     if (!T || (!T.running && !T.started)) store.set(TK, { left: s.minutes * 60, running: false, at: 0, started: false });
   });
@@ -4649,11 +4651,12 @@ function groupPage(tok) {
   const key = teamKey(d.i, sid);
   document.documentElement.style.setProperty('--tc', TCOL[d.i]);
   const st = store.get(key, {}); st.sub = st.sub || {}; st.phase = st.phase || 'intro'; st.pen = st.pen || 0; st.atkDone = st.atkDone || [];
+  let wiped = false; const put = () => { if (!wiped) store.set(key, st); }; // nach einem Neustart darf kein verspätetes Speichern den alten Stand zurückbringen
   store.set('myTeam', { tok: tok.toLowerCase(), i: d.i, sid, m: mode });
   document.title = `MIDAS · Team ${G.name}`;
   let ctrl = null, ctrlAt = 0, penAtCtrl = 0, pubT = null, attacking = null;
-  const publish = () => { if (!sid) return; clearTimeout(pubT); pubT = setTimeout(() => { st.seq = (st.seq || 0) + 1; store.set(key, st); Sync.pub('team/' + d.i, statusOf(d.i, st, mode)); }, 250); };
-  const save = () => { store.set(key, st); publish(); };
+  const publish = () => { if (!sid) return; clearTimeout(pubT); pubT = setTimeout(() => { st.seq = (st.seq || 0) + 1; put(); Sync.pub('team/' + d.i, statusOf(d.i, st, mode)); }, 250); };
+  const save = () => { put(); publish(); };
   const api = { st, save, G, solve: null };
 
   /* Zeitkonto: jede Strafe wird sofort sichtbar abgezogen */
@@ -4771,7 +4774,7 @@ function groupPage(tok) {
       const hadCtrl = !!ctrl;
       if (typeof o.round === 'string' && o.round && st.round !== o.round) {
         if (st.round) { // neue Runde am Beamer: Team-Fortschritt auf diesem Handy löschen
-          store.set(key, { round: o.round }); store.set('trapUntil@' + (sid || 'x'), 0); store.set('traps@' + (sid || 'x'), 0);
+          wiped = true; clearTimeout(pubT); store.set(key, { round: o.round }); store.set('trapUntil@' + (sid || 'x'), 0); store.set('traps@' + (sid || 'x'), 0);
           st.round = o.round; Sync.reset();
           const r = document.createElement('div'); r.className = 'ovl'; r.innerHTML = '<div class="ovl-card"><div class="ovl-tag">↺ NEUSTART</div><div class="ovl-big">Das Spiel wurde neu gestartet.</div><p>Die Spielleitung hat alles zurückgesetzt. Euer Team fängt gleich wieder von vorne an.</p></div>';
           document.body.appendChild(r); setTimeout(() => location.reload(), 2500); return;
@@ -4781,7 +4784,7 @@ function groupPage(tok) {
       ctrl = { seq: o.seq, th: o.th !== false, left: +o.left || 0, running: !!o.running, dis: o.dis && typeof o.dis.id === 'string' && ATTACKS[o.dis.kind] ? { id: o.dis.id.slice(0, 16), kind: o.dis.kind } : null,
         ovl: o.ovl && typeof o.ovl.id === 'string' && Number.isFinite(+o.ovl.seed) ? { id: o.ovl.id.slice(0, 16), seed: +o.ovl.seed, until: Date.now() + (Number.isFinite(+o.ovl.rem) ? Math.min(OVL.secs * 1000, +o.ovl.rem) : (+o.ovl.until || 0) - Date.now()), win: !!o.ovl.win, end: !!o.ovl.end } : null };
       ctrlAt = Date.now(); penAtCtrl = st.pen || 0; drawClock();
-      if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; store.set(key, st); if (hadCtrl) drawClock(true); }
+      if (o.heist && typeof o.heist.id === 'string' && st.heistSeen !== o.heist.id) { st.heistSeen = o.heist.id; put(); if (hadCtrl) drawClock(true); }
       if (!ctrl.dis && attacking && runAttack.cancel) runAttack.cancel();
       maybeAttack(); maybeOvl();
     });
@@ -5300,10 +5303,10 @@ function beamer(sidOverride) {
     };
     addEventListener('message', window._bmCmd);
   }
-  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 40; saveSettings(s); resetClock(); drawStart(); };
+  $('#trs').onclick = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 50; saveSettings(s); resetClock(); drawStart(); };
   $('#tpl').onclick = () => { T.left = nowLeft() + 60; T.at = Date.now(); saveT(); };
   $('#tmi').onclick = () => { T.left = Math.max(0, nowLeft() - 60); T.at = Date.now(); saveT(); };
-  $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 40; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
+  $('#tmin').onchange = () => { const s = getSettings(); s.minutes = +$('#tmin').value || 50; saveSettings(s); if (!T.running) { T.left = s.minutes * 60; saveT(); } };
   $('#ha').onchange = () => { const s = getSettings(); s.heist = $('#ha').checked; saveSettings(s); };
   $('#hgo').onclick = () => { $('#dr').classList.remove('open'); timeHeist(); };
   $('#oa').onchange = () => { const s = getSettings(); s.overload = $('#oa').checked; saveSettings(s); };
